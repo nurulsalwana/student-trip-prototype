@@ -137,11 +137,15 @@
                 <span class="absolute bottom-2 text-[10px] font-bold text-slate-500">S</span>
                 <span class="absolute left-2 text-[10px] font-bold text-slate-500">W</span>
                 <span class="absolute right-2 text-[10px] font-bold text-slate-500">E</span>
-                <div id="qibla-needle" class="absolute w-1 h-16 bg-slate-900 rounded-full origin-bottom" style="bottom: 50%; transform: rotate(292deg);"></div>
-                <span class="text-2xl select-none" style="transform: rotate(-292deg);">🕋</span>
+                <div id="qibla-needle" class="absolute w-1 h-16 bg-slate-900 rounded-full origin-bottom transition-transform duration-150" style="bottom: 50%; transform: rotate(292deg);"></div>
+                <span id="qibla-kaaba" class="text-2xl select-none" style="transform: rotate(-292deg);">🕋</span>
               </div>
-              <p class="text-sm font-bold text-slate-900">292° from North</p>
-              <p class="text-xs text-slate-500 text-center">Point your device facing the needle direction. Calibration is simulated in this prototype.</p>
+              <p id="qibla-heading" class="text-sm font-bold text-slate-900">292° from North</p>
+              <button id="qibla-compass-btn" type="button" onclick="enableQiblaCompass()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                <i data-lucide="compass" class="w-4 h-4"></i>
+                <span>Enable live compass</span>
+              </button>
+              <p id="qibla-status" class="text-xs text-slate-500 text-center">Bearing shown for Kuala Lumpur. On a phone, tap the button above to use the real compass — then rotate until the needle points to the 🕋 at the top.</p>
             </div>
           </div>
         </div>
@@ -410,6 +414,115 @@
         },
         { timeout: 8000 }
       );
+    }
+
+    // ==================== Qibla live compass (no API keys) ====================
+    // Bearing to the Kaaba is pure math from coordinates; the compass reading
+    // comes from the device's magnetometer via the free browser sensor APIs.
+    const KAABA_LAT = 21.4225;
+    const KAABA_LON = 39.8262;
+    let qiblaBearing = 292; // default: Kuala Lumpur
+    let compassActive = false;
+    let currentHeading = null;
+
+    function computeQiblaBearing(lat, lon) {
+      const toRad = d => d * Math.PI / 180;
+      const toDeg = r => r * 180 / Math.PI;
+      const dLon = toRad(KAABA_LON - lon);
+      const lat1 = toRad(lat), lat2 = toRad(KAABA_LAT);
+      const y = Math.sin(dLon) * Math.cos(lat2);
+      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+      return Math.round((toDeg(Math.atan2(y, x)) + 360) % 360);
+    }
+
+    function renderQibla() {
+      const needle = document.getElementById('qibla-needle');
+      const kaaba = document.getElementById('qibla-kaaba');
+      const label = document.getElementById('qibla-heading');
+      // In compass mode the dial stays fixed; the needle shows where Qibla is
+      // relative to the way the top of the phone is pointing right now.
+      const rotation = compassActive && currentHeading !== null
+        ? qiblaBearing - currentHeading
+        : qiblaBearing;
+      if (needle) needle.style.transform = 'rotate(' + rotation + 'deg)';
+      if (kaaba) kaaba.style.transform = 'rotate(' + (-rotation) + 'deg)';
+      if (label) {
+        label.textContent = compassActive && currentHeading !== null
+          ? Math.round(((qiblaBearing - currentHeading) + 360) % 360) + '\u00B0 to Qibla from your facing'
+          : qiblaBearing + '\u00B0 from North';
+      }
+    }
+
+    function setQiblaBearing(lat, lon, placeLabel) {
+      qiblaBearing = computeQiblaBearing(lat, lon);
+      renderQibla();
+      const status = document.getElementById('qibla-status');
+      if (status && placeLabel) status.textContent = 'Bearing computed for ' + placeLabel + '.';
+    }
+
+    function handleOrientation(e) {
+      if (e.alpha === null && e.webkitCompassHeading === undefined) return;
+      let heading;
+      if (typeof e.webkitCompassHeading === 'number') {
+        heading = e.webkitCompassHeading; // iOS: true heading
+      } else if (e.absolute === true && typeof e.alpha === 'number') {
+        heading = 360 - e.alpha; // Android absolute: alpha is counter-clockwise
+      } else if (typeof e.alpha === 'number') {
+        heading = 360 - e.alpha; // best-effort on non-absolute events
+      } else {
+        return;
+      }
+      currentHeading = heading;
+      renderQibla();
+    }
+
+    async function enableQiblaCompass() {
+      const btn = document.getElementById('qibla-compass-btn');
+      const status = document.getElementById('qibla-status');
+      const setBtnState = (text, ok) => {
+        if (!btn) return;
+        btn.innerHTML = '<i data-lucide="compass" class="w-4 h-4"></i><span>' + text + '</span>';
+        btn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ' +
+          (ok ? 'bg-mint-600 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white');
+        if (window.lucide) lucide.createIcons();
+      };
+
+      try {
+        // iOS 13+ requires an explicit user tap + permission request
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const res = await DeviceOrientationEvent.requestPermission();
+          if (res !== 'granted') {
+            if (status) status.textContent = 'Compass permission denied. The static bearing is shown instead.';
+            setBtnState('Enable live compass', false);
+            return;
+          }
+        }
+        const hasOrientation = typeof DeviceOrientationEvent !== 'undefined';
+        if (!hasOrientation) {
+          if (status) status.textContent = 'No compass support here (desktop browsers). Showing the static bearing.';
+          return;
+        }
+        window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+        window.addEventListener('deviceorientation', handleOrientation, true);
+        compassActive = true;
+        if (btn) setBtnState('Compass live', true);
+        if (status) status.textContent = 'Compass active. Rotate your phone until the needle meets the \u{1F54B} at the top \u2014 that direction is Qibla.';
+        // Use detected location for the bearing when available, else KL default
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              qiblaBearing = computeQiblaBearing(pos.coords.latitude, pos.coords.longitude);
+              renderQibla();
+              const st = document.getElementById('qibla-status');
+              if (st) st.textContent = 'Compass active \u2014 bearing computed from your current location.';
+            },
+            () => {},
+            { timeout: 8000 }
+          );
+        }
+      } catch (err) {
+        if (status) status.textContent = 'Compass unavailable on this device. Showing the static bearing.';
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
