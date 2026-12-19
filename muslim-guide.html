@@ -168,7 +168,7 @@
       { id: 'p8', name: 'Central Market', cat: 'attraction', icon: '🛍️', color: '#3B82F6', lat: 3.1455, lng: 101.6953, desc: 'Heritage art market with halal food court and prayer room.', addr: 'Jalan Hang Kasturi', hours: '10:00 AM - 10:00 PM', rating: 4.3, reviews: 9870 }
     ];
 
-    let USER_LOCATION = { lat: 3.1520, lng: 101.7020 }; // demo default; replaced by real geolocation when permitted
+    let USER_LOCATION = null; // set only after the user enables location (demo campus point or real GPS)
 
     let mapFilter = 'all';
     let map = null;
@@ -182,16 +182,13 @@
         maxZoom: 19
       }).addTo(map);
 
-      // user location marker (blue dot) - starts at demo point,
-      // moves to the real position once geolocation resolves
-      userMarker = L.circleMarker([USER_LOCATION.lat, USER_LOCATION.lng], {
-        radius: 8,
-        color: '#FFFFFF',
-        weight: 3,
-        fillColor: '#2563EB',
-        fillOpacity: 1
-      }).addTo(map).bindPopup('Your current location (demo)');
-
+      // Highest pane so the user dot never hides under place pins
+      map.createPane('userPane');
+      const up = map.getPane('userPane');
+      up.style.zIndex = 650;
+      up.style.pointerEvents = 'none';
+      // The user marker is NOT created at load — it appears only after
+      // the user enables location via the popup or the button.
       renderMapPins();
     }
 
@@ -202,11 +199,12 @@
     // On denial/failure: keep the demo point so the prototype still works.
     // Location consent: shown once per session when the user enters the
     // Muslim Guide. Standard modal style, consistent with the rest of the app.
+    let locationPopupOpen = false;
     function askLocationPermission() {
-      // remember the choice for this session (yes/no)
-      let consent = null;
-      try { consent = sessionStorage.getItem('st_location_consent'); } catch (e) {}
-      if (consent === 'yes') { requestUserLocation(); return; }
+      // Ask on every visit — per request, the popup should reappear on refresh.
+      // Guard against double-open (e.g. layout:ready firing after another open).
+      if (locationPopupOpen) return;
+      locationPopupOpen = true;
       openAppModal(`
         <div class="space-y-4 text-center">
           <div class="mx-auto w-14 h-14 rounded-full bg-mint-100 flex items-center justify-center">
@@ -223,8 +221,17 @@
     }
 
     function grantLocationConsent() {
-      try { sessionStorage.setItem('st_location_consent', 'yes'); } catch (e) {}
+      locationPopupOpen = false;
       closeAppModal();
+      // Show campus-relative distances immediately; they refine to the
+      // real position once the GPS result arrives.
+      if (USER_LOCATION === null) {
+        USER_LOCATION = { lat: 3.1218, lng: 101.6770 };
+        createUserMarker();
+        renderMapPins();
+        renderHalalList();
+        map.setView([USER_LOCATION.lat, USER_LOCATION.lng], 14);
+      }
       requestUserLocation();
     }
 
@@ -245,30 +252,43 @@
       renderQibla();
     }
 
+    function createUserMarker() {
+      if (userMarker) {
+        userMarker.setLatLng([USER_LOCATION.lat, USER_LOCATION.lng]);
+        return;
+      }
+      userMarker = L.circleMarker([USER_LOCATION.lat, USER_LOCATION.lng], {
+        radius: 8,
+        color: '#FFFFFF',
+        weight: 3,
+        fillColor: '#2563EB',
+        fillOpacity: 1,
+        pane: 'userPane'
+      }).addTo(map).bindPopup('Your current location');
+    }
     function requestUserLocation() {
       if (!navigator.geolocation) { showToast('Geolocation is not supported on this device.'); return; }
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           USER_LOCATION = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           // (re)create the marker if it was removed by 'Not now'
-          if (!userMarker) {
-            userMarker = L.circleMarker([USER_LOCATION.lat, USER_LOCATION.lng], {
-              radius: 8,
-              color: '#FFFFFF',
-              weight: 3,
-              fillColor: '#2563EB',
-              fillOpacity: 1
-            }).addTo(map).bindPopup('Your current location');
-          } else {
-            userMarker.setLatLng([USER_LOCATION.lat, USER_LOCATION.lng]);
-          }
+          createUserMarker();
           renderMapPins();
           renderHalalList();
           map.setView([USER_LOCATION.lat, USER_LOCATION.lng], 14);
           showToast('Location enabled — distances updated.');
         },
         (err) => {
-          showToast(err.code === err.PERMISSION_DENIED ? 'Location permission denied in the browser.' : 'Unable to get your location.');
+          // Fall back to the demo campus point so distances still work
+          USER_LOCATION = { lat: 3.1218, lng: 101.6770 };
+          createUserMarker();
+          renderMapPins();
+          renderHalalList();
+          if (err.code === err.PERMISSION_DENIED) {
+            showToast('Browser location denied — showing campus distances from the demo point.');
+          } else {
+            showToast('Unable to get your location — showing campus distances from the demo point.');
+          }
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
