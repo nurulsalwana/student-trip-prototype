@@ -138,7 +138,7 @@
                 <span class="absolute left-2 text-[10px] font-bold text-slate-500">W</span>
                 <span class="absolute right-2 text-[10px] font-bold text-slate-500">E</span>
                 <div id="qibla-needle" class="absolute w-1 h-16 bg-slate-900 rounded-full origin-bottom transition-transform duration-150" style="bottom: 50%; transform: rotate(292deg);"></div>
-                <div id="qibla-kaaba" class="absolute left-1/2 top-1/2 w-8 h-8 -ml-4 -mt-4 flex items-center justify-center text-xl select-none pointer-events-none" style="transform: rotate(292deg) translateY(-70px);"><span style="display:inline-block;">🕋</span></div>
+                <div id="qibla-kaaba" class="absolute left-1/2 top-1/2 w-8 h-8 -ml-4 -mt-4 flex items-center justify-center text-xl select-none pointer-events-none" style="transform: rotate(0deg) translateY(-70px);"><span style="display:inline-block;">🕋</span></div>
               </div>
               <p id="qibla-heading" class="text-sm font-bold text-slate-900">292° from North</p>
               <button id="qibla-compass-btn" type="button" onclick="enableQiblaCompass()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
@@ -439,13 +439,14 @@
       const needle = document.getElementById('qibla-needle');
       const kaaba = document.getElementById('qibla-kaaba');
       const label = document.getElementById('qibla-heading');
-      // In compass mode the dial stays fixed; the needle shows where Qibla is
-      // relative to the way the top of the phone is pointing right now.
+      // Compass mode: the needle shows where Qibla is relative to the top
+      // of the phone. The kaaba marker stays fixed at the top of the dial;
+      // rotate the phone until the needle points at it (rotation = 0).
       const rotation = compassActive && currentHeading !== null
         ? qiblaBearing - currentHeading
         : qiblaBearing;
       if (needle) needle.style.transform = 'rotate(' + rotation + 'deg)';
-      if (kaaba) kaaba.style.transform = 'rotate(' + rotation + 'deg) translateY(-70px)';
+      if (kaaba) kaaba.style.transform = 'rotate(0deg) translateY(-70px)';
       if (label) {
         label.textContent = compassActive && currentHeading !== null
           ? Math.round(((qiblaBearing - currentHeading) + 360) % 360) + '\u00B0 to Qibla from your facing'
