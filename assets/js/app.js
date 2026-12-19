@@ -1532,6 +1532,8 @@ members: [
 
     const DDAY_CHECKLIST = { c1: true, c2: true, c3: true, c4: true };
 
+    const DDAY_SHARED_EXPENSES = myTravelState.sharedExpenses;
+
 function openAppModal(innerHtml, maxWidthClass = 'max-w-md') {
 const backdrop = document.getElementById('modal-backdrop');
 const card = document.getElementById('modal-card');
@@ -1612,8 +1614,9 @@ myTravelState.checklistSections.forEach(sec => sec.items.forEach(it => { if (it.
 });
 // Buddies have settled their balances before the trip
 myTravelState.buddies.forEach(b => { b.status = 'Fully paid'; b.remaining = 0; });
-// Shared expenses become visible once the trip starts (buddies have met)
+// Shared expenses exist once the trip starts (buddies have met)
 document.getElementById('shared-expenses-wrapper')?.classList.remove('hidden');
+if (myTravelState.sharedExpenses.length === 0) myTravelState.sharedExpenses = DDAY_SHARED_EXPENSES;
 } else {
 // Restore the pre-trip snapshot (43 days left)
 myTravelState.paidAmount = PRETRIP_SNAPSHOT.paidAmount;
@@ -1625,8 +1628,9 @@ myTravelState.buddies.forEach(b => {
 const snapB = PRETRIP_SNAPSHOT.buddies.find(x => x.id === b.id);
 if (snapB) { b.status = snapB.status; b.remaining = snapB.remaining; }
 });
-// Hide shared expenses before the trip (buddies have not met yet)
-document.getElementById('shared-expenses-wrapper')?.classList.add('hidden');
+// No expenses logged yet before the trip: keep the section but empty the list
+document.getElementById('shared-expenses-wrapper')?.classList.remove('hidden');
+myTravelState.sharedExpenses = PRETRIP_SNAPSHOT.sharedExpenses === 'pretrip' ? [] : PRETRIP_SNAPSHOT.sharedExpenses;
 }
 }
 
@@ -2209,6 +2213,9 @@ renderPaymentMethodStep(val, 'sponsor', { mode: 'specific', buddyId: buddy.id })
 function renderSharedExpensesSection() {
 const list = document.getElementById('shared-expenses-list');
 if (!list) return;
+
+const emptyEl = document.getElementById('shared-expenses-empty');
+if (emptyEl) emptyEl.classList.toggle('hidden', myTravelState.sharedExpenses.length > 0);
 
 list.innerHTML = myTravelState.sharedExpenses.map(exp => `
 <div class="rounded-2xl border ${exp.open ? 'border-mint-300 bg-mint-50/40' : 'border-mint-200 bg-mint-100/70'} overflow-hidden transition">
