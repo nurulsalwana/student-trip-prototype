@@ -1766,38 +1766,89 @@ let payDraft = { type: '', customAmount: '', method: '' };
 function openMakePaymentModal() {
 const remaining = Math.max(0, myTravelState.totalTripCost - myTravelState.paidAmount);
 if (remaining <= 0) return;
-payDraft = { type: '', customAmount: '', method: '' };
+payDraft = { type: 'full', customAmount: '', method: '' };
 renderPaymentTypeStep();
+}
+
+function selectPayType(type) {
+payDraft.type = type;
+renderPaymentTypeStep();
+}
+
+function setPayCustomAmount(value) {
+payDraft.customAmount = value;
 }
 
 function renderPaymentTypeStep() {
 const remaining = Math.max(0, myTravelState.totalTripCost - myTravelState.paidAmount);
-const errEl = document.getElementById('pay-step1-err');
+const isFull = payDraft.type === 'full';
+const isCustom = payDraft.type === 'custom';
 
-if (!payDraft.type) {
-errEl.textContent = 'Please choose one';
-errEl.classList.remove('hidden');
-return;
+openAppModal(`
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-extrabold text-slate-900">Select payment type</h3>
+</div>
+<div class="space-y-3">
+<div onclick="selectPayType('full')" class="p-3.5 rounded-2xl border cursor-pointer transition flex items-center justify-between ${isFull ? 'bg-mint-300/70 border-mint-500' : 'bg-mint-100/70 border-mint-200 hover:bg-mint-100'}">
+<div>
+<p class="text-xs sm:text-sm font-bold text-slate-900">Make full payment</p>
+<p class="text-xs text-slate-600 mt-0.5">RM ${remaining}</p>
+</div>
+<div class="w-4 h-4 rounded-full border-2 ${isFull ? 'border-slate-900 bg-white flex items-center justify-center' : 'border-slate-700'}">
+${isFull ? '<span class="w-2 h-2 rounded-full bg-mint-600"></span>' : ''}
+</div>
+</div>
+
+<div onclick="selectPayType('custom')" class="p-3.5 rounded-2xl border cursor-pointer transition ${isCustom ? 'bg-mint-300/70 border-mint-500' : 'bg-mint-100/70 border-mint-200 hover:bg-mint-100'}">
+<div class="flex items-center justify-between">
+<div>
+<p class="text-xs sm:text-sm font-bold text-slate-900">Choose amount to pay</p>
+<p class="text-xs text-slate-600 mt-0.5">You may enter your preferred amount</p>
+</div>
+<div class="w-4 h-4 rounded-full border-2 ${isCustom ? 'border-slate-900 bg-white flex items-center justify-center' : 'border-slate-700'}">
+${isCustom ? '<span class="w-2 h-2 rounded-full bg-mint-600"></span>' : ''}
+</div>
+</div>
+${isCustom ? `
+<div class="mt-3" onclick="event.stopPropagation();">
+<label class="block text-[11px] font-semibold text-slate-700 mb-1">Amount (RM)</label>
+<input id="pay-custom-input" type="number" min="1" max="${remaining}" value="${payDraft.customAmount || ''}" oninput="setPayCustomAmount(this.value)" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-mint-600 focus:ring-1 focus:ring-mint-600 text-xs sm:text-sm text-slate-800 focus:outline-none" />
+</div>
+` : ''}
+</div>
+
+<p id="pay-step1-err" class="hidden text-xs italic text-red-400"></p>
+
+<div class="grid grid-cols-2 gap-3 pt-2">
+<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+<button type="button" onclick="validatePaymentTypeStep()" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Next</button>
+</div>
+</div>
+`, 'max-w-sm');
 }
+
+function validatePaymentTypeStep() {
+const remaining = Math.max(0, myTravelState.totalTripCost - myTravelState.paidAmount);
+const errEl = document.getElementById('pay-step1-err');
+const inp = document.getElementById('pay-custom-input');
+const showError = (msg) => {
+if (!errEl) return;
+errEl.textContent = msg;
+errEl.classList.remove('hidden');
+if (inp && msg.includes('exceeds')) inp.classList.add('border-red-400');
+};
+
+if (!payDraft.type) { showError('Please choose one'); return; }
 
 if (payDraft.type === 'custom') {
 const val = parseFloat(payDraft.customAmount);
-if (!val || val <= 0) {
-errEl.textContent = 'Please enter amount';
-errEl.classList.remove('hidden');
-return;
-}
-if (val > remaining) {
-errEl.textContent = `Entered amount exceeds RM ${remaining}. Please enter amount RM ${remaining} or less`;
-errEl.classList.remove('hidden');
-const inp = document.getElementById('pay-custom-input');
-if (inp) inp.classList.add('border-red-400');
-return;
-}
+if (!val || val <= 0) { showError('Please enter amount'); return; }
+if (val > remaining) { showError(`Entered amount exceeds RM ${remaining}. Please enter RM ${remaining} or less`); return; }
 }
 
+closeAppModal();
 const amountToPay = payDraft.type === 'full' ? remaining : parseFloat(payDraft.customAmount);
-renderPaymentMethodStep(amountToPay, 'personal', null);
+setTimeout(() => renderPaymentMethodStep(amountToPay, 'personal', null), 150);
 }
 
 function renderPaymentMethodStep(amountToPay, context = 'personal', sponsorMeta = null) {
