@@ -79,7 +79,13 @@
             <!-- Map panel -->
             <div class="lg:col-span-3">
               <div id="muslim-map" class="rounded-2xl overflow-hidden border border-slate-200 h-80 sm:h-96 z-0"></div>
-              <p class="text-[11px] text-slate-400 mt-2">Drag to pan, scroll or pinch to zoom. Tap a pin for details — the blue dot marks your current location (real position when you allow location access, demo point otherwise).</p>
+              <div class="flex items-center justify-between gap-3 mt-2">
+                <p class="text-[11px] text-slate-400">Drag to pan, scroll or pinch to zoom. Tap a pin for details — the blue dot marks your current location.</p>
+                <button type="button" onclick="grantLocationConsent()" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                  <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+                  <span>Use my location</span>
+                </button>
+              </div>
             </div>
 
             <!-- Place list -->
@@ -201,7 +207,6 @@
       let consent = null;
       try { consent = sessionStorage.getItem('st_location_consent'); } catch (e) {}
       if (consent === 'yes') { requestUserLocation(); return; }
-      if (consent === 'no') { applyNoLocation(); return; }
       openAppModal(`
         <div class="space-y-4 text-center">
           <div class="mx-auto w-14 h-14 rounded-full bg-mint-100 flex items-center justify-center">
@@ -224,10 +229,11 @@
     }
 
     function declineLocationConsent() {
-      try { sessionStorage.setItem('st_location_consent', 'no'); } catch (e) {}
+      // Not sticky: user can still opt in later via the Use-my-location
+      // button under the map, or by reloading (popup shows again).
       closeAppModal();
       applyNoLocation();
-      showToast('Location disabled — distances and user marker are hidden.');
+      showToast('Location disabled — use the button under the map to enable it anytime.');
     }
 
     // "Not now": hide the user marker and all distance chips
@@ -240,21 +246,29 @@
     }
 
     function requestUserLocation() {
-      if (USER_LOCATION === null) return; // user declined
-      if (!navigator.geolocation) return;
+      if (!navigator.geolocation) { showToast('Geolocation is not supported on this device.'); return; }
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           USER_LOCATION = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          if (userMarker) userMarker.setLatLng([USER_LOCATION.lat, USER_LOCATION.lng]);
-          const pop = userMarker && userMarker.getPopup();
-          if (pop) pop.setContent('Your current location');
+          // (re)create the marker if it was removed by 'Not now'
+          if (!userMarker) {
+            userMarker = L.circleMarker([USER_LOCATION.lat, USER_LOCATION.lng], {
+              radius: 8,
+              color: '#FFFFFF',
+              weight: 3,
+              fillColor: '#2563EB',
+              fillOpacity: 1
+            }).addTo(map).bindPopup('Your current location');
+          } else {
+            userMarker.setLatLng([USER_LOCATION.lat, USER_LOCATION.lng]);
+          }
           renderMapPins();
           renderHalalList();
           map.setView([USER_LOCATION.lat, USER_LOCATION.lng], 14);
-          const status = document.getElementById('qibla-status');
+          showToast('Location enabled — distances updated.');
         },
         (err) => {
-          // denied or unavailable - demo point stays, no error UI needed
+          showToast(err.code === err.PERMISSION_DENIED ? 'Location permission denied in the browser.' : 'Unable to get your location.');
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
