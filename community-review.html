@@ -114,6 +114,15 @@
       { author: 'John D.', avatar: 'JD', text: 'Keep RM50 cash separately for emergencies. Card machines fail on smaller islands.' }
     ];
 
+    function toggleStoryLike(i, btn) {
+      const st = STORIES[i];
+      if (!st) return;
+      if (st.liked) { st.liked = false; st.likes--; }
+      else { st.liked = true; st.likes++; }
+      btn.className = `inline-flex items-center gap-1.5 text-xs font-bold transition ${st.liked ? 'text-red-500' : 'text-slate-500 hover:text-red-400'}`;
+      btn.innerHTML = `<i data-lucide="heart" class="w-3.5 h-3.5 ${st.liked ? 'fill-red-500' : ''}"></i>${st.likes}`;
+      if (window.lucide) lucide.createIcons();
+    }
     function guardThen(fn) {
   if (!layoutGetUser()) {
     showLoginRequiredModal('community');
@@ -161,7 +170,7 @@ function switchCommunityTab(tab) {
           <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${shown}</p>
           ${isLong ? `<button type="button" onclick="toggleStory(${i})" class="text-xs font-bold text-mint-700 hover:underline">${expanded ? 'Show less' : 'Read more'}</button>` : ''}
           <div class="flex items-center gap-3 pt-1">
-            <button type="button" onclick="showToast('Liked! (demo)')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-mint-700 transition"><i data-lucide="heart" class="w-3.5 h-3.5"></i>${s.likes}</button>
+            <button type="button" onclick="toggleStoryLike(${i}, this)" class="inline-flex items-center gap-1.5 text-xs font-bold transition ${s.liked ? 'text-red-500' : 'text-slate-500 hover:text-red-400'}"><i data-lucide="heart" class="w-3.5 h-3.5 ${s.liked ? 'fill-red-500' : ''}"></i>${s.likes}</button>
           </div>
         </article>
       `;
