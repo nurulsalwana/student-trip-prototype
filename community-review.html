@@ -233,10 +233,29 @@ function switchCommunityTab(tab) {
       `, 'max-w-lg');
     }
 
+    // Inline validation: red outline flashes briefly, message sits below the field
+    function flashFieldError(fieldId, msg) {
+      const field = document.getElementById(fieldId);
+      if (!field) return;
+      field.classList.remove('border-slate-300');
+      field.classList.add('border-red-400', 'ring-1', 'ring-red-300');
+      const err = document.createElement('p');
+      err.className = 'text-[11px] italic text-red-400 mt-1 field-error-msg';
+      err.textContent = msg;
+      field.insertAdjacentElement('afterend', err);
+      setTimeout(() => {
+        field.classList.remove('border-red-400', 'ring-1', 'ring-red-300');
+        field.classList.add('border-slate-300');
+        err.remove();
+      }, 2500);
+    }
     function submitStory() {
       const title = document.getElementById('story-title')?.value.trim();
       const body = document.getElementById('story-body')?.value.trim();
-      if (!title || !body) { showToast('Please fill in the title and story.', 'error'); return; }
+      let storyValid = true;
+      if (!title) { flashFieldError('story-title', 'Please write a title first.'); storyValid = false; }
+      if (!body) { flashFieldError('story-body', 'Please write your story first.'); storyValid = false; }
+      if (!storyValid) return;
       STORIES.unshift({ title, author: state.userName || 'You', avatar: 'YOU', tag: 'New story', body, likes: 0 });
       renderStories();
       closeAppModal();
@@ -272,7 +291,7 @@ function switchCommunityTab(tab) {
 
     function submitReview() {
       const text = document.getElementById('review-text')?.value.trim();
-      if (!text) { showToast('Please write your review first.', 'error'); return; }
+      if (!text) { flashFieldError('review-text', 'Please write your review first.'); return; }
       REVIEWS.unshift({ pkg: document.getElementById('review-pkg').value, rating: reviewRating, author: state.userName || 'You', text });
       renderReviews();
       closeAppModal();
@@ -291,7 +310,7 @@ function switchCommunityTab(tab) {
 
     function submitAdvice() {
       const text = document.getElementById('advice-text')?.value.trim();
-      if (!text) { showToast('Please write your advice first.', 'error'); return; }
+      if (!text) { flashFieldError('advice-text', 'Please write your advice first.'); return; }
       ADVICE.unshift({ author: state.userName || 'You', avatar: 'YOU', text });
       renderAdvice();
       closeAppModal();
