@@ -1507,6 +1507,31 @@ members: [
 ]
 };
 
+
+    // D-day ("DAY 1") snapshot: pre-trip data is restored when switching back
+    const PRETRIP_SNAPSHOT = {
+      paidAmount: 220,
+      paymentHistory: [
+        { title: 'Initial deposit payment', date: '15 October 2026', method: 'FPX', txnId: 'TXN001', amount: 120, status: 'Successful' },
+        { title: 'Second payment', date: '15 November 2026', method: 'Debit/Credit card', txnId: 'TXN002', amount: 100, status: 'Successful' }
+      ],
+      checklist: { c1: true, c2: false, c3: false, c4: false },
+      buddies: [
+        { id: 'b-laila', name: 'Laila', status: 'Fully paid', remaining: 0 },
+        { id: 'b-akmal', name: 'Akmal', status: 'Balance: -RM 220', remaining: 220 },
+        { id: 'b-maya', name: 'Maya', status: 'Balance: -RM 300', remaining: 300 }
+      ],
+      sharedExpenses: 'pretrip'
+    };
+
+    const DDAY_PAYMENT_HISTORY = [
+      { title: 'Final payment (fully paid)', date: '25 November 2026', method: 'Online Banking FPX', txnId: 'TXN003', amount: 100, status: 'Successful' },
+      { title: 'Second payment', date: '15 November 2026', method: 'Debit/Credit card', txnId: 'TXN002', amount: 100, status: 'Successful' },
+      { title: 'Initial deposit payment', date: '15 October 2026', method: 'FPX', txnId: 'TXN001', amount: 120, status: 'Successful' }
+    ];
+
+    const DDAY_CHECKLIST = { c1: true, c2: true, c3: true, c4: true };
+
 function openAppModal(innerHtml, maxWidthClass = 'max-w-md') {
 const backdrop = document.getElementById('modal-backdrop');
 const card = document.getElementById('modal-card');
@@ -1565,7 +1590,50 @@ if (leftBanner) leftBanner.innerHTML = `<span class="text-5xl sm:text-6xl font-e
 if (schedBanner) schedBanner.textContent = 'Departure 28 Nov 2026 0800';
 }
 
+applyTimelineSideEffects();
+
 if (myTravelState.activeTab === 'buddies') renderTravelBuddiesSection();
+if (myTravelState.activeTab === 'checklist') renderChecklistTab();
+if (myTravelState.activeTab === 'payment') renderPaymentOverviewTab();
+renderPaymentOverviewTab();
+renderTravelBuddiesSection();
+renderSharedExpensesSection();
+}
+
+// Apply data changes that reflect the selected point in the trip timeline
+function applyTimelineSideEffects() {
+if (myTravelState.timelineMode === 'dday') {
+// Fully paid before the trip starts
+myTravelState.paidAmount = myTravelState.totalTripCost;
+myTravelState.paymentHistory = DDAY_PAYMENT_HISTORY;
+// Most checklist items are done by departure day
+Object.keys(DDAY_CHECKLIST).forEach(k => {
+myTravelState.checklistSections.forEach(sec => sec.items.forEach(it => { if (it.id === k) it.done = DDAY_CHECKLIST[k]; }));
+});
+// Buddies have settled their balances before the trip
+myTravelState.buddies.forEach(b => { b.status = 'Fully paid'; b.remaining = 0; });
+// Shared expenses become visible once the trip starts (buddies have met)
+document.getElementById('shared-expenses-wrapper')?.classList.remove('hidden');
+} else {
+// Restore the pre-trip snapshot (43 days left)
+myTravelState.paidAmount = PRETRIP_SNAPSHOT.paidAmount;
+myTravelState.paymentHistory = PRETRIP_SNAPSHOT.paymentHistory.map(h => ({ ...h }));
+Object.keys(PRETRIP_SNAPSHOT.checklist).forEach(k => {
+myTravelState.checklistSections.forEach(sec => sec.items.forEach(it => { if (it.id === k) it.done = PRETRIP_SNAPSHOT.checklist[k]; }));
+});
+myTravelState.buddies.forEach(b => {
+const snapB = PRETRIP_SNAPSHOT.buddies.find(x => x.id === b.id);
+if (snapB) { b.status = snapB.status; b.remaining = snapB.remaining; }
+});
+// Hide shared expenses before the trip (buddies have not met yet)
+document.getElementById('shared-expenses-wrapper')?.classList.add('hidden');
+}
+}
+
+// Payment history is ordered newest first
+function sortPaymentHistoryNewestFirst() {
+const parseDate = (str) => new Date(str.replace(/(\d+) (\w+) (\d+)/, '$2 $1 $3'));
+myTravelState.paymentHistory.sort((a, b) => parseDate(b.date) - parseDate(a.date));
 }
 
 function renderMyTravelSuite() {
@@ -1744,6 +1812,7 @@ makeBtn.className = isComplete
 : 'px-6 py-3 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-sm shadow-2xs transition';
 }
 
+sortPaymentHistoryNewestFirst();
 if (histList) {
 histList.innerHTML = myTravelState.paymentHistory.map(h => `
 <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 last:border-b-0 last:pb-0">
@@ -2740,6 +2809,7 @@ renderAiMessages();
 function resetPrototypeData() {
 myTravelState.paidAmount = 220;
 myTravelState.timelineMode = 'pretrip';
+applyTimelineSideEffects();
 myTravelState.buddies = [
 { id: 'b-laila', name: 'Laila', status: 'Fully paid', remaining: 0, avatar: MY_TRAVEL_AVATARS.Laila },
 { id: 'b-akmal', name: 'Akmal', status: 'Balance: -RM 220', remaining: 220, avatar: MY_TRAVEL_AVATARS.Akmal },
