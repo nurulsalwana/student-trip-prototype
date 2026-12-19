@@ -436,20 +436,24 @@
     }
 
     function renderQibla() {
-      const needle = document.getElementById('qibla-needle');
+      const dial = document.getElementById('qibla-dial');
+      const ring = document.getElementById('qibla-dial-ring');
       const kaaba = document.getElementById('qibla-kaaba');
       const label = document.getElementById('qibla-heading');
-      // Compass mode: the needle shows where Qibla is relative to the top
-      // of the phone. The kaaba marker stays fixed at the top of the dial;
-      // rotate the phone until the needle points at it (rotation = 0).
+      // Fixed needle points up; the whole dial (letters + kaaba) rotates
+      // with the phone heading. Qibla is aligned when its dial position
+      // reaches the top (rotation = 0).
       const rotation = compassActive && currentHeading !== null
         ? qiblaBearing - currentHeading
         : qiblaBearing;
-      if (needle) needle.style.transform = 'rotate(' + rotation + 'deg)';
-      if (kaaba) kaaba.style.transform = 'rotate(0deg) translateY(-70px)';
+      if (dial) dial.style.transform = 'rotate(' + rotation + 'deg)';
+      if (kaaba) kaaba.style.transform = 'rotate(' + (-rotation) + 'deg) translateY(-70px)';
+      const aligned = compassActive && currentHeading !== null && Math.abs(rotation) <= 4;
+      if (ring) ring.style.borderColor = aligned ? '#599E83' : '#E2E8F0';
+      if (kaaba) kaaba.style.borderColor = aligned ? '#599E83' : 'transparent';
       if (label) {
         label.textContent = compassActive && currentHeading !== null
-          ? Math.round(((qiblaBearing - currentHeading) + 360) % 360) + '\u00B0 to Qibla from your facing'
+          ? (aligned ? 'You are facing Qibla' : Math.round(((qiblaBearing - currentHeading) + 360) % 360) + '\u00B0 to Qibla — keep rotating')
           : qiblaBearing + '\u00B0 from North';
       }
     }
