@@ -2114,7 +2114,7 @@ function renderSponsorModal() {
       inline = `<div class="mt-3" onclick="event.stopPropagation();">
         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Amount (RM)</label>
         <input id="equal-sponsor-input" type="number" min="1" max="${maxTotal}" value="${sponsorFlow.amount || ''}" oninput="sponsorFlow.amount=this.value" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-mint-600 focus:ring-1 focus:ring-mint-600 text-xs sm:text-sm text-slate-800 focus:outline-none" />
-        <p class="text-[11px] italic text-slate-500 mt-1">Maximum RM ${maxTotal}</p>
+        <p id="equal-sponsor-hint" class="text-[11px] italic text-slate-500 mt-1">Maximum RM ${maxTotal}</p>
       </div>`;
     }
     if (selected && key === 'specific') {
@@ -2135,7 +2135,7 @@ function renderSponsorModal() {
         <div>
           <label class="block text-[11px] font-semibold text-slate-700 mb-1">Amount (RM)</label>
           <input id="specific-buddy-input" type="number" min="1" max="${selectedBuddy.remaining}" value="${sponsorFlow.amount || ''}" oninput="sponsorFlow.amount=this.value" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-mint-600 focus:ring-1 focus:ring-mint-600 text-xs sm:text-sm text-slate-800 focus:outline-none" />
-          <p class="text-[11px] italic text-slate-500 mt-1">Maximum RM ${selectedBuddy.remaining}</p>
+          <p id="specific-buddy-hint" class="text-[11px] italic text-slate-500 mt-1">Maximum RM ${selectedBuddy.remaining}</p>
         </div>
         ` : ''}
       </div>`;
@@ -2181,18 +2181,42 @@ function pickSponsorBuddy(buddyId) {
 }
 
 function validateSponsorModal() {
-  const errEl = document.getElementById('sponsor-step1-err');
-  const showError = (msg) => { if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); } };
   const unpaidBuddies = myTravelState.buddies.filter(b => b.remaining > 0);
   const maxTotal = unpaidBuddies.reduce((sum, b) => sum + b.remaining, 0);
-  if (!sponsorFlow.type) { showError('Please choose one'); return; }
+
+  // In-place error: the grey 'Maximum RM X' hint under the amount field
+  // turns dark red with the message, and the field flashes red briefly.
+  const showFieldError = (fieldId, hintId, msg) => {
+    const hint = document.getElementById(hintId);
+    const field = document.getElementById(fieldId);
+    if (hint) { hint.textContent = msg; hint.classList.remove('text-slate-500'); hint.classList.add('text-red-600', 'font-bold'); }
+    if (field) {
+      field.classList.remove('border-slate-300');
+      field.classList.add('border-red-400', 'ring-1', 'ring-red-300');
+      setTimeout(() => {
+        field.classList.remove('border-red-400', 'ring-1', 'ring-red-300');
+        field.classList.add('border-slate-300');
+        if (hint) { hint.textContent = 'Maximum RM ' + (fieldId === 'specific-buddy-input' ? (myTravelState.buddies.find(b => b.id === sponsorFlow.buddyId)?.remaining ?? '') : maxTotal); hint.classList.add('text-slate-500'); hint.classList.remove('text-red-600', 'font-bold'); }
+      }, 2500);
+    }
+  };
+
+  if (!sponsorFlow.type) {
+    const errEl = document.getElementById('sponsor-step1-err');
+    if (errEl) { errEl.textContent = 'Please choose one'; errEl.classList.remove('hidden'); }
+    return;
+  }
 
   if (sponsorFlow.type === 'specific') {
     const buddy = myTravelState.buddies.find(b => b.id === sponsorFlow.buddyId);
-    if (!buddy) { showError('Please select one buddy to sponsor'); return; }
+    if (!buddy) {
+      const errEl = document.getElementById('sponsor-step1-err');
+      if (errEl) { errEl.textContent = 'Please select one buddy to sponsor'; errEl.classList.remove('hidden'); }
+      return;
+    }
     const val = parseFloat(sponsorFlow.amount);
-    if (!val || val <= 0) { showError('Please enter amount (Maximum RM ' + buddy.remaining + ')'); return; }
-    if (val > buddy.remaining) { showError('Entered amount exceeds RM ' + buddy.remaining + '. Please enter RM ' + buddy.remaining + ' or less'); return; }
+    if (!val || val <= 0) { showFieldError('specific-buddy-input', 'specific-buddy-hint', 'Please enter amount (Maximum RM ' + buddy.remaining + ')'); return; }
+    if (val > buddy.remaining) { showFieldError('specific-buddy-input', 'specific-buddy-hint', 'Entered amount exceeds RM ' + buddy.remaining + '. Please enter RM ' + buddy.remaining + ' or less'); return; }
     closeAppModal();
     setTimeout(() => renderPaymentMethodStep(val, 'sponsor', { mode: 'specific', buddyId: buddy.id }), 150);
     return;
@@ -2200,8 +2224,8 @@ function validateSponsorModal() {
 
   // equal
   const val = parseFloat(sponsorFlow.amount);
-  if (!val || val <= 0) { showError('Please enter value (Maximum RM ' + maxTotal + ')'); return; }
-  if (val > maxTotal) { showError('Entered value exceed RM ' + maxTotal + '. Please enter value RM ' + maxTotal + ' or less'); return; }
+  if (!val || val <= 0) { showFieldError('equal-sponsor-input', 'equal-sponsor-hint', 'Please enter value (Maximum RM ' + maxTotal + ')'); return; }
+  if (val > maxTotal) { showFieldError('equal-sponsor-input', 'equal-sponsor-hint', 'Entered value exceeds RM ' + maxTotal + '. Please enter value RM ' + maxTotal + ' or less'); return; }
   closeAppModal();
   setTimeout(() => renderPaymentMethodStep(val, 'sponsor', { mode: 'equal' }), 150);
 }
