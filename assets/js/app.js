@@ -2114,6 +2114,7 @@ function renderSponsorModal() {
       inline = `<div class="mt-3" onclick="event.stopPropagation();">
         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Amount (RM)</label>
         <input id="equal-sponsor-input" type="number" min="1" max="${maxTotal}" value="${sponsorFlow.amount || ''}" oninput="sponsorFlow.amount=this.value" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-mint-600 focus:ring-1 focus:ring-mint-600 text-xs sm:text-sm text-slate-800 focus:outline-none" />
+        <p class="text-[11px] italic text-slate-500 mt-1">Maximum RM ${maxTotal}</p>
       </div>`;
     }
     if (selected && key === 'specific') {
