@@ -2273,7 +2273,10 @@ return `
 }).join('')}
 </div>
 
-<div class="flex justify-end pt-2">
+<div class="flex justify-end gap-2.5 pt-2">
+<button type="button" onclick="openDeleteExpenseModal('${exp.id}')" class="px-5 py-2.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 font-bold text-xs sm:text-sm transition">
+Delete
+</button>
 <button type="button" onclick="openUpdateExpenseModal('${exp.id}')" class="px-6 py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 font-bold text-xs sm:text-sm transition">
 Update
 </button>
@@ -2289,6 +2292,32 @@ function toggleExpenseAccordion(expId) {
 const exp = myTravelState.sharedExpenses.find(e => e.id === expId);
 if (exp) exp.open = !exp.open;
 renderSharedExpensesSection();
+}
+
+function openDeleteExpenseModal(expId) {
+const exp = myTravelState.sharedExpenses.find(e => e.id === expId);
+if (!exp) return;
+openAppModal(`
+<div class="space-y-4 text-center">
+<div class="mx-auto w-14 h-14 rounded-full bg-red-50 flex items-center justify-center">
+<i data-lucide="trash-2" class="w-7 h-7 text-red-500"></i>
+</div>
+<h3 class="text-lg font-extrabold text-slate-900">Delete this expense?</h3>
+<p class="text-xs text-slate-600 leading-relaxed">You are about to delete <span class="font-bold text-slate-900">${exp.name}</span> (${exp.date}). This action cannot be undone.</p>
+<div class="flex gap-2.5 pt-1">
+<button type="button" onclick="confirmDeleteExpense('${exp.id}')" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold transition">Yes, delete</button>
+<button type="button" onclick="closeAppModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold transition">Cancel</button>
+</div>
+</div>
+`);
+}
+
+function confirmDeleteExpense(expId) {
+const idx = myTravelState.sharedExpenses.findIndex(e => e.id === expId);
+if (idx >= 0) myTravelState.sharedExpenses.splice(idx, 1);
+closeAppModal();
+renderSharedExpensesSection();
+showToast('Shared expense deleted.', 'error');
 }
 
 let updateExpDraft = { expId: '', memberName: '' };
