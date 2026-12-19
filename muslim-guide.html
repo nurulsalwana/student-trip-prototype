@@ -223,15 +223,9 @@
     function grantLocationConsent() {
       locationPopupOpen = false;
       closeAppModal();
-      // Show campus-relative distances immediately; they refine to the
-      // real position once the GPS result arrives.
-      if (USER_LOCATION === null) {
-        USER_LOCATION = { lat: 3.1218, lng: 101.6770 };
-        createUserMarker();
-        renderMapPins();
-        renderHalalList();
-        map.setView([USER_LOCATION.lat, USER_LOCATION.lng], 14);
-      }
+      // Wait for the real GPS position before showing anything — the user
+      // should never see a wrong placeholder dot jump to the right one.
+      showToast('Locating you...');
       requestUserLocation();
     }
 
@@ -275,19 +269,20 @@
           createUserMarker();
           renderMapPins();
           renderHalalList();
-          map.setView([USER_LOCATION.lat, USER_LOCATION.lng], 14);
+          map.setView([USER_LOCATION.lat, USER_LOCATION.lng], 15);
+          showToast('Location enabled — blue dot placed at your position.');
           showToast('Location enabled — distances updated.');
         },
         (err) => {
-          // Fall back to the demo campus point so distances still work
-          USER_LOCATION = { lat: 3.1218, lng: 101.6770 };
-          createUserMarker();
+          // No fallback dot: showing a wrong position is worse than showing
+          // none. Distances stay hidden until a real position exists.
+          USER_LOCATION = null;
           renderMapPins();
           renderHalalList();
           if (err.code === err.PERMISSION_DENIED) {
-            showToast('Browser location denied — showing campus distances from the demo point.');
+            showToast('Browser location permission denied — distances stay hidden. Allow location in browser settings and tap Use my location.');
           } else {
-            showToast('Unable to get your location — showing campus distances from the demo point.');
+            showToast('Could not get your location — distances stay hidden. Tap Use my location to try again.');
           }
         },
         { enableHighAccuracy: true, timeout: 8000 }
