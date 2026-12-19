@@ -1982,18 +1982,36 @@ status: 'Successful'
 });
 renderMyTravelSuite();
 } else if (context === 'sponsor' && sponsorMeta) {
+const syncStatus = (b) => {
+b.status = b.remaining === 0 ? 'Fully paid' : 'Balance: -RM ' + b.remaining;
+};
 if (sponsorMeta.mode === 'equal') {
+// Distribute across unpaid buddies: equal share, but nobody receives
+// more than they owe — surplus from a fully-covered buddy rolls over
+// to the others still owing.
 const unpaid = myTravelState.buddies.filter(b => b.remaining > 0);
-const share = Math.round(amountToPay / Math.max(1, unpaid.length));
+let pool = amountToPay;
+if (unpaid.length > 0) {
+const share = Math.floor(pool / unpaid.length);
 unpaid.forEach(b => {
-b.remaining = Math.max(0, b.remaining - share);
-if (b.remaining === 0) b.status = 'Fully paid';
+const pay = Math.min(share, b.remaining);
+b.remaining -= pay;
+pool -= pay;
 });
+unpaid.forEach(b => {
+if (pool > 0 && b.remaining > 0) {
+const pay = Math.min(b.remaining, pool);
+b.remaining -= pay;
+pool -= pay;
+}
+});
+unpaid.forEach(syncStatus);
+}
 } else if (sponsorMeta.mode === 'specific') {
 const buddy = myTravelState.buddies.find(b => b.id === sponsorMeta.buddyId);
 if (buddy) {
 buddy.remaining = Math.max(0, buddy.remaining - amountToPay);
-if (buddy.remaining === 0) buddy.status = 'Fully paid';
+syncStatus(buddy);
 }
 }
 renderTravelBuddiesSection();
