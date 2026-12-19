@@ -79,7 +79,7 @@
             <!-- Map panel -->
             <div class="lg:col-span-3">
               <div id="muslim-map" class="rounded-2xl overflow-hidden border border-slate-200 h-80 sm:h-96 z-0"></div>
-              <p class="text-[11px] text-slate-400 mt-2">Drag to pan, scroll or pinch to zoom. Tap a pin for details — the blue dot marks your current location (demo).</p>
+              <p class="text-[11px] text-slate-400 mt-2">Drag to pan, scroll or pinch to zoom. Tap a pin for details — the blue dot marks your current location (real position when you allow location access, demo point otherwise).</p>
             </div>
 
             <!-- Place list -->
@@ -162,7 +162,7 @@
       { id: 'p8', name: 'Central Market', cat: 'attraction', icon: '🛍️', color: '#3B82F6', lat: 3.1455, lng: 101.6953, desc: 'Heritage art market with halal food court and prayer room.', addr: 'Jalan Hang Kasturi', hours: '10:00 AM - 10:00 PM', rating: 4.3, reviews: 9870 }
     ];
 
-    const USER_LOCATION = { lat: 3.1520, lng: 101.7020 }; // demo current location
+    let USER_LOCATION = { lat: 3.1520, lng: 101.7020 }; // demo default; replaced by real geolocation when permitted
 
     let mapFilter = 'all';
     let map = null;
@@ -176,8 +176,9 @@
         maxZoom: 19
       }).addTo(map);
 
-      // user location marker (blue dot)
-      L.circleMarker([USER_LOCATION.lat, USER_LOCATION.lng], {
+      // user location marker (blue dot) - starts at demo point,
+      // moves to the real position once geolocation resolves
+      userMarker = L.circleMarker([USER_LOCATION.lat, USER_LOCATION.lng], {
         radius: 8,
         color: '#FFFFFF',
         weight: 3,
@@ -186,6 +187,32 @@
       }).addTo(map).bindPopup('Your current location (demo)');
 
       renderMapPins();
+      requestUserLocation();
+    }
+
+    let userMarker = null;
+
+    // Ask the browser for the real position (free geolocation API).
+    // On success: move the marker, recompute distances, recenter the map.
+    // On denial/failure: keep the demo point so the prototype still works.
+    function requestUserLocation() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          USER_LOCATION = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          if (userMarker) userMarker.setLatLng([USER_LOCATION.lat, USER_LOCATION.lng]);
+          const pop = userMarker && userMarker.getPopup();
+          if (pop) pop.setContent('Your current location');
+          renderMapPins();
+          renderHalalList();
+          map.setView([USER_LOCATION.lat, USER_LOCATION.lng], 14);
+          const status = document.getElementById('qibla-status');
+        },
+        (err) => {
+          // denied or unavailable - demo point stays, no error UI needed
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
     }
 
     function switchMuslimGuideTab(tab) {
