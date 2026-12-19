@@ -1507,6 +1507,33 @@ members: [
 ]
 };
 
+
+    // D-day ("DAY 1") snapshot: pre-trip data is restored when switching back
+    const PRETRIP_SNAPSHOT = {
+      paidAmount: 220,
+      paymentHistory: [
+        { title: 'Initial deposit payment', date: '15 October 2026', method: 'FPX', txnId: 'TXN001', amount: 120, status: 'Successful' },
+        { title: 'Second payment', date: '15 November 2026', method: 'Debit/Credit card', txnId: 'TXN002', amount: 100, status: 'Successful' }
+      ],
+      checklist: { c1: true, c2: false, c3: false, c4: false },
+      buddies: [
+        { id: 'b-laila', name: 'Laila', status: 'Fully paid', remaining: 0 },
+        { id: 'b-akmal', name: 'Akmal', status: 'Balance: -RM 220', remaining: 220 },
+        { id: 'b-maya', name: 'Maya', status: 'Balance: -RM 300', remaining: 300 }
+      ],
+      sharedExpenses: 'pretrip'
+    };
+
+    const DDAY_PAYMENT_HISTORY = [
+      { title: 'Final payment (fully paid)', date: '25 November 2026', method: 'Online Banking FPX', txnId: 'TXN003', amount: 100, status: 'Successful' },
+      { title: 'Second payment', date: '15 November 2026', method: 'Debit/Credit card', txnId: 'TXN002', amount: 100, status: 'Successful' },
+      { title: 'Initial deposit payment', date: '15 October 2026', method: 'FPX', txnId: 'TXN001', amount: 120, status: 'Successful' }
+    ];
+
+    const DDAY_CHECKLIST = { c1: true, c2: true, c3: true, c4: true };
+
+    const DDAY_SHARED_EXPENSES = myTravelState.sharedExpenses;
+
 function openAppModal(innerHtml, maxWidthClass = 'max-w-md') {
 const backdrop = document.getElementById('modal-backdrop');
 const card = document.getElementById('modal-card');
@@ -1565,7 +1592,52 @@ if (leftBanner) leftBanner.innerHTML = `<span class="text-5xl sm:text-6xl font-e
 if (schedBanner) schedBanner.textContent = 'Departure 28 Nov 2026 0800';
 }
 
+applyTimelineSideEffects();
+
 if (myTravelState.activeTab === 'buddies') renderTravelBuddiesSection();
+if (myTravelState.activeTab === 'checklist') renderChecklistTab();
+if (myTravelState.activeTab === 'payment') renderPaymentOverviewTab();
+renderPaymentOverviewTab();
+renderTravelBuddiesSection();
+renderSharedExpensesSection();
+}
+
+// Apply data changes that reflect the selected point in the trip timeline
+function applyTimelineSideEffects() {
+if (myTravelState.timelineMode === 'dday') {
+// Fully paid before the trip starts
+myTravelState.paidAmount = myTravelState.totalTripCost;
+myTravelState.paymentHistory = DDAY_PAYMENT_HISTORY;
+// Most checklist items are done by departure day
+Object.keys(DDAY_CHECKLIST).forEach(k => {
+myTravelState.checklistSections.forEach(sec => sec.items.forEach(it => { if (it.id === k) it.done = DDAY_CHECKLIST[k]; }));
+});
+// Buddies have settled their balances before the trip
+myTravelState.buddies.forEach(b => { b.status = 'Fully paid'; b.remaining = 0; });
+// Shared expenses exist once the trip starts (buddies have met)
+document.getElementById('shared-expenses-wrapper')?.classList.remove('hidden');
+if (myTravelState.sharedExpenses.length === 0) myTravelState.sharedExpenses = DDAY_SHARED_EXPENSES;
+} else {
+// Restore the pre-trip snapshot (43 days left)
+myTravelState.paidAmount = PRETRIP_SNAPSHOT.paidAmount;
+myTravelState.paymentHistory = PRETRIP_SNAPSHOT.paymentHistory.map(h => ({ ...h }));
+Object.keys(PRETRIP_SNAPSHOT.checklist).forEach(k => {
+myTravelState.checklistSections.forEach(sec => sec.items.forEach(it => { if (it.id === k) it.done = PRETRIP_SNAPSHOT.checklist[k]; }));
+});
+myTravelState.buddies.forEach(b => {
+const snapB = PRETRIP_SNAPSHOT.buddies.find(x => x.id === b.id);
+if (snapB) { b.status = snapB.status; b.remaining = snapB.remaining; }
+});
+// No expenses logged yet before the trip: keep the section but empty the list
+document.getElementById('shared-expenses-wrapper')?.classList.remove('hidden');
+myTravelState.sharedExpenses = PRETRIP_SNAPSHOT.sharedExpenses === 'pretrip' ? [] : PRETRIP_SNAPSHOT.sharedExpenses;
+}
+}
+
+// Payment history is ordered newest first
+function sortPaymentHistoryNewestFirst() {
+const parseDate = (str) => new Date(str.replace(/(\d+) (\w+) (\d+)/, '$2 $1 $3'));
+myTravelState.paymentHistory.sort((a, b) => parseDate(b.date) - parseDate(a.date));
 }
 
 function renderMyTravelSuite() {
@@ -1744,6 +1816,7 @@ makeBtn.className = isComplete
 : 'px-6 py-3 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-sm shadow-2xs transition';
 }
 
+sortPaymentHistoryNewestFirst();
 if (histList) {
 histList.innerHTML = myTravelState.paymentHistory.map(h => `
 <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 last:border-b-0 last:pb-0">
@@ -1766,38 +1839,89 @@ let payDraft = { type: '', customAmount: '', method: '' };
 function openMakePaymentModal() {
 const remaining = Math.max(0, myTravelState.totalTripCost - myTravelState.paidAmount);
 if (remaining <= 0) return;
-payDraft = { type: '', customAmount: '', method: '' };
+payDraft = { type: 'full', customAmount: '', method: '' };
 renderPaymentTypeStep();
+}
+
+function selectPayType(type) {
+payDraft.type = type;
+renderPaymentTypeStep();
+}
+
+function setPayCustomAmount(value) {
+payDraft.customAmount = value;
 }
 
 function renderPaymentTypeStep() {
 const remaining = Math.max(0, myTravelState.totalTripCost - myTravelState.paidAmount);
-const errEl = document.getElementById('pay-step1-err');
+const isFull = payDraft.type === 'full';
+const isCustom = payDraft.type === 'custom';
 
-if (!payDraft.type) {
-errEl.textContent = 'Please choose one';
-errEl.classList.remove('hidden');
-return;
+openAppModal(`
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-extrabold text-slate-900">Select payment type</h3>
+</div>
+<div class="space-y-3">
+<div onclick="selectPayType('full')" class="p-3.5 rounded-2xl border cursor-pointer transition flex items-center justify-between ${isFull ? 'bg-mint-300/70 border-mint-500' : 'bg-mint-100/70 border-mint-200 hover:bg-mint-100'}">
+<div>
+<p class="text-xs sm:text-sm font-bold text-slate-900">Make full payment</p>
+<p class="text-xs text-slate-600 mt-0.5">RM ${remaining}</p>
+</div>
+<div class="w-4 h-4 rounded-full border-2 ${isFull ? 'border-slate-900 bg-white flex items-center justify-center' : 'border-slate-700'}">
+${isFull ? '<span class="w-2 h-2 rounded-full bg-mint-600"></span>' : ''}
+</div>
+</div>
+
+<div onclick="selectPayType('custom')" class="p-3.5 rounded-2xl border cursor-pointer transition ${isCustom ? 'bg-mint-300/70 border-mint-500' : 'bg-mint-100/70 border-mint-200 hover:bg-mint-100'}">
+<div class="flex items-center justify-between">
+<div>
+<p class="text-xs sm:text-sm font-bold text-slate-900">Choose amount to pay</p>
+<p class="text-xs text-slate-600 mt-0.5">You may enter your preferred amount</p>
+</div>
+<div class="w-4 h-4 rounded-full border-2 ${isCustom ? 'border-slate-900 bg-white flex items-center justify-center' : 'border-slate-700'}">
+${isCustom ? '<span class="w-2 h-2 rounded-full bg-mint-600"></span>' : ''}
+</div>
+</div>
+${isCustom ? `
+<div class="mt-3" onclick="event.stopPropagation();">
+<label class="block text-[11px] font-semibold text-slate-700 mb-1">Amount (RM)</label>
+<input id="pay-custom-input" type="number" min="1" max="${remaining}" value="${payDraft.customAmount || ''}" oninput="setPayCustomAmount(this.value)" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-mint-600 focus:ring-1 focus:ring-mint-600 text-xs sm:text-sm text-slate-800 focus:outline-none" />
+</div>
+` : ''}
+</div>
+
+<p id="pay-step1-err" class="hidden text-xs italic text-red-400"></p>
+
+<div class="grid grid-cols-2 gap-3 pt-2">
+<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+<button type="button" onclick="validatePaymentTypeStep()" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Next</button>
+</div>
+</div>
+`, 'max-w-sm');
 }
+
+function validatePaymentTypeStep() {
+const remaining = Math.max(0, myTravelState.totalTripCost - myTravelState.paidAmount);
+const errEl = document.getElementById('pay-step1-err');
+const inp = document.getElementById('pay-custom-input');
+const showError = (msg) => {
+if (!errEl) return;
+errEl.textContent = msg;
+errEl.classList.remove('hidden');
+if (inp && msg.includes('exceeds')) inp.classList.add('border-red-400');
+};
+
+if (!payDraft.type) { showError('Please choose one'); return; }
 
 if (payDraft.type === 'custom') {
 const val = parseFloat(payDraft.customAmount);
-if (!val || val <= 0) {
-errEl.textContent = 'Please enter amount';
-errEl.classList.remove('hidden');
-return;
-}
-if (val > remaining) {
-errEl.textContent = `Entered amount exceeds RM ${remaining}. Please enter amount RM ${remaining} or less`;
-errEl.classList.remove('hidden');
-const inp = document.getElementById('pay-custom-input');
-if (inp) inp.classList.add('border-red-400');
-return;
-}
+if (!val || val <= 0) { showError('Please enter amount'); return; }
+if (val > remaining) { showError(`Entered amount exceeds RM ${remaining}. Please enter RM ${remaining} or less`); return; }
 }
 
+closeAppModal();
 const amountToPay = payDraft.type === 'full' ? remaining : parseFloat(payDraft.customAmount);
-renderPaymentMethodStep(amountToPay, 'personal', null);
+setTimeout(() => renderPaymentMethodStep(amountToPay, 'personal', null), 150);
 }
 
 function renderPaymentMethodStep(amountToPay, context = 'personal', sponsorMeta = null) {
@@ -2089,6 +2213,9 @@ renderPaymentMethodStep(val, 'sponsor', { mode: 'specific', buddyId: buddy.id })
 function renderSharedExpensesSection() {
 const list = document.getElementById('shared-expenses-list');
 if (!list) return;
+
+const emptyEl = document.getElementById('shared-expenses-empty');
+if (emptyEl) emptyEl.classList.toggle('hidden', myTravelState.sharedExpenses.length > 0);
 
 list.innerHTML = myTravelState.sharedExpenses.map(exp => `
 <div class="rounded-2xl border ${exp.open ? 'border-mint-300 bg-mint-50/40' : 'border-mint-200 bg-mint-100/70'} overflow-hidden transition">
@@ -2689,6 +2816,7 @@ renderAiMessages();
 function resetPrototypeData() {
 myTravelState.paidAmount = 220;
 myTravelState.timelineMode = 'pretrip';
+applyTimelineSideEffects();
 myTravelState.buddies = [
 { id: 'b-laila', name: 'Laila', status: 'Fully paid', remaining: 0, avatar: MY_TRAVEL_AVATARS.Laila },
 { id: 'b-akmal', name: 'Akmal', status: 'Balance: -RM 220', remaining: 220, avatar: MY_TRAVEL_AVATARS.Akmal },
