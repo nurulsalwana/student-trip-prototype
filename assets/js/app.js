@@ -926,11 +926,11 @@ ${state.bookingData.travelers.map((t, idx) => `
 <h2 class="text-lg font-bold text-slate-900">Pax ${idx + 1}</h2>
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1.5">Name</label>
-<input type="text" value="${t.name}" oninput="state.bookingData.travelers[${idx}].name=this.value" placeholder="Enter the pax name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input type="text" value="${t.name}" oninput="state.bookingData.travelers[${idx}].name=this.value" placeholder="Enter the pax name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 </div>
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1.5">Identification Card Number</label>
-<input type="text" value="${t.ic}" oninput="state.bookingData.travelers[${idx}].ic=this.value" placeholder="Enter IC number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input type="text" value="${t.ic}" oninput="state.bookingData.travelers[${idx}].ic=this.value" placeholder="Enter IC number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 </div>
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-2">Gender</label>
@@ -948,11 +948,11 @@ ${state.bookingData.travelers.map((t, idx) => `
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1.5">Phone number</label>
-<input type="text" value="${t.phone}" oninput="state.bookingData.travelers[${idx}].phone=this.value" placeholder="Enter phone number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input type="text" value="${t.phone}" oninput="state.bookingData.travelers[${idx}].phone=this.value" placeholder="Enter phone number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 </div>
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1.5">Email adress</label>
-<input type="email" value="${t.email}" oninput="state.bookingData.travelers[${idx}].email=this.value" placeholder="Enter email adress" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input type="email" value="${t.email}" oninput="state.bookingData.travelers[${idx}].email=this.value" placeholder="Enter email adress" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 </div>
 </div>
 </div>
@@ -1723,7 +1723,7 @@ openAppModal(`
 <div class="space-y-3">
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1.5">Section Name</label>
-<input id="new-sec-title" type="text" placeholder="e.g., Snorkelling & Beach Gear" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input id="new-sec-title" type="text" placeholder="e.g., Snorkelling & Beach Gear" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 <p id="new-sec-err" class="hidden text-xs italic text-red-400 mt-1">Please enter a section name</p>
 </div>
 <div class="grid grid-cols-2 gap-3 pt-2">
@@ -1760,7 +1760,7 @@ openAppModal(`
 <div class="space-y-3">
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1.5">Item Description</label>
-<input id="new-chk-item" type="text" placeholder="e.g., Extra dry socks" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input id="new-chk-item" type="text" placeholder="e.g., Extra dry socks" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 <p id="new-chk-err" class="hidden text-xs italic text-red-400 mt-1">Please enter a checklist item</p>
 </div>
 <div class="grid grid-cols-2 gap-3 pt-2">
@@ -2102,7 +2102,7 @@ openAppModal(`
 <div class="space-y-3">
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1.5">Amount</label>
-<input id="equal-sponsor-input" type="number" value="${sponsorFlow.amount}" oninput="sponsorFlow.amount=this.value" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input id="equal-sponsor-input" type="number" value="${sponsorFlow.amount}" oninput="sponsorFlow.amount=this.value" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 <p id="equal-sponsor-hint" class="text-[11px] italic text-slate-500 mt-1.5">Maximum RM ${maxTotal}</p>
 <p id="equal-sponsor-err" class="hidden text-xs italic text-red-400 mt-1"></p>
 </div>
@@ -2273,7 +2273,10 @@ return `
 }).join('')}
 </div>
 
-<div class="flex justify-end pt-2">
+<div class="flex justify-end gap-2.5 pt-2">
+<button type="button" onclick="openDeleteExpenseModal('${exp.id}')" class="px-5 py-2.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 font-bold text-xs sm:text-sm transition">
+Delete
+</button>
 <button type="button" onclick="openUpdateExpenseModal('${exp.id}')" class="px-6 py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 font-bold text-xs sm:text-sm transition">
 Update
 </button>
@@ -2289,6 +2292,32 @@ function toggleExpenseAccordion(expId) {
 const exp = myTravelState.sharedExpenses.find(e => e.id === expId);
 if (exp) exp.open = !exp.open;
 renderSharedExpensesSection();
+}
+
+function openDeleteExpenseModal(expId) {
+const exp = myTravelState.sharedExpenses.find(e => e.id === expId);
+if (!exp) return;
+openAppModal(`
+<div class="space-y-4 text-center">
+<div class="mx-auto w-14 h-14 rounded-full bg-red-50 flex items-center justify-center">
+<i data-lucide="trash-2" class="w-7 h-7 text-red-500"></i>
+</div>
+<h3 class="text-lg font-extrabold text-slate-900">Delete this expense?</h3>
+<p class="text-xs text-slate-600 leading-relaxed">You are about to delete <span class="font-bold text-slate-900">${exp.name}</span> (${exp.date}). This action cannot be undone.</p>
+<div class="flex gap-2.5 pt-1">
+<button type="button" onclick="confirmDeleteExpense('${exp.id}')" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold transition">Yes, delete</button>
+<button type="button" onclick="closeAppModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold transition">Cancel</button>
+</div>
+</div>
+`);
+}
+
+function confirmDeleteExpense(expId) {
+const idx = myTravelState.sharedExpenses.findIndex(e => e.id === expId);
+if (idx >= 0) myTravelState.sharedExpenses.splice(idx, 1);
+closeAppModal();
+renderSharedExpensesSection();
+showToast('Shared expense deleted.', 'error');
 }
 
 let updateExpDraft = { expId: '', memberName: '' };
@@ -2369,7 +2398,7 @@ openAppModal(`
 </div>
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1.5">Enter paid amount</label>
-<input id="update-paid-input" type="number" placeholder="Enter amount" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input id="update-paid-input" type="number" placeholder="Enter amount" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 <p id="update-paid-err" class="hidden text-xs italic text-red-400 mt-1.5">Please enter paid amount</p>
 </div>
 </div>
@@ -2447,25 +2476,25 @@ openAppModal(`
 <div class="flex items-center justify-between mb-3">
 <h3 class="text-lg font-extrabold text-slate-900">Add expense</h3>
 </div>
-<div class="space-y-3 max-h-[75vh] overflow-y-auto pr-1">
+<div class="space-y-3 max-h-[75vh] overflow-y-auto px-0.5">
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1">Name</label>
-<input id="add-exp-name" type="text" value="${newExpDraft.name}" oninput="newExpDraft.name=this.value" placeholder="Enter expense name" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input id="add-exp-name" type="text" value="${newExpDraft.name}" oninput="newExpDraft.name=this.value" placeholder="Enter expense name" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 <p id="err-exp-name" class="hidden text-[11px] italic text-red-400 mt-1">Please enter expense name</p>
 </div>
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1">Category</label>
-<input id="add-exp-cat" type="text" value="${newExpDraft.category}" oninput="newExpDraft.category=this.value" placeholder="Enter category" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input id="add-exp-cat" type="text" value="${newExpDraft.category}" oninput="newExpDraft.category=this.value" placeholder="Enter category" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 <p id="err-exp-cat" class="hidden text-[11px] italic text-red-400 mt-1">Please enter category</p>
 </div>
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1">Date</label>
-<input id="add-exp-date" type="text" value="${newExpDraft.date}" oninput="newExpDraft.date=this.value" placeholder="Enter date" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input id="add-exp-date" type="text" value="${newExpDraft.date}" oninput="newExpDraft.date=this.value" placeholder="Enter date" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 <p id="err-exp-date" class="hidden text-[11px] italic text-red-400 mt-1">Please enter date</p>
 </div>
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1">Description</label>
-<input id="add-exp-desc" type="text" value="${newExpDraft.description}" oninput="newExpDraft.description=this.value" placeholder="Enter description" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input id="add-exp-desc" type="text" value="${newExpDraft.description}" oninput="newExpDraft.description=this.value" placeholder="Enter description" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 <p id="err-exp-desc" class="hidden text-[11px] italic text-red-400 mt-1">Please enter description</p>
 </div>
 
@@ -2585,7 +2614,7 @@ ${newExpDraft.involved.map(person => `
 ${isSame ? `
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1.5">Enter to pay amount</label>
-<input id="add-exp-same-amt" type="number" value="${newExpDraft.sameAmount}" oninput="newExpDraft.sameAmount=this.value" placeholder="Enter amount" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input id="add-exp-same-amt" type="number" value="${newExpDraft.sameAmount}" oninput="newExpDraft.sameAmount=this.value" placeholder="Enter amount" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 <p id="err-exp-same-amt" class="hidden text-xs italic text-red-400 mt-1">Please enter amount</p>
 </div>
 ` : ''}
@@ -2600,7 +2629,7 @@ ${newExpDraft.involved.map(person => `
 </div>
 <div class="flex-1">
 <label class="block text-xs font-bold text-slate-800 mb-1">Enter to pay amount</label>
-<input id="add-exp-diff-${person}" type="number" value="${newExpDraft.diffAmounts[person] || ''}" oninput="newExpDraft.diffAmounts['${person}']=this.value" placeholder="Enter amount" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<input id="add-exp-diff-${person}" type="number" value="${newExpDraft.diffAmounts[person] || ''}" oninput="newExpDraft.diffAmounts['${person}']=this.value" placeholder="Enter amount" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 <p id="err-exp-diff-${person}" class="hidden text-[11px] italic text-red-400 mt-1">Please enter amount</p>
 </div>
 </div>
