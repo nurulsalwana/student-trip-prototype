@@ -212,6 +212,23 @@
       renderHalalList();
     }
 
+    // Distance from the demo user location to a place (km), via Haversine
+    function distanceFromUser(p) {
+      const toRad = d => d * Math.PI / 180;
+      const R = 6371; // km
+      const dLat = toRad(p.lat - USER_LOCATION.lat);
+      const dLng = toRad(p.lng - USER_LOCATION.lng);
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(USER_LOCATION.lat)) * Math.cos(toRad(p.lat)) *
+        Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatDistance(p) {
+      const km = distanceFromUser(p);
+      return km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1) + ' km';
+    }
+
     function ratingStars(r) {
       const full = Math.round(r);
       return '★'.repeat(full) + '☆'.repeat(5 - full);
@@ -252,6 +269,7 @@
             <span class="font-bold text-amber-500">${ratingStars(p.rating)}</span>
             <span class="font-bold text-slate-700">${p.rating}</span>
             <span class="text-slate-400">(${p.reviews} reviews)</span>
+            <span class="ml-auto inline-flex items-center gap-1 font-bold text-mint-700 bg-mint-50 border border-mint-200 px-2 py-0.5 rounded-full"><i data-lucide="navigation" class="w-3 h-3"></i>${formatDistance(p)}</span>
           </div>
         </button>
       `).join('') || '<p class="text-xs text-slate-400 text-center py-6">No places found in this category.</p>';
@@ -284,14 +302,46 @@
               <span class="flex items-center gap-2 font-bold text-slate-800"><i data-lucide="badge-check" class="w-3.5 h-3.5 text-slate-500"></i>Halal status</span>
               <span class="text-mint-700 font-semibold">Verified (demo)</span>
             </div>
+            <div class="flex items-center justify-between px-3.5 py-2.5">
+              <span class="flex items-center gap-2 font-bold text-slate-800"><i data-lucide="navigation" class="w-3.5 h-3.5 text-slate-500"></i>Distance from you</span>
+              <span class="text-slate-600 font-semibold">${formatDistance(p)}</span>
+            </div>
           </div>
           <div class="flex gap-2 pt-1">
-            <button type="button" onclick="closeAppModal(); showToast('Opening directions to ${p.name}... (demo)');" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Get directions</button>
+            <button type="button" onclick="redirectToGoogleMaps('${p.id}')" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Get directions</button>
             <button type="button" onclick="closeAppModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold transition">Close</button>
           </div>
         </div>
       `);
     }
+
+    // Simulated hand-off to Google Maps: show a brief redirect popup,
+    // then open Google Maps directions in a new tab (walk mode default)
+    // and dismiss the popup. Prototype only - no real app hand-off.
+    function redirectToGoogleMaps(placeId) {
+      const p = MAP_PLACES.find(x => x.id === placeId);
+      if (!p) return;
+      const dest = p.lat + ',' + p.lng;
+      const gmapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + dest + '&travelmode=walking';
+      openAppModal(`
+        <div class="py-6 text-center space-y-4">
+          <div class="mx-auto w-14 h-14 rounded-full bg-mint-100 flex items-center justify-center">
+            <i data-lucide="map" class="w-7 h-7 text-mint-700"></i>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">Redirecting to Google Maps</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Taking you to directions for <span class="font-bold text-slate-900">${p.name}</span>...</p>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="redirect-progress" class="h-full bg-mint-500 rounded-full" style="width: 0%; transition: width 1.8s linear;"></div>
+          </div>
+        </div>
+      `, 'max-w-xs');
+      setTimeout(() => { const b = document.getElementById('redirect-progress'); if (b) b.style.width = '100%'; }, 50);
+      setTimeout(() => {
+        window.open(gmapsUrl, '_blank');
+        closeAppModal();
+      }, 2000);
+    }
+
 
     const PRAYER_TIMES = [
       { name: 'Subuh', time: '5:58 AM' },
