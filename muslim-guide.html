@@ -280,7 +280,7 @@
           renderMapPins();
           renderHalalList();
           if (err.code === err.PERMISSION_DENIED) {
-            showToast('Browser location permission denied — distances stay hidden. Allow location in browser settings and tap Use my location.');
+            showToast('Browser location permission denied — tap the lock icon near the address bar, set Location to Allow, then tap Use my location again.');
           } else {
             showToast('Could not get your location — distances stay hidden. Tap Use my location to try again.');
           }
