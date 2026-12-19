@@ -52,6 +52,51 @@ image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format
 }
 ];
 
+    // Display-only mock packages: shown on the packages page, not clickable/bookable
+    const MOCK_PACKAGES = [
+      {
+        id: 'mock-langkawi', name: 'Langkawi Island', subtitle: '4D3N Geopark & Sky Bridge Escape', category: 'island',
+        duration: '4 Days 3 Nights', tier4Price: 510, tier8Price: 445, mock: true,
+        image: 'https://images.unsplash.com/photo-1589536524047-4d6e11adb4de?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'mock-kapalai', name: 'Kapalai Island', subtitle: '3D2N Overwater Chalet & Diving', category: 'island',
+        duration: '3 Days 2 Nights', tier4Price: 940, tier8Price: 880, mock: true,
+        image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'mock-tioman-advanced', name: 'Tioman Advanced Diver', subtitle: '4D3N PADI Open Water Course', category: 'island',
+        duration: '4 Days 3 Nights', tier4Price: 1180, tier8Price: 1090, mock: true,
+        image: 'https://images.unsplash.com/photo-1544552866-d3ed42536cfd?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'mock-pangkor', name: 'Pangkor Island', subtitle: '3D2N Fishing Village & Beach Getaway', category: 'island',
+        duration: '3 Days 2 Nights', tier4Price: 340, tier8Price: 295, mock: true,
+        image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'mock-yogyakarta', name: 'Yogyakarta, Indonesia', subtitle: '5D4N Borobudur & Halal Food Trail', category: 'international',
+        duration: '5 Days 4 Nights', tier4Price: 1490, tier8Price: 1350, mock: true,
+        image: 'https://images.unsplash.com/photo-1512100356356-de1b84283e18?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'mock-medan', name: 'Medan & Lake Toba', subtitle: '4D3N Volcano, Lake & Culture Trip', category: 'international',
+        duration: '4 Days 3 Nights', tier4Price: 1120, tier8Price: 990, mock: true,
+        image: 'https://images.unsplash.com/photo-1555899434-94d1368aa7af?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'mock-cameron', name: 'Cameron Highlands', subtitle: '3D2N Tea Plantation & Mossy Forest', category: 'local',
+        duration: '3 Days 2 Nights', tier4Price: 320, tier8Price: 280, mock: true,
+        image: 'https://images.unsplash.com/photo-1586296836110-ec2ed5a1f0c2?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'mock-krabi', name: 'Krabi, Thailand', subtitle: '4D3N Island Hopping & Night Market', category: 'international',
+        duration: '4 Days 3 Nights', tier4Price: 890, tier8Price: 810, mock: true,
+        image: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=900&q=80'
+      }
+    ];
+    const ALL_PACKAGES = PACKAGES.concat(MOCK_PACKAGES);
+
 const ROOM_SURCHARGES = {
 quad: { label: 'Quad', surcharge: 0, desc: '4 guests per room · Shared', tag: 'Included' },
 triple: { label: 'Triple', surcharge: 40, desc: '3 guests per room · Shared', tag: '+ RM 40 / pax' },
@@ -386,15 +431,27 @@ renderPackagesView();
 function renderPackagesView() {
 const grid = document.getElementById('packages-catalog-grid');
 if (!grid) return;
+const source = ALL_PACKAGES || PACKAGES;
 const list = state.packageFilter === 'all'
-? PACKAGES
-: PACKAGES.filter(p => p.category === state.packageFilter);
+? source
+: source.filter(p => p.category === state.packageFilter);
 
-grid.innerHTML = list.map(pkg => `
-<div class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-2xs flex flex-col">
+grid.innerHTML = list.map(pkg => {
+const bookable = !pkg.mock;
+const actions = bookable
+? `<div class="flex gap-2.5">
+<button type="button" onclick="openPackageDetail('${pkg.id}')" class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-mint-50 text-slate-800 font-bold text-xs transition">Package Detail</button>
+<button type="button" onclick="selectPackageAndBook('${pkg.id}', 2)" class="flex-1 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-xs transition">Book Now</button>
+</div>`
+: `<div class="flex gap-2.5">
+<button type="button" disabled class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs cursor-not-allowed">Coming soon</button>
+</div>`;
+const badge = bookable ? '' : `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-[10px] font-bold">COMING SOON</span>`;
+return `<div class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-2xs flex flex-col">
 <div class="h-48 relative">
 <img src="${pkg.image}" onerror="this.src='https://placehold.co/800x400/366151/FFFFFF?text=${encodeURIComponent(pkg.name)}'" alt="${pkg.name}" class="w-full h-full object-cover" />
 <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 text-slate-900 text-xs font-bold">${pkg.duration}</span>
+${badge}
 </div>
 <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
 <div>
@@ -404,13 +461,10 @@ grid.innerHTML = list.map(pkg => `
 </div>
 <p class="text-xs text-slate-500 mt-1">${pkg.subtitle}</p>
 </div>
-<div class="flex gap-2.5">
-<button type="button" onclick="openPackageDetail('${pkg.id}')" class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-mint-50 text-slate-800 font-bold text-xs transition">Package Detail</button>
-<button type="button" onclick="selectPackageAndBook('${pkg.id}', 2)" class="flex-1 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-xs transition">Book Now</button>
+${actions}
 </div>
-</div>
-</div>
-`).join('');
+</div>`;
+}).join('');
 }
 
 function openPackageDetail(packageId) {
@@ -2701,9 +2755,13 @@ if (requireLogin()) { renderMyTravelSuite(); switchMyTravelTab('upcoming'); }
   if (user) {
     state.loggedIn = true;
     state.userName = user;
-    renderHomeView();
-    document.querySelectorAll('#view-home').forEach(el => el.classList.remove('hidden'));
-    document.getElementById('guest-landing')?.remove();
+  }
+  // Same homepage for guests and members; guests get hero CTAs + a notice bar
+  renderHomeView();
+  document.querySelectorAll('#view-home').forEach(el => el.classList.remove('hidden'));
+  if (!user) {
+    document.getElementById('guest-hero-ctas')?.classList.remove('hidden');
+    document.getElementById('guest-notice')?.classList.remove('hidden');
   }
 }
 setActiveNav(document.body.dataset.nav || '');
