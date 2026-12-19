@@ -459,12 +459,17 @@
       qiblaDisplayRotation = (qiblaDisplayRotation + delta * 0.2 + 360) % 360;
       if (dial) dial.style.transform = 'rotate(' + qiblaDisplayRotation + 'deg)';
       // kaaba keeps its dial-face position; no per-frame transform needed
-      const aligned = compassActive && currentHeading !== null && Math.abs(delta) <= 4;
+      // Aligned means the kaaba marker is at the top of the dial: the dial's
+      // rotation must bring its bearing position (qiblaBearing) to 12 o'clock,
+      // i.e. displayRotation + qiblaBearing === 0 (mod 360).
+      const kaabaOffset = ((qiblaDisplayRotation + qiblaBearing + 180) % 360) - 180; // signed deg from top
+      const kaabaAtTop = Math.abs(kaabaOffset) <= 4;
+      const aligned = compassActive && currentHeading !== null && kaabaAtTop;
       if (ring) ring.style.borderColor = aligned ? '#599E83' : '#E2E8F0';
       if (kaaba) kaaba.style.borderColor = aligned ? '#599E83' : 'transparent';
       if (label) {
         label.textContent = compassActive && currentHeading !== null
-          ? (aligned ? 'You are facing Qibla' : Math.round(((target % 360) + 360) % 360) + '\u00B0 to Qibla \u2014 keep rotating')
+          ? (aligned ? 'You are facing Qibla' : Math.abs(Math.round(kaabaOffset)) + '\u00B0 to Qibla \u2014 keep rotating')
           : qiblaBearing + '\u00B0 from North';
       }
     }
