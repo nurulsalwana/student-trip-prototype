@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Packages & Offer — STUDENT trip</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            mint: {
+              50: '#F4FBF8', 100: '#EBF7F2', 200: '#D1EFE2', 300: '#A9E2CA',
+              400: '#88D4B4', 500: '#67BC9A', 600: '#599E83', 700: '#467D68',
+              800: '#366151', 900: '#27473B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="travel-packages" data-nav="packages" class="min-h-screen flex flex-col">
+
+  <!-- Page-specific content; layout.js moves this into the shared shell -->
+  <div id="page-main" class="flex-1 flex flex-col">
+          <!-- ==================== VIEW 2: PACKAGES ==================== -->
+          <section id="view-packages" class="hidden p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h1 class="text-2xl font-extrabold text-slate-900">Student Travel Packages</h1>
+                <p class="text-sm text-slate-500 mt-1">Curated group tiers with student ID discounts on transport, ferries, and stays.</p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="filterPackages('all')" class="pkg-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-mint-600 text-white">All</button>
+                <button type="button" onclick="filterPackages('island')" class="pkg-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600">Islands</button>
+                <button type="button" onclick="filterPackages('international')" class="pkg-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600">International</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="packages-catalog-grid"></div>
+          </section>
+
+          <!-- ==================== VIEW 2B: PACKAGE DETAIL ==================== -->
+          <section id="view-package-detail" class="hidden py-6 px-4 sm:px-8 max-w-5xl mx-auto space-y-6"></section>
+
+          <!-- ==================== VIEW 3: MULTI-STEP BOOKING ==================== -->
+          <section id="view-booking" class="hidden py-6 px-4 sm:px-8 max-w-6xl mx-auto space-y-6">
+            <div id="booking-flow-root"></div>
+          </section>
+
+          <!-- ==================== VIEW 4: MY TRAVEL SUITE ==================== -->
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

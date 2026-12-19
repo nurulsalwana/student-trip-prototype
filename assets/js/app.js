@@ -1,0 +1,2712 @@
+// =========================================================================
+// CORE APPLICATION STATE, AUTH, NAVIGATION, PACKAGES, BOOKING & CALCULATOR
+// =========================================================================
+const PACKAGES = [
+{
+id: 'tioman',
+name: 'Tioman Island',
+subtitle: '3D2N Marine Park & Beach Escape',
+category: 'island',
+duration: '3 Days 2 Nights',
+tier4Price: 420,
+tier8Price: 360,
+breakdown4: { accom: 180, trans: 110, tickets: 50, meals: 80 },
+breakdown8: { accom: 150, trans: 95, tickets: 45, meals: 70 },
+image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80'
+},
+{
+id: 'redang',
+name: 'Redang Island',
+subtitle: '3D2N Coral Snorkelling Retreat',
+category: 'island',
+duration: '3 Days 2 Nights',
+tier4Price: 460,
+tier8Price: 395,
+breakdown4: { accom: 200, trans: 120, tickets: 55, meals: 85 },
+breakdown8: { accom: 170, trans: 100, tickets: 50, meals: 75 },
+image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80'
+},
+{
+id: 'perhentian',
+name: 'Perhentian Island',
+subtitle: '3D2N Backpacker Island Hopping',
+category: 'island',
+duration: '3 Days 2 Nights',
+tier4Price: 390,
+tier8Price: 340,
+breakdown4: { accom: 160, trans: 105, tickets: 45, meals: 80 },
+breakdown8: { accom: 135, trans: 90, tickets: 45, meals: 70 },
+image: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=900&q=80'
+},
+{
+id: 'paris',
+name: 'Paris Student Exchange',
+subtitle: '5D4N Culture, Museums & Campus Tour',
+category: 'international',
+duration: '5 Days 4 Nights',
+tier4Price: 2850,
+tier8Price: 2590,
+breakdown4: { accom: 1250, trans: 850, tickets: 350, meals: 400 },
+breakdown8: { accom: 1120, trans: 770, tickets: 320, meals: 380 },
+image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80'
+}
+];
+
+const ROOM_SURCHARGES = {
+quad: { label: 'Quad', surcharge: 0, desc: '4 guests per room · Shared', tag: 'Included' },
+triple: { label: 'Triple', surcharge: 40, desc: '3 guests per room · Shared', tag: '+ RM 40 / pax' },
+double: { label: 'Double', surcharge: 80, desc: '2 guests per room · Private', tag: '+ RM 80 / pax' },
+single: { label: 'Single', surcharge: 180, desc: '1 guest per room · Private', tag: '+ RM 180 / pax' }
+};
+
+const FX_RATES_FROM_MYR = {
+MYR: 1,
+USD: 0.225,
+EUR: 0.208,
+SGD: 0.302,
+JPY: 34.5,
+KRW: 312.0
+};
+
+const state = {
+loggedIn: false,
+userName: 'John D.',
+currentNav: 'home',
+sidebarCollapsed: false,
+packageFilter: 'all',
+simulateFailure: false,
+activePackageDetailId: 'tioman',
+bookingStep: 1, // 1: Select pax & room, 2: Pax details, 3: Booking details, 4: Payment
+bookingData: {
+packageId: 'tioman',
+pax: 2,
+roomType: 'double',
+departureDate: '20 Dec 2026',
+departureOptionId: 'dep-1',
+travelers: [
+{ name: 'Aminah Binti Rosli', ic: '000000-00-0000', gender: 'Female', phone: '012-3456789', email: 'aminah@gmail.com' },
+{ name: 'Sophia Jane', ic: '111111-11-1111', gender: 'Female', phone: '013-2459876', email: 'jane@gmail.com' }
+],
+paymentTier: 'registration', // 'registration' | 'deposit' | 'full'
+paymentMethod: 'FPX / Online Banking'
+},
+calcData: {
+pax: 0,
+roomType: 'quad',
+activeDest: 'tioman',
+calculated: false,
+personal: {
+insurance: 0,
+baggage: 0,
+snacks: 0,
+internet: 0
+}
+},
+aiOpen: false,
+aiMessages: [
+{
+sender: 'ai',
+text: 'Welcome to Student Trip! 🌍 How can I help you plan your budget getaway today?',
+time: '7:20'
+}
+]
+};
+
+function showToast(message, type = 'info') {
+const container = document.getElementById('toast-container');
+if (!container) return;
+const toast = document.createElement('div');
+const tone = type === 'error'
+? 'bg-red-600 text-white'
+: 'bg-slate-900 text-white border border-mint-400/40';
+toast.className = `${tone} px-4 py-2.5 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 modal-animate`;
+toast.textContent = message;
+container.appendChild(toast);
+setTimeout(() => {
+toast.style.opacity = '0';
+toast.style.transition = 'opacity 0.2s ease';
+setTimeout(() => toast.remove(), 200);
+}, 2600);
+}
+
+function switchAuthMode(mode) {
+const loginPanel = document.getElementById('login-view-panel');
+const signupPanel = document.getElementById('signup-view-panel');
+
+if (mode === 'login') {
+loginPanel?.classList.remove('hidden');
+signupPanel?.classList.add('hidden');
+} else {
+loginPanel?.classList.add('hidden');
+signupPanel?.classList.remove('hidden');
+}
+if (window.lucide) lucide.createIcons();
+}
+
+function togglePasswordVisibility(inputId, iconId) {
+const inp = document.getElementById(inputId);
+const icon = document.getElementById(iconId);
+if (!inp) return;
+const show = inp.type === 'password';
+inp.type = show ? 'text' : 'password';
+if (icon) {
+icon.setAttribute('data-lucide', show ? 'eye' : 'eye-off');
+if (window.lucide) lucide.createIcons();
+}
+}
+
+function enterAppAs(name) {
+state.loggedIn = true;
+state.userName = name || 'John D.';
+try { sessionStorage.setItem('st_user', state.userName); } catch (e) {}
+window.location.href = 'index.html?mode=member';
+}
+
+function handleAuthSubmit(event, mode) {
+event.preventDefault();
+if (mode === 'login') {
+const email = document.getElementById('login-email').value.trim();
+const pass = document.getElementById('login-password').value.trim();
+const emailErr = document.getElementById('login-email-err');
+const passErr = document.getElementById('login-pass-err');
+const passBox = document.getElementById('login-password-box');
+const passLabel = document.getElementById('login-password-label');
+
+const emailValid = !!email;
+const passValid = !!pass && pass !== '1234' && pass !== 'wrong';
+
+emailErr.classList.toggle('hidden', emailValid);
+passErr.classList.toggle('hidden', passValid);
+
+if (passBox && passLabel) {
+if (!passValid) {
+passBox.classList.remove('border-slate-300');
+passBox.classList.add('border-[#F47B7B]');
+passLabel.classList.remove('text-slate-700');
+passLabel.classList.add('text-[#F47B7B]');
+} else {
+passBox.classList.remove('border-[#F47B7B]');
+passBox.classList.add('border-slate-300');
+passLabel.classList.remove('text-[#F47B7B]');
+passLabel.classList.add('text-slate-700');
+}
+}
+
+if (!emailValid || !passValid) return;
+const derivedName = email.split('@')[0].includes('john') ? 'John D.' : email.split('@')[0];
+enterAppAs(derivedName);
+} else {
+const firstName = document.getElementById('signup-first-name').value.trim();
+const lastName = document.getElementById('signup-last-name').value.trim();
+const email = document.getElementById('signup-email').value.trim();
+const pass = document.getElementById('signup-password').value.trim();
+const confirmPass = document.getElementById('signup-confirm-password').value.trim();
+const termsChecked = document.getElementById('signup-terms').checked;
+
+document.getElementById('signup-name-err').classList.toggle('hidden', !!(firstName || lastName));
+document.getElementById('signup-email-err').classList.toggle('hidden', !!email);
+document.getElementById('signup-pass-err').classList.toggle('hidden', !!(pass && confirmPass && pass === confirmPass));
+document.getElementById('signup-terms-err').classList.toggle('hidden', termsChecked);
+
+if ((!firstName && !lastName) || !email || !pass || !confirmPass || pass !== confirmPass || !termsChecked) return;
+const fullName = [firstName, lastName].filter(Boolean).join(' ');
+enterAppAs(fullName);
+}
+}
+
+function instantDemoLogin() {
+enterAppAs('John D.');
+showToast('Logged in as John D. (Demo Student)');
+}
+
+function logoutUser() {
+state.loggedIn = false;
+try { sessionStorage.removeItem('st_user'); } catch (e) {}
+window.location.href = 'login.html';
+}
+
+function toggleSidebar(forceOpen) {
+const drawer = document.getElementById('sidebar-drawer');
+const backdrop = document.getElementById('sidebar-backdrop');
+if (!drawer) return;
+const isClosed = drawer.classList.contains('-translate-x-full');
+const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : isClosed;
+drawer.classList.toggle('-translate-x-full', !shouldOpen);
+if (backdrop) backdrop.classList.toggle('hidden', !shouldOpen);
+}
+
+function applySidebarCollapsedState() {
+const drawer = document.getElementById('sidebar-drawer');
+const icon = document.getElementById('sidebar-collapse-icon');
+if (!drawer) return;
+
+const isDesktop = window.innerWidth >= 1024;
+const collapsed = isDesktop && !!state.sidebarCollapsed;
+
+drawer.classList.toggle('lg:w-72', !collapsed);
+drawer.classList.toggle('lg:w-20', collapsed);
+
+drawer.querySelectorAll('.sidebar-collapsible').forEach(el => {
+el.classList.toggle('lg:hidden', collapsed);
+});
+
+if (icon) {
+icon.classList.toggle('rotate-180', collapsed);
+}
+}
+
+function handleSidebarCollapseClick() {
+if (window.innerWidth < 1024) {
+toggleSidebar(false);
+return;
+}
+state.sidebarCollapsed = !state.sidebarCollapsed;
+try { sessionStorage.setItem('st_sidebar_collapsed', state.sidebarCollapsed ? '1' : '0'); } catch (e) {}
+applySidebarCollapsedState();
+}
+
+window.addEventListener('resize', applySidebarCollapsedState);
+
+// Restore the collapsed/expanded choice across pages
+try {
+state.sidebarCollapsed = sessionStorage.getItem('st_sidebar_collapsed') === '1';
+} catch (e) {}
+
+const NAV_LABELS = {
+home: 'Home',
+packages: 'Travel Packages & Offer',
+'package-detail': 'Travel Packages & Offer',
+booking: 'Travel Packages & Offer',
+calculator: 'Budget & Cost Calculator',
+about: 'Muslim Guide',
+'my-travel': 'My Travel',
+community: 'Community & Review',
+settings: 'Account & support'
+};
+
+const PAGE_ROUTES = {
+home: 'index.html?mode=member',
+packages: 'travel-packages.html',
+'package-detail': 'travel-packages.html?page=detail',
+booking: 'travel-packages.html?page=booking',
+'my-travel': 'my-travel.html',
+calculator: 'budget-calculator.html',
+about: 'muslim-guide.html',
+community: 'community-review.html',
+settings: 'account-support.html'
+};
+
+const MEMBER_ONLY = ['my-travel', 'settings'];
+
+const PAGE_SECTIONS = {
+'travel-packages.html': ['packages', 'package-detail', 'booking']
+};
+
+function layoutGetUser() {
+try { return sessionStorage.getItem('st_user'); } catch (e) { return null; }
+}
+
+function showLoginRequiredModal(viewKey) {
+  const labels = { 'my-travel': 'My Travel', 'settings': 'Account & Support', 'booking': 'Booking', 'community': 'Posting in Community & Review' };
+  const name = labels[viewKey] || 'This page';
+  openAppModal(`
+    <div class="space-y-4 text-center">
+      <div class="mx-auto w-14 h-14 rounded-full bg-mint-100 flex items-center justify-center">
+        <i data-lucide="lock" class="w-7 h-7 text-mint-700"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900">Login required</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">${name} is only available to registered members. Please log in or create a free account to continue.</p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeAppModal(); window.location.href='login.html';" class="flex-1 py-2.5 rounded-xl bg-[#8CD5B6] hover:bg-[#7AC9A8] text-slate-900 text-xs font-bold transition">Login / Sign up</button>
+        <button type="button" onclick="closeAppModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold transition">Keep browsing</button>
+      </div>
+    </div>
+  `);
+}
+
+function requireLogin() {
+let user = null;
+try { user = sessionStorage.getItem('st_user'); } catch (e) {}
+if (!user) {
+window.location.href = 'login.html';
+return false;
+}
+state.loggedIn = true;
+state.userName = user;
+return true;
+}
+
+function setActiveNav(viewKey) {
+document.querySelectorAll('.nav-item').forEach(btn => {
+const active = btn.dataset.nav === viewKey || (viewKey === 'home' && btn.dataset.nav === 'home');
+const label = btn.querySelector('.nav-label');
+btn.className = active
+? 'nav-item w-full flex items-center justify-start gap-4 py-1.5 px-2.5 -mx-2.5 rounded-xl bg-mint-100/80 text-left transition group'
+: 'nav-item w-full flex items-center justify-start gap-4 py-1 text-left transition group';
+if (label) {
+label.className = active
+? 'nav-label sidebar-collapsible text-[15px] font-bold text-slate-900 text-left whitespace-nowrap'
+: 'nav-label sidebar-collapsible text-[15px] font-medium text-slate-700 group-hover:text-slate-900 text-left whitespace-nowrap';
+}
+});
+const badge = document.getElementById('mobile-page-badge');
+if (badge) badge.textContent = NAV_LABELS[viewKey] || 'STUDENT trip';
+}
+
+function navigateTo(viewKey) {
+const route = PAGE_ROUTES[viewKey];
+if (!route) return;
+const here = (location.pathname.split('/').pop() || 'index.html').split('?')[0];
+const sections = PAGE_SECTIONS[here];
+if (sections && sections.includes(viewKey)) {
+state.currentNav = viewKey;
+sections.forEach(v => {
+const sec = document.getElementById('view-' + v);
+if (sec) sec.classList.toggle('hidden', v !== viewKey);
+});
+setActiveNav('packages');
+toggleSidebar(false);
+if (viewKey === 'packages') renderPackagesView();
+if (viewKey === 'package-detail') renderPackageDetailView();
+if (viewKey === 'booking') renderBookingView();
+if (window.lucide) lucide.createIcons();
+return;
+}
+if (MEMBER_ONLY.includes(viewKey) && !layoutGetUser()) {
+      showLoginRequiredModal(viewKey);
+      return;
+    }
+window.location.href = route;
+}
+function filterPackages(cat) {
+state.packageFilter = cat || 'all';
+renderPackagesView();
+}
+
+function renderPackagesView() {
+const grid = document.getElementById('packages-catalog-grid');
+if (!grid) return;
+const list = state.packageFilter === 'all'
+? PACKAGES
+: PACKAGES.filter(p => p.category === state.packageFilter);
+
+grid.innerHTML = list.map(pkg => `
+<div class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-2xs flex flex-col">
+<div class="h-48 relative">
+<img src="${pkg.image}" onerror="this.src='https://placehold.co/800x400/366151/FFFFFF?text=${encodeURIComponent(pkg.name)}'" alt="${pkg.name}" class="w-full h-full object-cover" />
+<span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 text-slate-900 text-xs font-bold">${pkg.duration}</span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+<div>
+<div class="flex items-baseline justify-between gap-2">
+<h3 class="text-lg font-extrabold text-slate-900">${pkg.name}</h3>
+<span class="text-base font-extrabold text-mint-700">RM ${pkg.tier4Price}/pax</span>
+</div>
+<p class="text-xs text-slate-500 mt-1">${pkg.subtitle}</p>
+</div>
+<div class="flex gap-2.5">
+<button type="button" onclick="openPackageDetail('${pkg.id}')" class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-mint-50 text-slate-800 font-bold text-xs transition">Package Detail</button>
+<button type="button" onclick="selectPackageAndBook('${pkg.id}', 2)" class="flex-1 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-xs transition">Book Now</button>
+</div>
+</div>
+</div>
+`).join('');
+}
+
+function openPackageDetail(packageId) {
+state.activePackageDetailId = packageId || 'tioman';
+state.bookingData.packageId = state.activePackageDetailId;
+navigateTo('package-detail');
+}
+
+function renderPackageDetailView() {
+const container = document.getElementById('view-package-detail');
+if (!container) return;
+const pkg = PACKAGES.find(p => p.id === state.activePackageDetailId) || PACKAGES[0];
+const bd = pkg.breakdown4;
+
+const departures = [
+{ id: 'dep-1', date: '20 Dec 2026', sub: 'Package price: RM 420 / pax · 2 seats left', status: 'Selected' },
+{ id: 'dep-2', date: '27 Dec 2026', sub: 'Package price: RM 420 / pax · 6 seats left', status: 'Available' },
+{ id: 'dep-3', date: '03 Jan 2027', sub: 'Package price: RM 420 / pax · Full', status: 'Fully Booked' },
+{ id: 'dep-4', date: '10 Jan 2027', sub: 'Package price: RM 360 / pax · 8 seats left', status: 'Closed' }
+];
+
+container.innerHTML = `
+<!-- Breadcrumb + Top Price Summary Bar -->
+<div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+<div>
+<p class="text-xs text-slate-500 mb-1.5">
+<button type="button" onclick="navigateTo('packages')" class="hover:underline text-mint-700 font-medium">Packages</button>
+<span> &gt; </span>
+<span>${pkg.name}</span>
+</p>
+<h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${pkg.name}</h1>
+<div class="flex flex-wrap items-center gap-3 text-xs text-slate-600 mt-1.5">
+<span>${pkg.duration}</span>
+<span>•</span>
+<span>4 Pax / 8 Pax</span>
+<span>•</span>
+<span>${pkg.name}, Malaysia</span>
+</div>
+</div>
+
+<div class="bg-mint-700 text-white rounded-2xl px-4 py-3 flex items-center gap-4 shadow-sm self-start">
+<div>
+<p class="text-lg sm:text-xl font-extrabold leading-tight">RM ${pkg.tier4Price}</p>
+<p class="text-[11px] text-mint-100">/ pax</p>
+</div>
+<div class="flex items-center gap-1.5">
+<button type="button" onclick="showToast('Saved ${pkg.name} to wishlist')" class="w-8 h-8 rounded-lg bg-white/95 text-slate-800 flex items-center justify-center hover:bg-white">
+<i data-lucide="heart" class="w-4 h-4"></i>
+</button>
+<button type="button" onclick="showToast('Package link copied!')" class="w-8 h-8 rounded-lg bg-white/95 text-slate-800 flex items-center justify-center hover:bg-white">
+<i data-lucide="share-2" class="w-4 h-4"></i>
+</button>
+<button type="button" onclick="selectPackageAndBook('${pkg.id}', 2)" class="px-4 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">
+Book now
+</button>
+</div>
+</div>
+</div>
+
+<!-- Hero Image -->
+<div class="rounded-2xl overflow-hidden h-56 sm:h-80 shadow-sm">
+<img src="${pkg.image}" onerror="this.src='https://placehold.co/1200x480/366151/FFFFFF?text=${encodeURIComponent(pkg.name)}'" alt="${pkg.name}" class="w-full h-full object-cover" />
+</div>
+
+<!-- Overview + Package Price Comparison -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+<div class="md:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 space-y-2.5 text-xs sm:text-sm">
+<h2 class="text-base font-bold text-slate-900">Overview</h2>
+<p class="font-semibold text-slate-800">Group package for four</p>
+<p class="text-slate-600 leading-relaxed">
+Enjoy a curated student getaway package for ${pkg.name}, Malaysia with group transport, resort stay, and activity coordination.
+</p>
+<p class="text-slate-600 leading-relaxed">
+Ideal for student friends travelling together on a budget.
+</p>
+</div>
+
+<div class="md:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 text-xs sm:text-sm">
+<h2 class="text-base font-bold text-slate-900">Package price comparison</h2>
+<div class="divide-y divide-slate-100">
+<div class="py-2.5 flex items-center justify-between">
+<span class="text-slate-700 font-medium">Agency A</span>
+<span class="font-bold text-slate-900">RM ${pkg.tier4Price + 120}</span>
+<span class="text-xs text-slate-400">Higher price</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="text-slate-700 font-medium">Agency B</span>
+<span class="font-bold text-slate-900">RM ${pkg.tier4Price + 70}</span>
+<span class="text-xs text-slate-400">Higher price</span>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="text-slate-700 font-medium">Agency C</span>
+<span class="font-bold text-slate-900">RM ${pkg.tier4Price + 100}</span>
+<span class="text-xs text-slate-400">Higher price</span>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Package Price Breakdown -->
+<div class="max-w-xl mx-auto bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 text-xs sm:text-sm">
+<h2 class="text-base font-bold text-slate-900">Package Price Breakdown</h2>
+<div class="space-y-2.5 divide-y divide-slate-100">
+<div class="pt-1 flex justify-between"><span class="font-semibold text-slate-800">Package</span><span class="font-semibold text-slate-900">${pkg.name} - 4 pax</span></div>
+<div class="pt-2.5 flex justify-between"><span class="text-slate-600">Accommodation (Quad)</span><span class="font-semibold text-slate-900">RM ${bd.accom}</span></div>
+<div class="pt-2.5 flex justify-between"><span class="text-slate-600">Transportation</span><span class="font-semibold text-slate-900">RM ${bd.trans}</span></div>
+<div class="pt-2.5 flex justify-between"><span class="text-slate-600">Entry Tickets</span><span class="font-semibold text-slate-900">RM ${bd.tickets}</span></div>
+<div class="pt-2.5 flex justify-between"><span class="text-slate-600">Meals</span><span class="font-semibold text-slate-900">RM ${bd.meals}</span></div>
+</div>
+<div class="bg-mint-100/90 rounded-xl px-4 py-2.5 flex justify-between font-bold text-slate-900">
+<span>Total per pax</span>
+<span>RM ${pkg.tier4Price}</span>
+</div>
+</div>
+
+<!-- Choose your departure + Participants -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+<div class="md:col-span-6 bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3">
+<div>
+<h2 class="text-base font-bold text-slate-900">Choose your departure</h2>
+<p class="text-xs text-slate-500">Available departure dates</p>
+</div>
+<div class="space-y-2.5">
+${departures.map(d => {
+const isSel = state.bookingData.departureOptionId === d.id;
+const isDisabled = d.status === 'Fully Booked' || d.status === 'Closed';
+return `
+<div onclick="${isDisabled ? '' : `state.bookingData.departureOptionId='${d.id}'; state.bookingData.departureDate='${d.date}'; renderPackageDetailView();`}" class="p-3 rounded-xl border flex items-center justify-between gap-2 ${isSel ? 'bg-mint-100/80 border-mint-400' : 'border-slate-200'} ${isDisabled ? 'opacity-60' : 'cursor-pointer hover:bg-slate-50'}">
+<div>
+<p class="text-xs font-bold text-slate-900">${d.date}</p>
+<p class="text-[11px] text-slate-500">${d.sub}</p>
+</div>
+<span class="px-2.5 py-1 rounded-md text-[11px] font-bold ${isSel ? 'bg-mint-600 text-white' : 'bg-slate-100 text-slate-600'}">${d.status}</span>
+</div>
+`;
+}).join('')}
+</div>
+</div>
+
+<div class="md:col-span-6 bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3">
+<div>
+<h2 class="text-base font-bold text-slate-900">Participants</h2>
+<p class="text-xs text-slate-500">Select group size before checkout</p>
+</div>
+<div class="p-3 rounded-xl bg-mint-400 text-slate-900 flex items-center justify-between">
+<div>
+<p class="text-xs font-extrabold">Selected Date</p>
+<p class="text-[11px] font-medium">Check-in &amp; details</p>
+</div>
+<span class="text-xs font-extrabold">${state.bookingData.departureDate}</span>
+</div>
+<div class="p-3 rounded-xl bg-mint-50 border border-mint-200/70 flex items-center justify-between">
+<div>
+<p class="text-xs font-bold text-slate-900">Adults (18+)</p>
+<p class="text-[11px] text-slate-500">University students</p>
+</div>
+<span class="text-sm font-extrabold text-slate-900">2</span>
+</div>
+<div class="p-3 rounded-xl bg-mint-50 border border-mint-200/70 flex items-center justify-between">
+<div>
+<p class="text-xs font-bold text-slate-900">Youth (13–17)</p>
+<p class="text-[11px] text-slate-500">Student pass eligible</p>
+</div>
+<span class="text-sm font-extrabold text-slate-900">2</span>
+</div>
+<div class="p-2.5 rounded-xl bg-mint-100/70 text-[11px] text-slate-700">
+Instant confirmation once deposit is completed.
+</div>
+<button type="button" onclick="selectPackageAndBook('${pkg.id}', 2)" class="px-5 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-xs transition">
+Book now
+</button>
+</div>
+</div>
+
+<!-- Facilities -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 text-xs text-slate-700">
+<h2 class="text-base font-bold text-slate-900">Facilities</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div class="space-y-2">
+<p class="flex items-center gap-2"><i data-lucide="bus" class="w-4 h-4 text-mint-700"></i><span>Coach &amp; Ferry Transfer</span></p>
+<p class="flex items-center gap-2"><i data-lucide="waves" class="w-4 h-4 text-mint-700"></i><span>Snorkelling Gear Included</span></p>
+<p class="flex items-center gap-2"><i data-lucide="wifi" class="w-4 h-4 text-mint-700"></i><span>Resort Wi-Fi</span></p>
+</div>
+<div class="space-y-2">
+<p class="flex items-center gap-2"><i data-lucide="utensils" class="w-4 h-4 text-mint-700"></i><span>Halal Meals Provided</span></p>
+<p class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-mint-700"></i><span>Group Trip Coordinator</span></p>
+<p class="flex items-center gap-2"><i data-lucide="briefcase" class="w-4 h-4 text-mint-700"></i><span>Luggage Assistance</span></p>
+</div>
+</div>
+</div>
+
+<!-- Location / Map -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3">
+<div class="flex items-center justify-between gap-2">
+<h2 class="text-base font-bold text-slate-900">Location / Map</h2>
+<button type="button" onclick="showToast('Showing ${pkg.name} jetty & resort map')" class="px-3.5 py-1.5 rounded-lg bg-mint-100 text-mint-800 text-xs font-bold">Open Full Map</button>
+</div>
+<div class="rounded-2xl overflow-hidden border border-slate-200 h-52 sm:h-64 relative bg-sky-50">
+<img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=80" onerror="this.src='https://placehold.co/1000x380/E0F2FE/0F172A?text=Location+Map'" alt="Location Map" class="w-full h-full object-cover opacity-80" />
+<div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl text-xs font-bold text-slate-800 shadow-xs">
+${pkg.name} • Mersing Jetty &amp; Beach Resort
+</div>
+</div>
+</div>
+
+<!-- Information & Safety -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 text-xs text-slate-700">
+<h2 class="text-base font-bold text-slate-900">Information &amp; Safety</h2>
+<p class="font-semibold text-slate-800">Destination Information</p>
+<ul class="list-disc pl-5 space-y-1 text-slate-600">
+<li>Ferry schedules depend on sea &amp; weather conditions at Mersing Jetty.</li>
+<li>Carry a valid student ID and MyKad/Passport for check-in and conservation passes.</li>
+<li>Follow trip leader instructions during boat transfers and marine activities.</li>
+</ul>
+<p class="font-semibold text-slate-800 pt-1">Safety</p>
+<ul class="list-disc pl-5 space-y-1 text-slate-600">
+<li>Life jackets are mandatory on all boats and snorkelling sessions.</li>
+<li>Emergency contacts and first-aid kits are carried by the group coordinator.</li>
+</ul>
+</div>
+`;
+if (window.lucide) lucide.createIcons();
+}
+
+function selectPackageAndBook(packageId, paxCount) {
+state.bookingData.packageId = packageId || 'tioman';
+state.bookingData.pax = paxCount || 2;
+syncTravelersArray();
+state.bookingStep = 1;
+navigateTo('booking');
+}
+
+function bookSpecialProgramme(programmeName) {
+showToast(`Selected "${programmeName}" — opening booking flow.`);
+state.bookingStep = 1;
+navigateTo('booking');
+}
+
+function syncTravelersArray() {
+const target = Math.max(1, state.bookingData.pax || 2);
+while (state.bookingData.travelers.length < target) {
+const idx = state.bookingData.travelers.length + 1;
+state.bookingData.travelers.push({
+name: '',
+ic: '',
+gender: 'Female',
+phone: '',
+email: ''
+});
+}
+if (state.bookingData.travelers.length > target) {
+state.bookingData.travelers = state.bookingData.travelers.slice(0, target);
+}
+}
+
+function getBookingPricing() {
+const pkg = PACKAGES.find(p => p.id === state.bookingData.packageId) || PACKAGES[0];
+const room = ROOM_SURCHARGES[state.bookingData.roomType] || ROOM_SURCHARGES.double;
+const pax = Math.max(1, state.bookingData.pax || 2);
+const basePerPax = pkg.tier4Price;
+const baseSubtotal = basePerPax * pax;
+const roomSubtotal = room.surcharge * pax;
+const totalBooking = baseSubtotal + roomSubtotal;
+const perPaxFinal = basePerPax + room.surcharge;
+
+let payableNow = totalBooking;
+if (state.bookingData.paymentTier === 'registration') payableNow = 50 * pax;
+else if (state.bookingData.paymentTier === 'deposit') payableNow = 150 * pax;
+else payableNow = totalBooking;
+
+return { pkg, room, pax, basePerPax, baseSubtotal, roomSubtotal, totalBooking, perPaxFinal, payableNow };
+}
+
+function renderBookingSidebarSummary(pricing) {
+const step = state.bookingStep;
+const stepsMeta = [
+{ num: 1, title: 'Select date', sub: step > 1 ? 'Completed' : 'Completed' },
+{ num: 1, title: 'Pax & room', sub: step === 1 ? 'You are here' : 'Completed', activeMatch: step === 1, doneMatch: step > 1 },
+{ num: 2, title: "Traveller's details", sub: step === 2 ? 'You are here' : (step > 2 ? 'Completed' : 'Traveller information'), activeMatch: step === 2, doneMatch: step > 2 },
+{ num: 3, title: 'Booking details', sub: step === 3 ? 'You are here' : (step > 3 ? 'Completed' : 'Review your booking'), activeMatch: step === 3, doneMatch: step > 3 },
+{ num: 4, title: 'Payment', sub: step === 4 ? 'You are here' : 'Confirm and pay', activeMatch: step === 4, doneMatch: false }
+];
+
+return `
+<div class="space-y-5">
+<!-- Booking Progress Card -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
+<div>
+<h3 class="text-base font-bold text-slate-900">Your booking progress</h3>
+<p class="text-xs text-slate-500 mt-0.5">Step ${step + 1} of 5</p>
+</div>
+<div class="space-y-3.5">
+<!-- Step 1: Select date (Completed) -->
+<div class="flex items-start gap-3">
+<div class="w-6 h-6 rounded-full bg-mint-200 text-mint-800 flex items-center justify-center shrink-0 mt-0.5">
+<i data-lucide="check" class="w-3.5 h-3.5"></i>
+</div>
+<div>
+<p class="text-xs font-bold text-slate-900">Select date</p>
+<p class="text-[11px] text-slate-500">Completed</p>
+</div>
+</div>
+
+<!-- Step 2: Pax & room -->
+<div class="flex items-start gap-3 ${step === 1 ? 'bg-mint-100/80 -mx-2 px-2 py-2 rounded-xl' : ''}">
+<div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold ${step > 1 ? 'bg-mint-200 text-mint-800' : (step === 1 ? 'bg-slate-600 text-white' : 'bg-slate-100 text-slate-500')}">
+${step > 1 ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : '2'}
+</div>
+<div>
+<p class="text-xs font-bold text-slate-900">Pax &amp; room</p>
+<p class="text-[11px] text-slate-500">${step === 1 ? 'You are here' : 'Completed'}</p>
+</div>
+</div>
+
+<!-- Step 3: Traveller's details -->
+<div class="flex items-start gap-3 ${step === 2 ? 'bg-mint-100/80 -mx-2 px-2 py-2 rounded-xl' : ''}">
+<div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold ${step > 2 ? 'bg-mint-200 text-mint-800' : (step === 2 ? 'bg-slate-600 text-white' : 'bg-slate-100 text-slate-500')}">
+${step > 2 ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : '3'}
+</div>
+<div>
+<p class="text-xs font-bold text-slate-900">Traveller's details</p>
+<p class="text-[11px] text-slate-500">${step === 2 ? 'You are here' : (step > 2 ? 'Completed' : 'Traveller information')}</p>
+</div>
+</div>
+
+<!-- Step 4: Booking details -->
+<div class="flex items-start gap-3 ${step === 3 ? 'bg-mint-100/80 -mx-2 px-2 py-2 rounded-xl' : ''}">
+<div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold ${step > 3 ? 'bg-mint-200 text-mint-800' : (step === 3 ? 'bg-slate-600 text-white' : 'bg-slate-100 text-slate-500')}">
+${step > 3 ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : '4'}
+</div>
+<div>
+<p class="text-xs font-bold text-slate-900">Booking details</p>
+<p class="text-[11px] text-slate-500">${step === 3 ? 'You are here' : (step > 3 ? 'Completed' : 'Review your booking')}</p>
+</div>
+</div>
+
+<!-- Step 5: Payment -->
+<div class="flex items-start gap-3 ${step === 4 ? 'bg-mint-100/80 -mx-2 px-2 py-2 rounded-xl' : ''}">
+<div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold ${step === 4 ? 'bg-slate-600 text-white' : 'bg-slate-100 text-slate-500'}">
+5
+</div>
+<div>
+<p class="text-xs font-bold text-slate-900">Payment</p>
+<p class="text-[11px] text-slate-500">${step === 4 ? 'You are here' : 'Confirm and pay'}</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Payment Breakdown Card -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
+<div>
+<h3 class="text-base font-bold text-slate-900">Payment breakdown</h3>
+<p class="text-xs text-slate-500 mt-0.5">${pricing.pax} pax · 1 ${pricing.room.label.toLowerCase()} room</p>
+</div>
+<div class="space-y-2.5 text-xs">
+<div class="flex justify-between gap-2">
+<div>
+<p class="font-semibold text-slate-800">Base package</p>
+<p class="text-[11px] text-slate-500">RM ${pricing.basePerPax} × ${pricing.pax} pax</p>
+</div>
+<span class="font-bold text-slate-900">RM ${pricing.baseSubtotal.toLocaleString()}</span>
+</div>
+<div class="flex justify-between gap-2">
+<div>
+<p class="font-semibold text-slate-800">${pricing.room.label} room supplement</p>
+<p class="text-[11px] text-slate-500">RM ${pricing.room.surcharge} × ${pricing.pax} pax</p>
+</div>
+<span class="font-bold text-slate-900">RM ${pricing.roomSubtotal.toLocaleString()}</span>
+</div>
+</div>
+<div class="bg-mint-100/80 rounded-xl p-3.5">
+<p class="text-[11px] text-slate-600">Estimated booking total</p>
+<p class="text-xl font-extrabold text-slate-900 mt-0.5">RM ${pricing.totalBooking.toLocaleString()}</p>
+<p class="text-[11px] text-slate-500 mt-0.5">RM ${pricing.perPaxFinal.toLocaleString()} per pax</p>
+</div>
+</div>
+</div>
+`;
+}
+
+function renderBookingView() {
+const root = document.getElementById('booking-flow-root');
+if (!root) return;
+syncTravelersArray();
+const pricing = getBookingPricing();
+
+const headerBannerHtml = `
+<div>
+<p class="text-xs text-slate-500 mb-1">Packages / ${pricing.pkg.name} / Booking</p>
+<h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+${state.bookingStep === 1 ? 'Select pax &amp; room' : (state.bookingStep === 2 ? "Traveller's details" : 'Booking details')}
+</h1>
+</div>
+<div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 flex items-center gap-4 shadow-2xs">
+<img src="${pricing.pkg.image}" onerror="this.src='https://placehold.co/160x110/366151/FFFFFF?text=Trip'" alt="${pricing.pkg.name}" class="w-24 h-16 rounded-xl object-cover shrink-0" />
+<div>
+<p class="text-base font-bold text-slate-900">${pricing.pkg.name}</p>
+<p class="text-xs text-slate-500">Departure: ${state.bookingData.departureDate}</p>
+<p class="text-xs text-slate-500">Shared group (4 pax)</p>
+</div>
+</div>
+`;
+
+let leftMainHtml = '';
+
+if (state.bookingStep === 1) {
+// STEP 1: SELECT PAX & ROOM (Pax and room selection.png)
+leftMainHtml = `
+<div class="space-y-5">
+<!-- Number of pax -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 flex items-center justify-between shadow-2xs">
+<span class="text-base font-bold text-slate-900">Number of pax</span>
+<div class="inline-flex items-center border border-slate-200 rounded-xl overflow-hidden bg-white">
+<button type="button" onclick="updateBookingPax(-1)" class="w-9 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-50 font-bold">-</button>
+<span class="w-10 text-center text-sm font-bold text-slate-900">${pricing.pax}</span>
+<button type="button" onclick="updateBookingPax(1)" class="w-9 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-50 font-bold">+</button>
+</div>
+</div>
+
+<!-- Choose your room type -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+<h2 class="text-base font-bold text-slate-900">Choose your room type</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+${Object.entries(ROOM_SURCHARGES).map(([key, info]) => {
+const selected = state.bookingData.roomType === key;
+return `
+<div onclick="state.bookingData.roomType='${key}'; renderBookingView();" class="rounded-2xl border p-4 cursor-pointer transition relative ${selected ? 'bg-mint-100/75 border-mint-400' : 'bg-white border-slate-200 hover:border-mint-300'}">
+<div class="flex items-start justify-between gap-2">
+<p class="text-sm font-bold text-slate-900">${info.label}</p>
+${selected ? '<span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[10px] font-semibold">Selected</span>' : ''}
+</div>
+<p class="text-xs text-slate-500 mt-1">${info.desc}</p>
+<p class="text-sm font-bold text-slate-900 mt-3">${info.tag}</p>
+<p class="text-[11px] text-slate-500 mt-0.5">RM ${pricing.basePerPax + info.surcharge} / pax</p>
+</div>
+`;
+}).join('')}
+</div>
+</div>
+
+<!-- Bottom Actions -->
+<div class="flex items-center justify-between pt-1">
+<button type="button" onclick="openPackageDetail('${pricing.pkg.id}')" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition">
+Back
+</button>
+<button type="button" onclick="state.bookingStep=2; renderBookingView();" class="px-6 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 text-xs sm:text-sm font-bold transition">
+Continue
+</button>
+</div>
+</div>
+`;
+} else if (state.bookingStep === 2) {
+// STEP 2: TRAVELLER'S DETAILS (Pax details.png)
+leftMainHtml = `
+<div class="space-y-5">
+${state.bookingData.travelers.map((t, idx) => `
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+<h2 class="text-lg font-bold text-slate-900">Pax ${idx + 1}</h2>
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1.5">Name</label>
+<input type="text" value="${t.name}" oninput="state.bookingData.travelers[${idx}].name=this.value" placeholder="Enter the pax name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1.5">Identification Card Number</label>
+<input type="text" value="${t.ic}" oninput="state.bookingData.travelers[${idx}].ic=this.value" placeholder="Enter IC number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-2">Gender</label>
+<div class="flex items-center gap-8">
+<label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
+<input type="radio" name="gender-${idx}" ${t.gender === 'Female' ? 'checked' : ''} onchange="state.bookingData.travelers[${idx}].gender='Female'" class="w-4 h-4 accent-slate-800" />
+<span>Female</span>
+</label>
+<label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
+<input type="radio" name="gender-${idx}" ${t.gender === 'Male' ? 'checked' : ''} onchange="state.bookingData.travelers[${idx}].gender='Male'" class="w-4 h-4 accent-slate-800" />
+<span>Male</span>
+</label>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1.5">Phone number</label>
+<input type="text" value="${t.phone}" oninput="state.bookingData.travelers[${idx}].phone=this.value" placeholder="Enter phone number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1.5">Email adress</label>
+<input type="email" value="${t.email}" oninput="state.bookingData.travelers[${idx}].email=this.value" placeholder="Enter email adress" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+</div>
+</div>
+</div>
+`).join('')}
+
+<div class="flex items-center justify-between pt-1">
+<button type="button" onclick="state.bookingStep=1; renderBookingView();" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition">
+Back
+</button>
+<button type="button" onclick="state.bookingStep=3; renderBookingView();" class="px-6 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 text-xs sm:text-sm font-bold transition">
+Continue
+</button>
+</div>
+</div>
+`;
+} else if (state.bookingStep === 3) {
+// STEP 3: BOOKING DETAILS REVIEW (Review booking.png)
+leftMainHtml = `
+<div class="space-y-5">
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-5">
+<!-- Booking summary -->
+<div>
+<h2 class="text-lg font-bold text-slate-900 mb-3">Booking summary</h2>
+<div class="divide-y divide-slate-100 text-xs sm:text-sm">
+<div class="py-2.5 flex justify-between"><span class="text-slate-600">Package</span><span class="font-bold text-slate-900">${pricing.pkg.name} - 4 pax</span></div>
+<div class="py-2.5 flex justify-between"><span class="text-slate-600">Duration</span><span class="font-bold text-slate-900">3 Days, 2 Nights</span></div>
+<div class="py-2.5 flex justify-between"><span class="text-slate-600">Depature</span><span class="font-bold text-slate-900">${state.bookingData.departureDate}</span></div>
+<div class="py-2.5 flex justify-between"><span class="text-slate-600">Pax count</span><span class="font-bold text-slate-900">${pricing.pax} pax</span></div>
+<div class="py-2.5 flex justify-between"><span class="text-slate-600">Room</span><span class="font-bold text-slate-900">${pricing.room.label}</span></div>
+</div>
+</div>
+
+<!-- Traveller's details list -->
+<div class="pt-2 border-t border-slate-100">
+<h2 class="text-lg font-bold text-slate-900 mb-3">Traveller's details</h2>
+<div class="space-y-4 divide-y divide-slate-100 text-xs sm:text-sm">
+${state.bookingData.travelers.map((t, idx) => `
+<div class="${idx > 0 ? 'pt-4' : ''}">
+<p class="font-bold text-slate-900 uppercase mb-2">${idx + 1}. ${t.name || `TRAVELLER ${idx + 1}`}</p>
+<div class="grid grid-cols-[130px_1fr] gap-y-1.5 pl-3 text-slate-600">
+<span>IC number</span>
+<span class="text-slate-800">${t.ic || '000000-00-0000'}</span>
+<span>Gender</span>
+<span class="text-slate-800">${t.gender || 'Female'}</span>
+<span>Phone number</span>
+<span class="text-slate-800">${t.phone || '012-3456789'}</span>
+<span>Email</span>
+<span class="text-slate-800">${t.email || 'traveller@gmail.com'}</span>
+</div>
+</div>
+`).join('')}
+</div>
+</div>
+</div>
+
+<div class="flex items-center justify-between pt-1">
+<button type="button" onclick="state.bookingStep=2; renderBookingView();" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition">
+Back
+</button>
+<button type="button" onclick="state.bookingStep=4; renderBookingView();" class="px-6 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 text-xs sm:text-sm font-bold transition">
+Proceed to payment
+</button>
+</div>
+</div>
+`;
+} else {
+// STEP 4: PAYMENT DETAILS & METHOD (Payment.png)
+const tiers = [
+{
+key: 'registration',
+title: 'Registration',
+badge: state.bookingData.paymentTier === 'registration' ? 'Selected' : '',
+price: `RM ${50 * pricing.pax}`,
+sub: `RM 50 × ${pricing.pax}pax -- Registration fee`
+},
+{
+key: 'deposit',
+title: 'Full Deposit',
+badge: state.bookingData.paymentTier === 'deposit' ? 'Selected' : '',
+price: `RM ${150 * pricing.pax}`,
+sub: `RM 150 × ${pricing.pax}pax -- or pay registration fee first to secure your spot`
+},
+{
+key: 'full',
+title: 'Full Payment',
+badge: state.bookingData.paymentTier === 'full' ? 'Selected' : '',
+price: `RM ${pricing.totalBooking}`,
+sub: 'Settle all payment now'
+}
+];
+
+const methods = [
+{ label: 'FPX / Online Banking', icon: 'landmark' },
+{ label: 'Debit / Credit Card', icon: 'credit-card' },
+{ label: 'E-wallet', icon: 'wallet' }
+];
+
+leftMainHtml = `
+<div class="space-y-5">
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+<h2 class="text-lg font-bold text-slate-900">Payment details</h2>
+<div class="divide-y divide-slate-100 text-xs sm:text-sm">
+<div class="py-2.5 flex justify-between">
+<span class="text-slate-600">Base package</span>
+<span class="text-slate-700">RM ${pricing.basePerPax} x ${pricing.pax} pax</span>
+<span class="font-bold text-slate-900">RM ${pricing.baseSubtotal}</span>
+</div>
+<div class="py-2.5 flex justify-between">
+<span class="text-slate-600">Room</span>
+<span class="text-slate-700">RM ${pricing.room.surcharge} x ${pricing.pax} pax</span>
+<span class="font-bold text-slate-900">RM ${pricing.roomSubtotal}</span>
+</div>
+</div>
+<div class="flex items-center justify-end gap-8 pt-1 text-sm sm:text-base font-bold text-slate-900">
+<span>Total :</span>
+<span>RM ${pricing.totalBooking}</span>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+${tiers.map(t => {
+const active = state.bookingData.paymentTier === t.key;
+return `
+<div onclick="state.bookingData.paymentTier='${t.key}'; renderBookingView();" class="rounded-2xl border p-3.5 cursor-pointer transition ${active ? 'bg-mint-100/80 border-mint-400' : 'bg-white border-slate-200 hover:border-mint-300'}">
+<div class="flex items-center justify-between gap-1">
+<span class="text-xs font-bold text-slate-900">${t.title}</span>
+${active ? '<span class="px-1.5 py-0.5 rounded bg-slate-600 text-white text-[10px] font-semibold">Selected</span>' : ''}
+</div>
+<p class="text-sm font-extrabold text-slate-900 mt-1.5">${t.price}</p>
+<p class="text-[11px] text-slate-500 mt-2 leading-snug">${t.sub}</p>
+</div>
+`;
+}).join('')}
+</div>
+</div>
+
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+<h2 class="text-lg font-bold text-slate-900">Payment method</h2>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+${methods.map(m => {
+const active = state.bookingData.paymentMethod === m.label;
+return `
+<button type="button" onclick="state.bookingData.paymentMethod='${m.label}'; renderBookingView();" class="px-3.5 py-3 rounded-xl border text-left flex items-center gap-2.5 text-xs font-semibold transition ${active ? 'bg-mint-100/80 border-mint-400 text-slate-900' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
+<i data-lucide="${m.icon}" class="w-4 h-4 shrink-0 text-slate-800"></i>
+<span class="truncate">${m.label}</span>
+</button>
+`;
+}).join('')}
+</div>
+
+<label class="flex items-center gap-2 text-[11px] text-slate-500 cursor-pointer">
+<input type="checkbox" id="booking-sim-fail" ${state.simulateFailure ? 'checked' : ''} onchange="state.simulateFailure=this.checked" class="accent-mint-600" />
+<span>Simulate Error (Payment Unsuccessful)</span>
+</label>
+
+<div class="pt-1 flex items-center justify-between gap-3">
+<button type="button" onclick="state.bookingStep=3; renderBookingView();" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition">
+Back
+</button>
+<button type="button" onclick="processBookingPayment()" class="px-5 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 text-xs sm:text-sm font-bold transition">
+Proceed to payment
+</button>
+</div>
+</div>
+</div>
+`;
+}
+
+root.innerHTML = `
+<div class="space-y-4">${headerBannerHtml}</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<div class="lg:col-span-8">${leftMainHtml}</div>
+<div class="lg:col-span-4">${renderBookingSidebarSummary(pricing)}</div>
+</div>
+`;
+if (window.lucide) lucide.createIcons();
+}
+
+function updateBookingPax(delta) {
+state.bookingData.pax = Math.max(1, Math.min(12, (state.bookingData.pax || 2) + delta));
+syncTravelersArray();
+renderBookingView();
+}
+
+function processBookingPayment() {
+const simEl = document.getElementById('booking-sim-fail');
+const isFail = simEl ? simEl.checked : state.simulateFailure;
+const pricing = getBookingPricing();
+
+if (isFail) {
+// Payment unsuccessfull.png
+openAppModal(`
+<div class="flex justify-end">
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="py-5 text-center space-y-4">
+<h3 class="text-lg font-extrabold text-slate-900">Payment Unsuccessful</h3>
+<div class="w-14 h-14 rounded-full border-2 border-red-400 text-red-500 flex items-center justify-center mx-auto">
+<i data-lucide="x" class="w-8 h-8"></i>
+</div>
+</div>
+`, 'max-w-xs');
+return;
+}
+
+// Payment successfull.png -> then Booking complete! (Payment successfull (1).png)
+myTravelState.paidAmount = Math.min(myTravelState.totalTripCost, myTravelState.paidAmount + pricing.payableNow);
+myTravelState.paymentHistory.unshift({
+title: state.bookingData.paymentTier === 'full' ? 'Full package payment' : (state.bookingData.paymentTier === 'deposit' ? 'Full deposit payment' : 'Registration payment'),
+date: '11 December 2026',
+method: state.bookingData.paymentMethod.includes('FPX') ? 'FPX' : state.bookingData.paymentMethod,
+txnId: 'TXN00' + (myTravelState.paymentHistory.length + 1),
+amount: pricing.payableNow,
+status: 'Successful'
+});
+renderPaymentOverviewTab();
+
+openAppModal(`
+<div class="flex justify-end">
+<button type="button" onclick="openBookingCompleteModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="py-5 text-center space-y-4">
+<h3 class="text-lg font-extrabold text-slate-900">Payment Successful</h3>
+<div class="w-14 h-14 rounded-full border-2 border-mint-400 text-mint-500 flex items-center justify-center mx-auto">
+<i data-lucide="check" class="w-8 h-8"></i>
+</div>
+<button type="button" onclick="openBookingCompleteModal()" class="mt-2 px-5 py-2 rounded-xl bg-mint-100 hover:bg-mint-200 text-mint-900 text-xs font-bold">Continue</button>
+</div>
+`, 'max-w-xs');
+}
+
+function openBookingCompleteModal() {
+const pricing = getBookingPricing();
+openAppModal(`
+<div class="flex items-center justify-between mb-3">
+<h3 class="text-lg font-extrabold text-slate-900">Booking complete!</h3>
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="p-4 rounded-2xl bg-mint-100/75 border border-mint-200 flex items-start justify-between gap-3 mb-4">
+<div>
+<p class="text-sm font-bold text-slate-900">${pricing.pkg.name}</p>
+<p class="text-[11px] text-slate-600 mt-0.5">Pahang, Malaysia · 4 pax</p>
+</div>
+<div class="text-right">
+<p class="text-sm font-extrabold text-slate-900">RM ${pricing.pkg.tier4Price}</p>
+<p class="text-[11px] text-slate-600">/pax</p>
+</div>
+</div>
+<div class="space-y-2 text-xs border-b border-slate-100 pb-3.5 mb-3.5">
+<div class="flex justify-between">
+<span class="text-slate-500">Preferred date</span>
+<span class="font-semibold text-slate-800">Not selected</span>
+</div>
+<div class="flex justify-between">
+<span class="text-slate-500">Number of pax</span>
+<span class="font-bold text-slate-900">4 pax</span>
+</div>
+</div>
+<div class="flex items-end justify-between mb-5">
+<div>
+<p class="text-xs font-bold text-slate-900">Package total</p>
+<p class="text-[11px] text-slate-500">4 pax × RM ${pricing.pkg.tier4Price} per pax</p>
+</div>
+<span class="text-lg font-extrabold text-slate-900">RM ${(pricing.pkg.tier4Price * 4).toLocaleString()}</span>
+</div>
+<button type="button" onclick="closeAppModal(); navigateTo('my-travel'); switchMyTravelTab('upcoming');" class="w-full py-3 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-xs sm:text-sm transition">
+See your Upcoming Travel
+</button>
+`, 'max-w-md');
+}
+
+// =========================================================================
+// BUDGET & COST CALCULATOR + CURRENCY CONVERTOR
+// =========================================================================
+function renderHomeView() {
+const grid = document.getElementById('home-packages-grid');
+if (!grid) return;
+
+const homeCards = [
+{ pkgId: 'perhentian', title: 'Perhentian Island', paxLabel: '4 Pax', price: 450, img: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80' },
+{ pkgId: 'tioman', title: 'Tioman Island', paxLabel: '4 Pax', price: 420, img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80' },
+{ pkgId: 'redang', title: 'Redang Island', paxLabel: '4 Pax', price: 480, img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' },
+{ pkgId: 'perhentian', title: 'Perhentian Island', paxLabel: '8 Pax', price: 390, img: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80' },
+{ pkgId: 'tioman', title: 'Tioman Island', paxLabel: '8 Pax', price: 360, img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80' },
+{ pkgId: 'redang', title: 'Redang Island', paxLabel: '8 Pax', price: 420, img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' }
+];
+
+grid.innerHTML = homeCards.map(card => `
+<div class="group relative rounded-2xl overflow-hidden shadow-xs h-56 sm:h-64 bg-slate-900">
+<img
+src="${card.img}"
+onerror="this.src='https://placehold.co/600x420/366151/FFFFFF?text=${encodeURIComponent(card.title)}'"
+alt="${card.title}"
+class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+/>
+<div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/20 to-transparent"></div>
+<div class="absolute inset-x-0 bottom-0 p-4 text-white space-y-3">
+<div class="flex items-end justify-between gap-2">
+<div>
+<p class="text-base sm:text-lg font-bold leading-tight">${card.title}</p>
+<p class="text-xs text-white/85 mt-0.5">${card.paxLabel}</p>
+</div>
+<p class="text-sm sm:text-base font-extrabold whitespace-nowrap">RM ${card.price}</p>
+</div>
+<button type="button" onclick="openPackageDetail('${card.pkgId}')" class="w-full py-2.5 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs sm:text-sm transition">
+Book now
+</button>
+</div>
+</div>
+`).join('');
+}
+
+function renderPersonalExpenseSteppers() {
+const container = document.getElementById('personal-expenses-steppers');
+if (!container) return;
+const items = [
+{ key: 'insurance', label: 'Insurance' },
+{ key: 'baggage', label: 'Excess baggage fee' },
+{ key: 'snacks', label: 'Extra Snacks' },
+{ key: 'internet', label: 'Internet' }
+];
+container.innerHTML = items.map(it => `
+<div class="flex items-center justify-between gap-3 py-0.5">
+<span class="text-xs sm:text-sm text-slate-800">${it.label}</span>
+<div class="inline-flex items-center justify-between border border-slate-200 rounded-xl px-2.5 py-1.5 w-36 bg-white">
+<button type="button" onclick="stepPersonalExpense('${it.key}', -5)" class="w-5 h-5 rounded-full border border-slate-300 hover:bg-slate-50 text-slate-600 flex items-center justify-center text-xs font-bold">−</button>
+<span class="text-[11px] font-bold text-slate-800">RM</span>
+<span id="pers-val-${it.key}" class="text-xs sm:text-sm font-semibold text-slate-900 min-w-[20px] text-center">${state.calcData.personal[it.key] || 0}</span>
+<button type="button" onclick="stepPersonalExpense('${it.key}', 5)" class="w-5 h-5 rounded-full border border-slate-300 hover:bg-slate-50 text-slate-600 flex items-center justify-center text-xs font-bold">+</button>
+</div>
+</div>
+`).join('');
+}
+
+function toggleCalcTypeDropdown() {
+const pop = document.getElementById('calc-type-popover');
+if (!pop) return;
+pop.classList.toggle('hidden');
+hoverCalcDest(document.getElementById('calc-dest')?.value || 'tioman');
+}
+
+function hoverCalcDest(destId) {
+state.calcData.activeDest = destId;
+const submenu = document.getElementById('calc-tier-submenu');
+if (!submenu) return;
+const pkg = PACKAGES.find(p => p.id === destId) || PACKAGES[0];
+submenu.innerHTML = `
+<button type="button" onclick="selectCalcPackageAndTier('${pkg.id}', '4')" class="w-full px-3.5 py-2 text-left hover:bg-mint-50 text-xs font-medium text-slate-800 flex items-center justify-between">
+<span>4 pax · RM${pkg.tier4Price}</span>
+</button>
+<button type="button" onclick="selectCalcPackageAndTier('${pkg.id}', '8')" class="w-full px-3.5 py-2 text-left hover:bg-mint-50 text-xs font-medium text-slate-800 flex items-center justify-between">
+<span>8 pax · RM${pkg.tier8Price}</span>
+</button>
+`;
+}
+
+function selectCalcPackageAndTier(destId, tierVal) {
+const destSelect = document.getElementById('calc-dest');
+const tierSelect = document.getElementById('calc-tier');
+if (destSelect) destSelect.value = destId;
+if (tierSelect) tierSelect.value = tierVal;
+state.calcData.calculated = true;
+document.getElementById('calc-type-popover')?.classList.add('hidden');
+recalculateBudget(true);
+}
+
+function stepPersonalExpense(key, delta) {
+const current = state.calcData.personal[key] || 0;
+state.calcData.personal[key] = Math.max(0, current + delta);
+state.calcData.calculated = true;
+const label = document.getElementById(`pers-val-${key}`);
+if (label) label.textContent = state.calcData.personal[key];
+recalculateBudget();
+}
+
+function stepCalcPax(delta) {
+state.calcData.pax = Math.max(0, Math.min(20, (state.calcData.pax || 0) + delta));
+state.calcData.calculated = true;
+const el = document.getElementById('calc-pax-count');
+if (el) el.textContent = state.calcData.pax;
+recalculateBudget();
+}
+
+function selectCalcRoomType(roomKey) {
+state.calcData.roomType = ROOM_SURCHARGES[roomKey] ? roomKey : 'quad';
+state.calcData.calculated = true;
+recalculateBudget();
+}
+
+function recalculateBudget(showFeedback = false) {
+const destSelect = document.getElementById('calc-dest');
+const tierSelect = document.getElementById('calc-tier');
+if (!destSelect || !tierSelect) return;
+
+const pkg = PACKAGES.find(p => p.id === destSelect.value) || PACKAGES[0];
+const tier = tierSelect.value === '8' ? '8' : '4';
+const bd = tier === '8' ? pkg.breakdown8 : pkg.breakdown4;
+const tierPrice = tier === '8' ? pkg.tier8Price : pkg.tier4Price;
+
+const roomKey = state.calcData.roomType || 'quad';
+const roomInfo = ROOM_SURCHARGES[roomKey] || ROOM_SURCHARGES.quad;
+const roomPricePerPax = roomInfo.surcharge;
+const perPersonTotal = tierPrice + roomPricePerPax;
+
+const roomSelectEl = document.getElementById('calc-room-type');
+if (roomSelectEl && roomSelectEl.value !== roomKey) roomSelectEl.value = roomKey;
+
+const roomBadgeEl = document.getElementById('calc-room-price-badge');
+if (roomBadgeEl) {
+roomBadgeEl.textContent = roomPricePerPax === 0
+? 'Included (+RM 0 / pax)'
+: `+RM ${roomPricePerPax} / pax`;
+}
+
+const roomNameInlineEl = document.getElementById('calc-room-name-inline');
+if (roomNameInlineEl) roomNameInlineEl.textContent = roomInfo.label;
+
+const destLabelEl = document.getElementById('calc-type-dest-label');
+const tierLabelEl = document.getElementById('calc-type-tier-label');
+if (destLabelEl) destLabelEl.textContent = pkg.name.replace(' Student Exchange', '');
+if (tierLabelEl) tierLabelEl.textContent = `${tier} pax · RM${tierPrice}`;
+
+const pax = Math.max(0, state.calcData.pax || 0);
+const groupTotal = perPersonTotal * pax;
+const personalTotal = Object.values(state.calcData.personal).reduce((sum, v) => sum + (Number(v) || 0), 0);
+const grandTotal = groupTotal + personalTotal;
+
+document.getElementById('calc-pax-count').textContent = pax;
+document.getElementById('calc-item-accom').textContent = bd.accom;
+document.getElementById('calc-item-room').textContent = roomPricePerPax;
+document.getElementById('calc-item-trans').textContent = bd.trans;
+document.getElementById('calc-item-tickets').textContent = bd.tickets;
+document.getElementById('calc-item-meals').textContent = bd.meals;
+document.getElementById('calc-per-person').textContent = perPersonTotal;
+document.getElementById('calc-group-total').textContent = groupTotal.toLocaleString();
+document.getElementById('calc-personal-total').textContent = personalTotal.toLocaleString();
+document.getElementById('calc-grand-total').textContent = grandTotal.toLocaleString();
+
+if (showFeedback) {
+state.calcData.calculated = true;
+convertCurrency();
+showToast(`Total costs calculated: RM ${grandTotal.toLocaleString()}`);
+} else if (state.calcData.calculated) {
+convertCurrency();
+}
+}
+
+function convertCurrency() {
+const from = document.getElementById('fx-from')?.value || 'USD';
+const to = document.getElementById('fx-to')?.value || 'MYR';
+const amt = parseFloat(document.getElementById('fx-amount')?.value || '0') || 0;
+const resEl = document.getElementById('fx-result');
+if (!resEl) return;
+
+if (!state.calcData.calculated && amt === 650 && from === 'USD' && to === 'MYR') {
+resEl.textContent = '0';
+return;
+}
+
+const rateFrom = FX_RATES_FROM_MYR[from] || 1;
+const rateTo = FX_RATES_FROM_MYR[to] || 1;
+const inMyr = amt / rateFrom;
+const converted = inMyr * rateTo;
+const decimals = (to === 'JPY' || to === 'KRW') ? 0 : 2;
+resEl.textContent = `${converted.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} ${to}`;
+}
+
+function swapCurrencies() {
+const fromEl = document.getElementById('fx-from');
+const toEl = document.getElementById('fx-to');
+if (!fromEl || !toEl) return;
+const tmp = fromEl.value;
+fromEl.value = toEl.value;
+toEl.value = tmp;
+convertCurrency();
+}
+
+// =========================================================================
+// MY TRAVEL SUITE & MODALS
+// =========================================================================
+const MY_TRAVEL_AVATARS = {
+John: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80',
+Laila: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80',
+Akmal: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80',
+Maya: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=160&q=80'
+};
+
+const myTravelState = {
+activeTab: 'upcoming',
+timelineMode: 'pretrip',
+totalTripCost: 420,
+paidAmount: 220,
+paymentHistory: [
+{
+title: 'Initial deposit payment',
+date: '15 October 2026',
+method: 'FPX',
+txnId: 'TXN001',
+amount: 120,
+status: 'Successful'
+},
+{
+title: 'Second payment',
+date: '15 November 2026',
+method: 'Debit/Credit card',
+txnId: 'TXN002',
+amount: 100,
+status: 'Successful'
+}
+],
+checklistSections: [
+{
+id: 'sec-1',
+title: 'Clothing & Accessories',
+open: false,
+items: [
+{ id: 'c1', text: 'Student ID & MyKad / Passport', done: true },
+{ id: 'c2', text: 'Beachwear, sunglasses & sun hat', done: false }
+]
+},
+{
+id: 'sec-2',
+title: 'Personal & Health Items',
+open: false,
+items: [
+{ id: 'c3', text: 'Reef-safe sunscreen & motion sickness pills', done: false }
+]
+},
+{
+id: 'sec-3',
+title: 'Electronics & Travel Essentials',
+open: false,
+items: [
+{ id: 'c4', text: 'Power bank, charging cable & waterproof pouch', done: false }
+]
+}
+],
+buddies: [
+{ id: 'b-laila', name: 'Laila', status: 'Fully paid', remaining: 0, avatar: MY_TRAVEL_AVATARS.Laila },
+{ id: 'b-akmal', name: 'Akmal', status: 'Balance: -RM 220', remaining: 220, avatar: MY_TRAVEL_AVATARS.Akmal },
+{ id: 'b-maya', name: 'Maya', status: 'Balance: -RM 300', remaining: 300, avatar: MY_TRAVEL_AVATARS.Maya }
+],
+sharedExpenses: [
+{
+id: 'exp-1',
+name: 'Group Lunch',
+category: 'Food & Dining',
+date: '28 November 2026',
+description: 'Seafood lunch at Tekek beach cafe',
+paidBy: 'John',
+open: false,
+members: [
+{ name: 'Laila', paid: 15, total: 30, avatar: MY_TRAVEL_AVATARS.Laila },
+{ name: 'Akmal', paid: 30, total: 30, avatar: MY_TRAVEL_AVATARS.Akmal }
+]
+}
+]
+};
+
+function openAppModal(innerHtml, maxWidthClass = 'max-w-md') {
+const backdrop = document.getElementById('modal-backdrop');
+const card = document.getElementById('modal-card');
+if (!backdrop || !card) return;
+card.className = `bg-white rounded-3xl shadow-2xl w-full ${maxWidthClass} p-6 relative modal-animate my-auto`;
+card.innerHTML = `<button type="button" onclick="closeAppModal()" aria-label="Close" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"><i data-lucide="x" class="w-4 h-4"></i></button>` + innerHtml;
+backdrop.classList.remove('hidden');
+if (window.lucide) lucide.createIcons();
+}
+
+function closeAppModal() {
+const backdrop = document.getElementById('modal-backdrop');
+if (backdrop) backdrop.classList.add('hidden');
+}
+
+function switchMyTravelTab(tabKey) {
+myTravelState.activeTab = tabKey || 'upcoming';
+document.querySelectorAll('.mt-subtab').forEach(btn => {
+const active = btn.dataset.mtTab === myTravelState.activeTab;
+btn.className = `mt-subtab py-3 px-2 text-xs sm:text-sm transition flex items-center justify-center leading-tight ${
+active ? 'bg-mint-400 text-slate-900 font-bold' : 'bg-mint-100 text-slate-700 font-semibold hover:bg-mint-200/70'
+}`;
+});
+
+const panels = ['upcoming', 'checklist', 'payment', 'safety', 'buddies'];
+panels.forEach(p => {
+const el = document.getElementById(`mt-panel-${p}`);
+if (el) el.classList.toggle('hidden', p !== myTravelState.activeTab);
+});
+
+if (myTravelState.activeTab === 'checklist') renderChecklistTab();
+if (myTravelState.activeTab === 'payment') renderPaymentOverviewTab();
+if (myTravelState.activeTab === 'buddies') {
+renderTravelBuddiesSection();
+renderSharedExpensesSection();
+}
+if (window.lucide) lucide.createIcons();
+}
+
+function setTripTimelineMode(mode) {
+myTravelState.timelineMode = mode === 'dday' ? 'dday' : 'pretrip';
+const preBtn = document.getElementById('mode-pretrip-btn');
+const ddayBtn = document.getElementById('mode-dday-btn');
+const leftBanner = document.getElementById('hero-banner-left');
+const schedBanner = document.getElementById('hero-banner-schedule');
+
+if (myTravelState.timelineMode === 'dday') {
+if (preBtn) preBtn.className = 'px-3 py-1 rounded-lg font-semibold text-slate-600 hover:text-slate-900 transition';
+if (ddayBtn) ddayBtn.className = 'px-3 py-1 rounded-lg font-bold bg-mint-600 text-white transition';
+if (leftBanner) leftBanner.innerHTML = `<span class="text-4xl sm:text-6xl font-extrabold leading-none tracking-tight">DAY 1</span>`;
+if (schedBanner) schedBanner.textContent = 'Return 30 Nov 2026 1400';
+} else {
+if (preBtn) preBtn.className = 'px-3 py-1 rounded-lg font-bold bg-mint-600 text-white transition';
+if (ddayBtn) ddayBtn.className = 'px-3 py-1 rounded-lg font-semibold text-slate-600 hover:text-slate-900 transition';
+if (leftBanner) leftBanner.innerHTML = `<span class="text-5xl sm:text-6xl font-extrabold leading-none tracking-tight">43</span><span class="text-lg sm:text-2xl font-bold leading-tight">days<br/>left</span>`;
+if (schedBanner) schedBanner.textContent = 'Departure 28 Nov 2026 0800';
+}
+
+if (myTravelState.activeTab === 'buddies') renderTravelBuddiesSection();
+}
+
+function renderMyTravelSuite() {
+  if (!document.getElementById('mt-panel-upcoming') && !document.getElementById('mt-root')) return;
+setTripTimelineMode(myTravelState.timelineMode);
+renderPaymentOverviewTab();
+renderChecklistTab();
+renderTravelBuddiesSection();
+renderSharedExpensesSection();
+switchMyTravelTab(myTravelState.activeTab);
+}
+
+function openTicketModal(leg) {
+const isOutbound = leg === 'outbound';
+openAppModal(`
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-base font-extrabold text-slate-900">${isOutbound ? 'Outbound Coach Ticket' : 'Return Coach Ticket'}</h3>
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="p-4 rounded-2xl bg-mint-50 border border-mint-200 space-y-2 text-xs">
+<div class="flex justify-between"><span class="text-slate-500">Operator</span><span class="font-bold text-slate-900">Transnasional</span></div>
+<div class="flex justify-between"><span class="text-slate-500">Booking ID</span><span class="font-bold text-slate-900">ABC1023E</span></div>
+<div class="flex justify-between"><span class="text-slate-500">Route</span><span class="font-bold text-slate-900">${isOutbound ? 'TBS → Mersing Jetty' : 'Mersing Jetty → TBS'}</span></div>
+<div class="flex justify-between"><span class="text-slate-500">Departure</span><span class="font-bold text-slate-900">${isOutbound ? '28 Nov 2026, 8:00 am' : '30 Nov 2026, 2:00 pm'}</span></div>
+<div class="flex justify-between"><span class="text-slate-500">Seat</span><span class="font-bold text-mint-800">14A (Student Pass)</span></div>
+</div>
+<button type="button" onclick="closeAppModal()" class="mt-4 w-full py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-xs">Done</button>
+`, 'max-w-sm');
+}
+
+function renderChecklistTab() {
+const container = document.getElementById('checklist-sections-container');
+const progressLabel = document.getElementById('checklist-progress-label');
+if (!container) return;
+
+const allItems = myTravelState.checklistSections.flatMap(s => s.items);
+const doneCount = allItems.filter(i => i.done).length;
+if (progressLabel) progressLabel.textContent = `${doneCount} of ${allItems.length} completed`;
+
+container.innerHTML = myTravelState.checklistSections.map(sec => `
+<div class="rounded-2xl border border-mint-200/90 bg-mint-100/75 overflow-hidden">
+<div class="px-5 py-3.5 flex items-center justify-between gap-2">
+<button type="button" onclick="toggleChecklistSection('${sec.id}')" class="flex-1 flex items-center justify-between text-left">
+<span class="text-sm font-bold text-slate-900">${sec.title}</span>
+<i data-lucide="${sec.open ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-700"></i>
+</button>
+</div>
+${sec.open ? `
+<div class="px-5 pb-4 pt-2 bg-white border-t border-mint-200/70 space-y-2.5">
+${sec.items.map(it => `
+<label class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-800 cursor-pointer py-1">
+<input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleChecklistItem('${sec.id}', '${it.id}')" class="w-4 h-4 accent-mint-600 rounded" />
+<span class="${it.done ? 'line-through text-slate-400' : ''}">${it.text}</span>
+</label>
+`).join('')}
+<button type="button" onclick="openNewChecklistItemModal('${sec.id}')" class="mt-1 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-mint-50 hover:bg-mint-100 border border-mint-200 text-xs font-bold text-slate-800 transition">
+<span>+ New Checklist</span>
+</button>
+</div>
+` : ''}
+</div>
+`).join('');
+if (window.lucide) lucide.createIcons();
+}
+
+function toggleChecklistSection(secId) {
+const sec = myTravelState.checklistSections.find(s => s.id === secId);
+if (sec) sec.open = !sec.open;
+renderChecklistTab();
+}
+
+function toggleChecklistItem(secId, itemId) {
+const sec = myTravelState.checklistSections.find(s => s.id === secId);
+const item = sec?.items.find(i => i.id === itemId);
+if (item) item.done = !item.done;
+renderChecklistTab();
+}
+
+function openNewSectionModal() {
+openAppModal(`
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-extrabold text-slate-900">New Section</h3>
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="space-y-3">
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1.5">Section Name</label>
+<input id="new-sec-title" type="text" placeholder="e.g., Snorkelling & Beach Gear" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<p id="new-sec-err" class="hidden text-xs italic text-red-400 mt-1">Please enter a section name</p>
+</div>
+<div class="grid grid-cols-2 gap-3 pt-2">
+<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700">Cancel</button>
+<button type="button" onclick="saveNewSection()" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold">Add Section</button>
+</div>
+</div>
+`, 'max-w-sm');
+}
+
+function saveNewSection() {
+const inp = document.getElementById('new-sec-title');
+const err = document.getElementById('new-sec-err');
+const title = inp?.value.trim();
+if (!title) {
+err?.classList.remove('hidden');
+return;
+}
+myTravelState.checklistSections.push({
+id: 'sec-' + Date.now(),
+title,
+open: true,
+items: []
+});
+closeAppModal();
+renderChecklistTab();
+}
+
+function openNewChecklistItemModal(secId) {
+openAppModal(`
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-extrabold text-slate-900">New Checklist Item</h3>
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="space-y-3">
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1.5">Item Description</label>
+<input id="new-chk-item" type="text" placeholder="e.g., Extra dry socks" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<p id="new-chk-err" class="hidden text-xs italic text-red-400 mt-1">Please enter a checklist item</p>
+</div>
+<div class="grid grid-cols-2 gap-3 pt-2">
+<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700">Cancel</button>
+<button type="button" onclick="saveNewChecklistItem('${secId}')" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold">Add Item</button>
+</div>
+</div>
+`, 'max-w-sm');
+}
+
+function saveNewChecklistItem(secId) {
+const inp = document.getElementById('new-chk-item');
+const err = document.getElementById('new-chk-err');
+const text = inp?.value.trim();
+if (!text) {
+err?.classList.remove('hidden');
+return;
+}
+const sec = myTravelState.checklistSections.find(s => s.id === secId);
+if (sec) {
+sec.open = true;
+sec.items.push({ id: 'chk-' + Date.now(), text, done: false });
+}
+closeAppModal();
+renderChecklistTab();
+}
+
+function renderPaymentOverviewTab() {
+const remaining = Math.max(0, myTravelState.totalTripCost - myTravelState.paidAmount);
+const pct = Math.min(100, (myTravelState.paidAmount / Math.max(1, myTravelState.totalTripCost)) * 100);
+const isComplete = remaining === 0;
+
+const statusEl = document.getElementById('payment-overview-status');
+const upStatusEl = document.getElementById('upcoming-payment-status');
+const paidEl = document.getElementById('payment-paid-amount');
+const barEl = document.getElementById('payment-progress-bar');
+const remEl = document.getElementById('payment-remaining-amount');
+const makeBtn = document.getElementById('btn-make-payment');
+const histList = document.getElementById('payment-history-list');
+
+if (statusEl) {
+statusEl.textContent = isComplete ? 'Completed' : 'In Progress';
+statusEl.className = `text-sm font-semibold mt-0.5 ${isComplete ? 'text-mint-600' : 'text-amber-500'}`;
+}
+if (upStatusEl) upStatusEl.textContent = isComplete ? 'Completed' : 'In Progress';
+if (paidEl) paidEl.textContent = `RM ${myTravelState.paidAmount}`;
+if (barEl) barEl.style.width = `${pct}%`;
+if (remEl) remEl.textContent = `RM ${remaining}`;
+if (makeBtn) {
+makeBtn.disabled = isComplete;
+makeBtn.className = isComplete
+? 'px-6 py-3 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm cursor-not-allowed'
+: 'px-6 py-3 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-sm shadow-2xs transition';
+}
+
+if (histList) {
+histList.innerHTML = myTravelState.paymentHistory.map(h => `
+<div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 last:border-b-0 last:pb-0">
+<div>
+<p class="text-sm font-bold text-slate-900">${h.title}</p>
+<p class="text-xs text-slate-500 mt-0.5">${h.date}</p>
+<p class="text-xs text-slate-500">${h.method} • ${h.txnId}</p>
+</div>
+<div class="text-right shrink-0">
+<p class="text-sm font-extrabold text-slate-900">RM ${h.amount}</p>
+<p class="text-xs font-semibold text-mint-600 mt-0.5">${h.status}</p>
+</div>
+</div>
+`).join('');
+}
+}
+
+let payDraft = { type: '', customAmount: '', method: '' };
+
+function openMakePaymentModal() {
+const remaining = Math.max(0, myTravelState.totalTripCost - myTravelState.paidAmount);
+if (remaining <= 0) return;
+payDraft = { type: '', customAmount: '', method: '' };
+renderPaymentTypeStep();
+}
+
+function renderPaymentTypeStep() {
+const remaining = Math.max(0, myTravelState.totalTripCost - myTravelState.paidAmount);
+const errEl = document.getElementById('pay-step1-err');
+
+if (!payDraft.type) {
+errEl.textContent = 'Please choose one';
+errEl.classList.remove('hidden');
+return;
+}
+
+if (payDraft.type === 'custom') {
+const val = parseFloat(payDraft.customAmount);
+if (!val || val <= 0) {
+errEl.textContent = 'Please enter amount';
+errEl.classList.remove('hidden');
+return;
+}
+if (val > remaining) {
+errEl.textContent = `Entered amount exceeds RM ${remaining}. Please enter amount RM ${remaining} or less`;
+errEl.classList.remove('hidden');
+const inp = document.getElementById('pay-custom-input');
+if (inp) inp.classList.add('border-red-400');
+return;
+}
+}
+
+const amountToPay = payDraft.type === 'full' ? remaining : parseFloat(payDraft.customAmount);
+renderPaymentMethodStep(amountToPay, 'personal', null);
+}
+
+function renderPaymentMethodStep(amountToPay, context = 'personal', sponsorMeta = null) {
+const methods = ['Online Banking FPX', 'Debit/Credit card', 'E-Wallet'];
+openAppModal(`
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-extrabold text-slate-900">Choose payment method</h3>
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="space-y-2.5">
+${methods.map(m => `
+<button type="button" onclick='payDraft.method="${m}"; renderPaymentMethodStep(${amountToPay}, "${context}", ${JSON.stringify(sponsorMeta)});' class="w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium transition ${payDraft.method === m ? 'bg-mint-100/90 border-mint-400 font-bold text-slate-900' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}">
+${m}
+</button>
+`).join('')}
+</div>
+<p id="pay-method-err" class="hidden text-xs italic text-red-400 mt-2">Please choose payment method</p>
+<label class="flex items-center gap-2 text-[11px] text-slate-500 mt-3 cursor-pointer">
+<input type="checkbox" id="sim-pay-fail" class="accent-mint-600" />
+<span>Simulate Error (Payment Unsuccessful)</span>
+</label>
+<div class="grid grid-cols-2 gap-3 pt-4">
+<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+<button type="button" onclick='finalizePaymentFlow(${amountToPay}, "${context}", ${JSON.stringify(sponsorMeta)})' class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Next</button>
+</div>
+`, 'max-w-sm');
+}
+
+function finalizePaymentFlow(amountToPay, context, sponsorMeta) {
+if (!payDraft.method) {
+document.getElementById('pay-method-err').classList.remove('hidden');
+return;
+}
+
+if (document.getElementById('sim-pay-fail').checked) {
+openAppModal(`
+<div class="flex justify-end">
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="py-4 text-center space-y-4">
+<h3 class="text-lg font-extrabold text-slate-900">Payment Unsuccessful</h3>
+<div class="w-14 h-14 rounded-full border-2 border-red-400 text-red-500 flex items-center justify-center mx-auto">
+<i data-lucide="x" class="w-8 h-8"></i>
+</div>
+</div>
+`, 'max-w-xs');
+return;
+}
+
+if (context === 'personal') {
+myTravelState.paidAmount = Math.min(myTravelState.totalTripCost, myTravelState.paidAmount + amountToPay);
+const shortMethod = payDraft.method.includes('FPX') ? 'FPX' : payDraft.method;
+myTravelState.paymentHistory.unshift({
+title: myTravelState.paidAmount >= myTravelState.totalTripCost ? 'Final balance payment' : 'Additional payment',
+date: '15 October 2026',
+method: shortMethod,
+txnId: 'TXN00' + (myTravelState.paymentHistory.length + 1),
+amount: amountToPay,
+status: 'Successful'
+});
+renderMyTravelSuite();
+} else if (context === 'sponsor' && sponsorMeta) {
+if (sponsorMeta.mode === 'equal') {
+const unpaid = myTravelState.buddies.filter(b => b.remaining > 0);
+const share = Math.round(amountToPay / Math.max(1, unpaid.length));
+unpaid.forEach(b => {
+b.remaining = Math.max(0, b.remaining - share);
+if (b.remaining === 0) b.status = 'Fully paid';
+});
+} else if (sponsorMeta.mode === 'specific') {
+const buddy = myTravelState.buddies.find(b => b.id === sponsorMeta.buddyId);
+if (buddy) {
+buddy.remaining = Math.max(0, buddy.remaining - amountToPay);
+if (buddy.remaining === 0) buddy.status = 'Fully paid';
+}
+}
+renderTravelBuddiesSection();
+}
+
+openAppModal(`
+<div class="flex justify-end">
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="py-4 text-center space-y-4">
+<h3 class="text-lg font-extrabold text-slate-900">Payment Successful</h3>
+<div class="w-14 h-14 rounded-full border-2 border-mint-400 text-mint-500 flex items-center justify-center mx-auto">
+<i data-lucide="check" class="w-8 h-8"></i>
+</div>
+</div>
+`, 'max-w-xs');
+}
+
+// --- 4. TRAVEL BUDDIES & SPONSOR BUDDIES FLOW ---
+function renderTravelBuddiesSection() {
+const container = document.getElementById('travel-buddies-avatars');
+if (!container) return;
+
+const isPreTrip = myTravelState.timelineMode === 'pretrip';
+container.innerHTML = myTravelState.buddies.map(b => `
+<div class="flex flex-col items-center text-center">
+<img src="${b.avatar}" onerror="this.src='https://placehold.co/120x120/599E83/FFFFFF?text=${b.name[0]}'" alt="${b.name}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover shadow-xs ring-2 ring-white" />
+<p class="text-sm font-bold text-slate-900 mt-2">${b.name}</p>
+${isPreTrip ? `<p class="text-xs font-semibold ${b.status === 'Fully paid' ? 'text-mint-600' : 'text-amber-600'}">${b.status}</p>` : ''}
+</div>
+`).join('');
+
+const sponsorBtn = document.getElementById('btn-sponsor-buddies');
+if (sponsorBtn) {
+if (isPreTrip) {
+sponsorBtn.disabled = false;
+sponsorBtn.className = 'px-6 py-3.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-sm shadow-2xs transition self-start sm:self-center';
+} else {
+sponsorBtn.disabled = true;
+sponsorBtn.className = 'px-6 py-3.5 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm cursor-not-allowed self-start sm:self-center';
+}
+}
+}
+
+let sponsorFlow = { type: '', amount: '', buddyId: '' };
+
+function openSponsorModal() {
+if (myTravelState.timelineMode !== 'pretrip') return;
+sponsorFlow = { type: '', amount: '', buddyId: '' };
+renderSponsorTypeStep();
+}
+
+function renderSponsorTypeStep() {
+const isEqual = sponsorFlow.type === 'equal';
+const isSpecific = sponsorFlow.type === 'specific';
+
+openAppModal(`
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-extrabold text-slate-900">Select sponsor type</h3>
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="space-y-3">
+<div onclick="sponsorFlow.type='equal'; renderSponsorTypeStep();" class="p-3.5 rounded-2xl border cursor-pointer transition flex items-center justify-between ${isEqual ? 'bg-mint-300/70 border-mint-500' : 'bg-mint-100/70 border-mint-200 hover:bg-mint-100'}">
+<div>
+<p class="text-xs sm:text-sm font-bold text-slate-900">Sponsor all equally</p>
+<p class="text-xs text-slate-600 mt-0.5">Sponsor your buddies equally</p>
+</div>
+<div class="w-4 h-4 rounded-full border-2 ${isEqual ? 'border-slate-900 bg-white flex items-center justify-center' : 'border-slate-700'}">
+${isEqual ? '<span class="w-2 h-2 rounded-full bg-mint-600"></span>' : ''}
+</div>
+</div>
+
+<div onclick="sponsorFlow.type='specific'; renderSponsorTypeStep();" class="p-3.5 rounded-2xl border cursor-pointer transition flex items-center justify-between ${isSpecific ? 'bg-mint-300/70 border-mint-500' : 'bg-mint-100/70 border-mint-200 hover:bg-mint-100'}">
+<div>
+<p class="text-xs sm:text-sm font-bold text-slate-900">Sponsor specific buddy</p>
+<p class="text-xs text-slate-600 mt-0.5">Sponsor one selected buddy</p>
+</div>
+<div class="w-4 h-4 rounded-full border-2 ${isSpecific ? 'border-slate-900 bg-white flex items-center justify-center' : 'border-slate-700'}">
+${isSpecific ? '<span class="w-2 h-2 rounded-full bg-mint-600"></span>' : ''}
+</div>
+</div>
+
+<p id="sponsor-step1-err" class="hidden text-xs italic text-red-400">Please choose one</p>
+
+<div class="grid grid-cols-2 gap-3 pt-2">
+<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+<button type="button" onclick="validateSponsorTypeStep()" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Next</button>
+</div>
+</div>
+`, 'max-w-sm');
+}
+
+function validateSponsorTypeStep() {
+if (!sponsorFlow.type) {
+document.getElementById('sponsor-step1-err').classList.remove('hidden');
+return;
+}
+if (sponsorFlow.type === 'equal') renderEqualSponsorModal();
+else renderSelectBuddyModal();
+}
+
+function renderEqualSponsorModal() {
+const maxTotal = myTravelState.buddies.reduce((sum, b) => sum + b.remaining, 0) || 520;
+openAppModal(`
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-extrabold text-slate-900">Equal sponsor</h3>
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="space-y-3">
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1.5">Amount</label>
+<input id="equal-sponsor-input" type="number" value="${sponsorFlow.amount}" oninput="sponsorFlow.amount=this.value" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<p id="equal-sponsor-hint" class="text-[11px] italic text-slate-500 mt-1.5">Maximum RM ${maxTotal}</p>
+<p id="equal-sponsor-err" class="hidden text-xs italic text-red-400 mt-1"></p>
+</div>
+<div class="grid grid-cols-2 gap-3 pt-2">
+<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+<button type="button" onclick="submitEqualSponsorModal(${maxTotal})" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Make payment</button>
+</div>
+</div>
+`, 'max-w-sm');
+}
+
+function submitEqualSponsorModal(maxTotal) {
+const inp = document.getElementById('equal-sponsor-input');
+const err = document.getElementById('equal-sponsor-err');
+const hint = document.getElementById('equal-sponsor-hint');
+const val = parseFloat(inp.value);
+
+if (!val || val <= 0) {
+inp.classList.add('border-red-300');
+hint.classList.add('hidden');
+err.textContent = `Please enter value (Maximum RM ${maxTotal})`;
+err.classList.remove('hidden');
+return;
+}
+if (val > maxTotal) {
+inp.classList.add('border-red-300');
+hint.classList.add('hidden');
+err.innerHTML = `Entered value exceed RM ${maxTotal}.<br/>Please enter value RM ${maxTotal} or less`;
+err.classList.remove('hidden');
+return;
+}
+
+payDraft.method = '';
+renderPaymentMethodStep(val, 'sponsor', { mode: 'equal' });
+}
+
+function renderSelectBuddyModal() {
+const unpaidBuddies = myTravelState.buddies.filter(b => b.remaining > 0);
+openAppModal(`
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-extrabold text-slate-900">Select buddy</h3>
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="space-y-2.5">
+${unpaidBuddies.map(b => {
+const selected = sponsorFlow.buddyId === b.id;
+return `
+<div onclick="sponsorFlow.buddyId='${b.id}'; renderSelectBuddyModal();" class="p-3 rounded-2xl border cursor-pointer transition ${selected ? 'bg-mint-100/80 border-mint-400' : 'bg-white border-slate-200 hover:bg-slate-50'}">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<img src="${b.avatar}" onerror="this.src='https://placehold.co/80x80/599E83/FFFFFF?text=${b.name[0]}'" alt="${b.name}" class="w-9 h-9 rounded-full object-cover" />
+<span class="text-sm font-bold text-slate-900">${b.name}</span>
+</div>
+<span class="text-xs font-bold text-red-400">-RM ${b.remaining}</span>
+</div>
+${selected ? `
+<div class="mt-3" onclick="event.stopPropagation()">
+<input id="specific-buddy-input" type="number" value="${sponsorFlow.amount}" oninput="sponsorFlow.amount=this.value" placeholder="Enter amount" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none" />
+<p id="specific-buddy-hint" class="text-[11px] italic text-slate-500 mt-1">Maximum RM ${b.remaining}</p>
+<p id="specific-buddy-inline-err" class="hidden text-xs italic text-red-400 mt-1"></p>
+</div>
+` : ''}
+</div>
+`;
+}).join('')}
+</div>
+<p id="specific-buddy-err" class="hidden text-xs italic text-red-400 mt-2">Please select one buddy to sponsor</p>
+<div class="grid grid-cols-2 gap-3 pt-4">
+<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+<button type="button" onclick="submitSelectBuddyModal()" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Make payment</button>
+</div>
+`, 'max-w-sm');
+}
+
+function submitSelectBuddyModal() {
+const globalErr = document.getElementById('specific-buddy-err');
+if (!sponsorFlow.buddyId) {
+globalErr.classList.remove('hidden');
+return;
+}
+globalErr.classList.add('hidden');
+
+const buddy = myTravelState.buddies.find(b => b.id === sponsorFlow.buddyId);
+const inp = document.getElementById('specific-buddy-input');
+const inlineErr = document.getElementById('specific-buddy-inline-err');
+const hint = document.getElementById('specific-buddy-hint');
+const val = parseFloat(inp.value);
+
+if (!val || val <= 0) {
+inp.classList.add('border-red-300');
+hint.classList.add('hidden');
+inlineErr.textContent = `Please enter amount (Maximum RM ${buddy.remaining})`;
+inlineErr.classList.remove('hidden');
+return;
+}
+if (val > buddy.remaining) {
+inp.classList.add('border-red-300');
+hint.classList.add('hidden');
+inlineErr.innerHTML = `Entered amount exceed RM ${buddy.remaining}.<br/>Please enter amount RM ${buddy.remaining} or less`;
+inlineErr.classList.remove('hidden');
+return;
+}
+
+payDraft.method = '';
+renderPaymentMethodStep(val, 'sponsor', { mode: 'specific', buddyId: buddy.id });
+}
+
+// --- 5. SHARED EXPENSES (ACCORDION, UPDATE & 2-STEP ADD EXPENSE) ---
+function renderSharedExpensesSection() {
+const list = document.getElementById('shared-expenses-list');
+if (!list) return;
+
+list.innerHTML = myTravelState.sharedExpenses.map(exp => `
+<div class="rounded-2xl border ${exp.open ? 'border-mint-300 bg-mint-50/40' : 'border-mint-200 bg-mint-100/70'} overflow-hidden transition">
+<button type="button" onclick="toggleExpenseAccordion('${exp.id}')" class="w-full px-5 py-3.5 flex items-center justify-between text-left bg-mint-100/90 hover:bg-mint-200/60 transition">
+<span class="text-sm font-bold text-slate-900">${exp.name}</span>
+<i data-lucide="${exp.open ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-700"></i>
+</button>
+${exp.open ? `
+<div class="p-5 bg-white border-t border-mint-200/70 space-y-5">
+<div class="max-w-md text-xs sm:text-sm space-y-2.5">
+<div class="grid grid-cols-[110px_1fr] font-bold text-slate-900 pb-1.5 border-b border-slate-100">
+<span>Details</span>
+<span>Information</span>
+</div>
+<div class="grid grid-cols-[110px_1fr] text-slate-700">
+<span class="font-bold text-slate-900">Category</span>
+<span>${exp.category}</span>
+</div>
+<div class="grid grid-cols-[110px_1fr] text-slate-700">
+<span class="font-bold text-slate-900">Date</span>
+<span>${exp.date}</span>
+</div>
+<div class="grid grid-cols-[110px_1fr] text-slate-700">
+<span class="font-bold text-slate-900">Description</span>
+<span>${exp.description}</span>
+</div>
+<div class="grid grid-cols-[110px_1fr] text-slate-700">
+<span class="font-bold text-slate-900">Paid by</span>
+<span>${exp.paidBy}</span>
+</div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+${exp.members.map(m => {
+const pct = Math.min(100, (m.paid / Math.max(1, m.total)) * 100);
+const rem = Math.max(0, m.total - m.paid);
+return `
+<div class="flex items-center gap-3">
+<div class="flex flex-col items-center w-12 shrink-0">
+<img src="${m.avatar}" onerror="this.src='https://placehold.co/80x80/599E83/FFFFFF?text=${m.name[0]}'" alt="${m.name}" class="w-9 h-9 rounded-full object-cover" />
+<span class="text-[11px] font-bold text-slate-900 mt-1">${m.name}</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between text-[11px] font-extrabold text-slate-900 mb-1">
+<span>RM ${m.paid}</span>
+<span>RM ${m.total}</span>
+</div>
+<div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+<div class="h-full bg-mint-400 rounded-full transition-all" style="width: ${pct}%"></div>
+</div>
+<p class="text-[10px] text-slate-500 mt-1">Remaining RM ${rem}</p>
+</div>
+</div>
+`;
+}).join('')}
+</div>
+
+<div class="flex justify-end pt-2">
+<button type="button" onclick="openUpdateExpenseModal('${exp.id}')" class="px-6 py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 font-bold text-xs sm:text-sm transition">
+Update
+</button>
+</div>
+</div>
+` : ''}
+</div>
+`).join('');
+if (window.lucide) lucide.createIcons();
+}
+
+function toggleExpenseAccordion(expId) {
+const exp = myTravelState.sharedExpenses.find(e => e.id === expId);
+if (exp) exp.open = !exp.open;
+renderSharedExpensesSection();
+}
+
+let updateExpDraft = { expId: '', memberName: '' };
+
+function openUpdateExpenseModal(expId) {
+updateExpDraft = { expId, memberName: '' };
+renderUpdateExpenseProfileStep();
+}
+
+function renderUpdateExpenseProfileStep() {
+const exp = myTravelState.sharedExpenses.find(e => e.id === updateExpDraft.expId);
+if (!exp) return;
+
+openAppModal(`
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-extrabold text-slate-900">Select profile to update</h3>
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="space-y-2.5">
+${exp.members.map(m => {
+const selected = updateExpDraft.memberName === m.name;
+const pct = Math.min(100, (m.paid / Math.max(1, m.total)) * 100);
+const rem = Math.max(0, m.total - m.paid);
+return `
+<div onclick="updateExpDraft.memberName='${m.name}'; renderUpdateExpenseProfileStep();" class="p-3 rounded-2xl border cursor-pointer transition flex items-center gap-3 ${selected ? 'bg-mint-100/80 border-mint-400' : 'bg-white border-slate-200 hover:bg-slate-50'}">
+<div class="flex flex-col items-center w-11 shrink-0">
+<img src="${m.avatar}" onerror="this.src='https://placehold.co/80x80/599E83/FFFFFF?text=${m.name[0]}'" alt="${m.name}" class="w-9 h-9 rounded-full object-cover" />
+<span class="text-[11px] font-bold text-slate-900 mt-1">${m.name}</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between text-[11px] font-extrabold text-slate-900 mb-1">
+<span>RM ${m.paid}</span>
+<span>RM ${m.total}</span>
+</div>
+<div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+<div class="h-full bg-mint-400 rounded-full" style="width: ${pct}%"></div>
+</div>
+<p class="text-[10px] text-slate-500 mt-1">Remaining RM ${rem}</p>
+</div>
+</div>
+`;
+}).join('')}
+</div>
+${updateExpDraft.memberName ? `
+<div class="grid grid-cols-2 gap-3 pt-4">
+<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+<button type="button" onclick="renderUpdateExpenseAmountStep()" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Next</button>
+</div>
+` : ''}
+`, 'max-w-sm');
+}
+
+function renderUpdateExpenseAmountStep() {
+const exp = myTravelState.sharedExpenses.find(e => e.id === updateExpDraft.expId);
+const member = exp.members.find(m => m.name === updateExpDraft.memberName);
+const pct = Math.min(100, (member.paid / Math.max(1, member.total)) * 100);
+const rem = Math.max(0, member.total - member.paid);
+
+openAppModal(`
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-extrabold text-slate-900">Update ${member.name}’s expense</h3>
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="p-4 rounded-2xl bg-mint-50/70 border border-mint-200 space-y-3">
+<div class="flex items-center gap-3">
+<div class="flex flex-col items-center w-11 shrink-0">
+<img src="${member.avatar}" onerror="this.src='https://placehold.co/80x80/599E83/FFFFFF?text=${member.name[0]}'" alt="${member.name}" class="w-9 h-9 rounded-full object-cover" />
+<span class="text-[11px] font-bold text-slate-900 mt-1">${member.name}</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between text-[11px] font-extrabold text-slate-900 mb-1">
+<span>RM ${member.paid}</span>
+<span>RM ${member.total}</span>
+</div>
+<div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+<div class="h-full bg-mint-400 rounded-full" style="width: ${pct}%"></div>
+</div>
+<p class="text-[10px] text-slate-500 mt-1">Remaining RM ${rem}</p>
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1.5">Enter paid amount</label>
+<input id="update-paid-input" type="number" placeholder="Enter amount" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<p id="update-paid-err" class="hidden text-xs italic text-red-400 mt-1.5">Please enter paid amount</p>
+</div>
+</div>
+<label class="flex items-center gap-2 text-[11px] text-slate-500 mt-3 cursor-pointer">
+<input type="checkbox" id="sim-upd-exp-fail" class="accent-mint-600" />
+<span>Simulate Error ("Something went wrong. Please try again.")</span>
+</label>
+<p id="update-exp-server-err" class="hidden text-xs italic text-red-400 mt-1.5">Something went wrong. Please try again.</p>
+<div class="grid grid-cols-2 gap-3 pt-4">
+<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+<button type="button" onclick="submitUpdateExpenseAmount()" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Update</button>
+</div>
+`, 'max-w-sm');
+}
+
+function submitUpdateExpenseAmount() {
+const inp = document.getElementById('update-paid-input');
+const err = document.getElementById('update-paid-err');
+const serverErr = document.getElementById('update-exp-server-err');
+const simFail = document.getElementById('sim-upd-exp-fail').checked;
+const val = parseFloat(inp.value);
+
+serverErr.classList.add('hidden');
+if (isNaN(val) || val < 0 || inp.value.trim() === '') {
+inp.classList.add('border-red-300');
+err.classList.remove('hidden');
+return;
+}
+inp.classList.remove('border-red-300');
+err.classList.add('hidden');
+
+if (simFail) {
+serverErr.classList.remove('hidden');
+return;
+}
+
+const exp = myTravelState.sharedExpenses.find(e => e.id === updateExpDraft.expId);
+const member = exp.members.find(m => m.name === updateExpDraft.memberName);
+member.paid = Math.min(member.total, val);
+
+closeAppModal();
+renderSharedExpensesSection();
+}
+
+let newExpDraft = {
+name: '',
+category: '',
+date: '',
+description: '',
+paidBy: '',
+involved: [],
+splitMode: '',
+sameAmount: '',
+diffAmounts: {}
+};
+
+function openAddExpenseModal() {
+newExpDraft = {
+name: '',
+category: '',
+date: '',
+description: '',
+paidBy: '',
+involved: [],
+splitMode: '',
+sameAmount: '',
+diffAmounts: {}
+};
+renderAddExpenseStep1();
+}
+
+function renderAddExpenseStep1() {
+const allPeople = ['John', 'Laila', 'Maya', 'Akmal'];
+openAppModal(`
+<div class="flex items-center justify-between mb-3">
+<h3 class="text-lg font-extrabold text-slate-900">Add expense</h3>
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="space-y-3 max-h-[75vh] overflow-y-auto pr-1">
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1">Name</label>
+<input id="add-exp-name" type="text" value="${newExpDraft.name}" oninput="newExpDraft.name=this.value" placeholder="Enter expense name" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<p id="err-exp-name" class="hidden text-[11px] italic text-red-400 mt-1">Please enter expense name</p>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1">Category</label>
+<input id="add-exp-cat" type="text" value="${newExpDraft.category}" oninput="newExpDraft.category=this.value" placeholder="Enter category" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<p id="err-exp-cat" class="hidden text-[11px] italic text-red-400 mt-1">Please enter category</p>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1">Date</label>
+<input id="add-exp-date" type="text" value="${newExpDraft.date}" oninput="newExpDraft.date=this.value" placeholder="Enter date" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<p id="err-exp-date" class="hidden text-[11px] italic text-red-400 mt-1">Please enter date</p>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1">Description</label>
+<input id="add-exp-desc" type="text" value="${newExpDraft.description}" oninput="newExpDraft.description=this.value" placeholder="Enter description" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<p id="err-exp-desc" class="hidden text-[11px] italic text-red-400 mt-1">Please enter description</p>
+</div>
+
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1">Paid by</label>
+<div class="p-2.5 rounded-2xl border border-slate-200 grid grid-cols-2 gap-2">
+${allPeople.map(person => {
+const selected = newExpDraft.paidBy === person;
+return `
+<button type="button" onclick="selectNewExpensePayer('${person}')" class="flex items-center gap-2.5 p-2 rounded-xl border text-left transition ${selected ? 'bg-mint-100/90 border-mint-400' : 'bg-white border-mint-200/70 hover:bg-mint-50'}">
+<img src="${MY_TRAVEL_AVATARS[person]}" onerror="this.src='https://placehold.co/60x60/599E83/FFFFFF?text=${person[0]}'" alt="${person}" class="w-7 h-7 rounded-full object-cover" />
+<span class="text-xs font-bold text-slate-900">${person}</span>
+</button>
+`;
+}).join('')}
+</div>
+<p id="err-exp-payer" class="hidden text-[11px] italic text-red-400 mt-1">Please select payer</p>
+</div>
+
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1">Involved member(s)</label>
+<div class="p-2.5 rounded-2xl border border-slate-200 grid grid-cols-2 gap-2">
+${allPeople.map(person => {
+const isPayer = newExpDraft.paidBy === person;
+const isChecked = newExpDraft.involved.includes(person);
+return `
+<button type="button" ${isPayer ? 'disabled' : ''} onclick="toggleNewExpenseInvolved('${person}')" class="flex items-center gap-2.5 p-2 rounded-xl border text-left transition ${isPayer ? 'bg-slate-100 border-slate-200 opacity-50 cursor-not-allowed' : isChecked ? 'bg-mint-100/90 border-mint-400' : 'bg-white border-mint-200/70 hover:bg-mint-50'}">
+<img src="${MY_TRAVEL_AVATARS[person]}" onerror="this.src='https://placehold.co/60x60/599E83/FFFFFF?text=${person[0]}'" alt="${person}" class="w-7 h-7 rounded-full object-cover" />
+<span class="text-xs font-bold text-slate-900">${person}</span>
+</button>
+`;
+}).join('')}
+</div>
+<p id="err-exp-involved" class="hidden text-[11px] italic text-red-400 mt-1">Please select involved member</p>
+</div>
+</div>
+
+<div class="grid grid-cols-2 gap-3 pt-4 mt-2 border-t border-slate-100">
+<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+<button type="button" onclick="validateAddExpenseStep1()" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Next</button>
+</div>
+`, 'max-w-md');
+}
+
+function selectNewExpensePayer(person) {
+newExpDraft.paidBy = person;
+newExpDraft.involved = newExpDraft.involved.filter(p => p !== person);
+renderAddExpenseStep1();
+}
+
+function toggleNewExpenseInvolved(person) {
+if (newExpDraft.involved.includes(person)) {
+newExpDraft.involved = newExpDraft.involved.filter(p => p !== person);
+} else {
+newExpDraft.involved.push(person);
+}
+renderAddExpenseStep1();
+}
+
+function validateAddExpenseStep1() {
+const checks = [
+{ val: newExpDraft.name.trim(), errId: 'err-exp-name' },
+{ val: newExpDraft.category.trim(), errId: 'err-exp-cat' },
+{ val: newExpDraft.date.trim(), errId: 'err-exp-date' },
+{ val: newExpDraft.description.trim(), errId: 'err-exp-desc' },
+{ val: newExpDraft.paidBy, errId: 'err-exp-payer' },
+{ val: newExpDraft.involved.length > 0, errId: 'err-exp-involved' }
+];
+
+let valid = true;
+checks.forEach(c => {
+const el = document.getElementById(c.errId);
+if (!c.val) {
+el.classList.remove('hidden');
+valid = false;
+} else {
+el.classList.add('hidden');
+}
+});
+
+if (!valid) return;
+renderAddExpenseStep2();
+}
+
+function renderAddExpenseStep2() {
+const isSame = newExpDraft.splitMode === 'same';
+const isDiff = newExpDraft.splitMode === 'different';
+
+openAppModal(`
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-extrabold text-slate-900">Add expense</h3>
+<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
+</div>
+<div class="space-y-4">
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1.5">Member of expense</label>
+<div class="p-2.5 rounded-2xl border border-slate-200 grid grid-cols-2 gap-2">
+${newExpDraft.involved.map(person => `
+<div class="flex items-center gap-2.5 p-2 rounded-xl bg-mint-100/80 border border-mint-300">
+<img src="${MY_TRAVEL_AVATARS[person]}" onerror="this.src='https://placehold.co/60x60/599E83/FFFFFF?text=${person[0]}'" alt="${person}" class="w-7 h-7 rounded-full object-cover" />
+<span class="text-xs font-bold text-slate-900">${person}</span>
+</div>
+`).join('')}
+</div>
+</div>
+
+<div class="space-y-2.5">
+<label class="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-medium text-slate-800">
+<input type="radio" name="splitMode" ${isSame ? 'checked' : ''} onchange="newExpDraft.splitMode='same'; renderAddExpenseStep2();" class="w-4 h-4 accent-mint-600" />
+<span>Same value</span>
+</label>
+<label class="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-medium text-slate-800">
+<input type="radio" name="splitMode" ${isDiff ? 'checked' : ''} onchange="newExpDraft.splitMode='different'; renderAddExpenseStep2();" class="w-4 h-4 accent-mint-600" />
+<span>Different value</span>
+</label>
+</div>
+
+${isSame ? `
+<div>
+<label class="block text-xs font-bold text-slate-800 mb-1.5">Enter to pay amount</label>
+<input id="add-exp-same-amt" type="number" value="${newExpDraft.sameAmount}" oninput="newExpDraft.sameAmount=this.value" placeholder="Enter amount" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<p id="err-exp-same-amt" class="hidden text-xs italic text-red-400 mt-1">Please enter amount</p>
+</div>
+` : ''}
+
+${isDiff ? `
+<div class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+${newExpDraft.involved.map(person => `
+<div class="p-3 rounded-2xl border border-slate-200 flex items-center gap-3">
+<div class="flex flex-col items-center w-11 shrink-0">
+<img src="${MY_TRAVEL_AVATARS[person]}" onerror="this.src='https://placehold.co/60x60/599E83/FFFFFF?text=${person[0]}'" alt="${person}" class="w-8 h-8 rounded-full object-cover" />
+<span class="text-[11px] font-bold text-slate-900 mt-1">${person}</span>
+</div>
+<div class="flex-1">
+<label class="block text-xs font-bold text-slate-800 mb-1">Enter to pay amount</label>
+<input id="add-exp-diff-${person}" type="number" value="${newExpDraft.diffAmounts[person] || ''}" oninput="newExpDraft.diffAmounts['${person}']=this.value" placeholder="Enter amount" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500" />
+<p id="err-exp-diff-${person}" class="hidden text-[11px] italic text-red-400 mt-1">Please enter amount</p>
+</div>
+</div>
+`).join('')}
+</div>
+` : ''}
+
+<p id="err-exp-split-mode" class="hidden text-xs italic text-red-400">Please choose either one</p>
+
+<label class="flex items-center gap-2 text-[11px] text-slate-500 cursor-pointer">
+<input type="checkbox" id="sim-add-exp-fail" class="accent-mint-600" />
+<span>Simulate Error ("Something went wrong. Please try again.")</span>
+</label>
+<p id="err-exp-server" class="hidden text-xs italic text-red-400">Something went wrong. Please try again</p>
+
+<div class="grid grid-cols-2 gap-3 pt-2">
+<button type="button" onclick="renderAddExpenseStep1()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Back</button>
+<button type="button" onclick="submitNewExpense()" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Add</button>
+</div>
+</div>
+`, 'max-w-md');
+}
+
+function submitNewExpense() {
+const modeErr = document.getElementById('err-exp-split-mode');
+const serverErr = document.getElementById('err-exp-server');
+const simFail = document.getElementById('sim-add-exp-fail').checked;
+
+modeErr.classList.add('hidden');
+serverErr.classList.add('hidden');
+
+if (!newExpDraft.splitMode) {
+modeErr.classList.remove('hidden');
+return;
+}
+
+let membersList = [];
+
+if (newExpDraft.splitMode === 'same') {
+const val = parseFloat(newExpDraft.sameAmount);
+const sameErr = document.getElementById('err-exp-same-amt');
+if (!val || val <= 0) {
+sameErr.classList.remove('hidden');
+return;
+}
+sameErr.classList.add('hidden');
+membersList = newExpDraft.involved.map(p => ({
+name: p,
+paid: 0,
+total: val,
+avatar: MY_TRAVEL_AVATARS[p]
+}));
+} else {
+let allValid = true;
+newExpDraft.involved.forEach(p => {
+const val = parseFloat(newExpDraft.diffAmounts[p]);
+const errEl = document.getElementById(`err-exp-diff-${p}`);
+if (!val || val <= 0) {
+errEl.classList.remove('hidden');
+allValid = false;
+} else {
+errEl.classList.add('hidden');
+membersList.push({
+name: p,
+paid: 0,
+total: val,
+avatar: MY_TRAVEL_AVATARS[p]
+});
+}
+});
+if (!allValid) return;
+}
+
+if (simFail) {
+serverErr.classList.remove('hidden');
+return;
+}
+
+myTravelState.sharedExpenses.push({
+id: 'exp-' + Date.now(),
+name: newExpDraft.name.trim(),
+category: newExpDraft.category.trim(),
+date: newExpDraft.date.trim(),
+description: newExpDraft.description.trim(),
+paidBy: newExpDraft.paidBy,
+open: true,
+members: membersList
+});
+
+closeAppModal();
+renderSharedExpensesSection();
+}
+
+// =========================================================================
+// FLOATING SMARTTRIP AI & SETTINGS HELPERS
+// =========================================================================
+function toggleAiChat(forceOpen) {
+const win = document.getElementById('ai-chat-window');
+if (!win) return;
+const next = typeof forceOpen === 'boolean' ? forceOpen : win.classList.contains('hidden');
+state.aiOpen = next;
+win.classList.toggle('hidden', !next);
+if (next) {
+renderAiMessages();
+if (window.lucide) lucide.createIcons();
+}
+}
+
+function renderAiMessages() {
+const box = document.getElementById('ai-chat-messages');
+if (!box) return;
+const nowTime = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+box.innerHTML = state.aiMessages.map((m, idx) => {
+if (m.sender === 'user') {
+return `
+<div class="flex justify-end">
+<div class="max-w-[80%] px-3.5 py-2 rounded-2xl rounded-br-sm bg-mint-400 text-slate-900 text-xs font-medium leading-relaxed shadow-2xs">
+${m.text}
+</div>
+</div>
+`;
+}
+const stamp = m.time || nowTime;
+return `
+<div class="space-y-1">
+<div class="relative max-w-[80%] ml-8 px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-[#E3E7E5] text-slate-900 text-xs font-medium leading-snug shadow-xs">
+<p>${m.text}</p>
+<div class="mt-1.5 flex justify-end -mb-4">
+<div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#8CD5B6] text-slate-900 shadow-2xs">
+<button type="button" onclick="copyAiMessage(${idx})" class="hover:opacity-75 transition" title="Copy response">
+<i data-lucide="clipboard-list" class="w-3 h-3"></i>
+</button>
+<button type="button" onclick="showToast('Thanks for the feedback!')" class="hover:opacity-75 transition" title="Helpful">
+<i data-lucide="thumbs-up" class="w-3 h-3"></i>
+</button>
+<button type="button" onclick="showToast('Feedback noted')" class="hover:opacity-75 transition" title="Not helpful">
+<i data-lucide="thumbs-down" class="w-3 h-3"></i>
+</button>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 pl-0.5">
+<div class="w-6 h-6 rounded-full bg-[#8CD5B6] flex items-center justify-center shrink-0">
+<svg viewBox="0 0 32 32" class="w-4 h-4" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M9 6C9 4.89543 9.89543 4 11 4H21C22.1046 4 23 4.89543 23 6V8H25C26.1046 8 27 8.89543 27 10V13C27 14.1046 26.1046 15 25 15H22.8L16.5 20L14.8 16H7C5.89543 16 5 15.1046 5 14V10C5 8.89543 5.89543 8 7 8H9V6Z" fill="#FFFFFF"/>
+<rect x="9.5" y="9.5" width="13" height="4.5" rx="2.25" fill="#0F172A"/>
+<circle cx="13" cy="11.75" r="1" fill="#38BDF8"/>
+<circle cx="19" cy="11.75" r="1" fill="#38BDF8"/>
+<path d="M10.5 21.5C10.5 20.1193 11.6193 19 13 19H19C20.3807 19 21.5 20.1193 21.5 21.5V23.5C21.5 24.8807 20.3807 26 19 26H15.5L12.5 28.8V26H13C11.6193 26 10.5 24.8807 10.5 23.5V21.5Z" fill="#FFFFFF"/>
+<circle cx="14" cy="22.5" r="0.8" fill="#0F172A"/>
+<circle cx="16" cy="22.5" r="0.8" fill="#0F172A"/>
+<circle cx="18" cy="22.5" r="0.8" fill="#0F172A"/>
+</svg>
+</div>
+<span class="text-[10px] text-slate-400 font-medium">${stamp}</span>
+</div>
+</div>
+`;
+}).join('');
+box.scrollTop = box.scrollHeight;
+if (window.lucide) lucide.createIcons();
+}
+
+function copyAiMessage(index) {
+const msg = state.aiMessages[index];
+if (!msg) return;
+const temp = document.createElement('textarea');
+temp.value = msg.text;
+document.body.appendChild(temp);
+temp.select();
+try {
+document.execCommand('copy');
+showToast('Copied AI response');
+} catch (e) {
+showToast('Unable to copy text', 'error');
+}
+temp.remove();
+}
+
+function getAiReply(prompt) {
+const q = (prompt || '').toLowerCase();
+const rem = Math.max(0, myTravelState.totalTripCost - myTravelState.paidAmount);
+if (q.includes('pricing') || q.includes('price') || q.includes('cost')) {
+return 'Tioman Island student group rates start from RM 360 (8 pax) and RM 420 (4 pax), with optional room upgrades.';
+}
+if (q.includes('package') || q.includes('island')) {
+return 'Available packages include Tioman Island, Redang Island, Perhentian Island, and Paris Student Exchange.';
+}
+if (q.includes('balance') || q.includes('payment') || q.includes('remaining')) {
+return `Your Tioman Island balance is currently RM ${rem} (RM ${myTravelState.paidAmount} paid out of RM ${myTravelState.totalTripCost}).`;
+}
+return 'I can help check student package prices, remaining trip balance, or shared expense splits. Try a quick chip below!';
+}
+
+function sendAiQuickChip(label) {
+state.aiMessages.push({ sender: 'user', text: label });
+state.aiMessages.push({ sender: 'ai', text: getAiReply(label) });
+renderAiMessages();
+}
+
+function handleAiChatSubmit(event) {
+event.preventDefault();
+const inp = document.getElementById('ai-chat-input');
+if (!inp) return;
+const text = inp.value.trim();
+if (!text) return;
+inp.value = '';
+state.aiMessages.push({ sender: 'user', text });
+state.aiMessages.push({ sender: 'ai', text: getAiReply(text) });
+renderAiMessages();
+}
+
+function resetPrototypeData() {
+myTravelState.paidAmount = 220;
+myTravelState.timelineMode = 'pretrip';
+myTravelState.buddies = [
+{ id: 'b-laila', name: 'Laila', status: 'Fully paid', remaining: 0, avatar: MY_TRAVEL_AVATARS.Laila },
+{ id: 'b-akmal', name: 'Akmal', status: 'Balance: -RM 220', remaining: 220, avatar: MY_TRAVEL_AVATARS.Akmal },
+{ id: 'b-maya', name: 'Maya', status: 'Balance: -RM 300', remaining: 300, avatar: MY_TRAVEL_AVATARS.Maya }
+];
+myTravelState.sharedExpenses = [
+{
+id: 'exp-1',
+name: 'Group Lunch',
+category: 'Food & Dining',
+date: '28 November 2026',
+description: 'Seafood lunch at Tekek beach cafe',
+paidBy: 'John',
+open: false,
+members: [
+{ name: 'Laila', paid: 15, total: 30, avatar: MY_TRAVEL_AVATARS.Laila },
+{ name: 'Akmal', paid: 30, total: 30, avatar: MY_TRAVEL_AVATARS.Akmal }
+]
+}
+];
+renderMyTravelSuite();
+showToast('Demo data reset to initial state.');
+}
+
+// Initialize My Travel default sub-tab on page load
+document.addEventListener('DOMContentLoaded', () => {
+renderAiMessages();
+const page = document.body.dataset.page || '';
+if (page === 'travel-packages') {
+renderPackagesView();
+renderBookingView();
+const p = new URLSearchParams(location.search).get('page');
+navigateTo(p === 'detail' ? 'package-detail' : p === 'booking' ? 'booking' : 'packages');
+} else if (page === 'budget') {
+  document.querySelectorAll('#view-calculator').forEach(el => el.classList.remove('hidden'));
+  renderPersonalExpenseSteppers();
+  recalculateBudget();
+} else if (page === 'my-travel') {
+if (requireLogin()) { renderMyTravelSuite(); switchMyTravelTab('upcoming'); }
+} else if (page === 'home-member') {
+  const params = new URLSearchParams(location.search);
+  if (params.get('mode') === 'guest') {
+    try { sessionStorage.removeItem('st_user'); } catch (e) {}
+    state.loggedIn = false;
+  }
+  const user = sessionStorage.getItem('st_user');
+  if (user) {
+    state.loggedIn = true;
+    state.userName = user;
+    renderHomeView();
+    document.querySelectorAll('#view-home').forEach(el => el.classList.remove('hidden'));
+    document.getElementById('guest-landing')?.remove();
+  }
+}
+setActiveNav(document.body.dataset.nav || '');
+applySidebarCollapsedState();
+if (window.lucide) lucide.createIcons();
+});

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login / Sign up — STUDENT trip</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            mint: {
+              50: '#F4FBF8', 100: '#EBF7F2', 200: '#D1EFE2', 300: '#A9E2CA',
+              400: '#88D4B4', 500: '#67BC9A', 600: '#599E83', 700: '#467D68',
+              800: '#366151', 900: '#27473B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+  <div id="auth-screen" class="min-h-screen bg-white flex items-center justify-center p-5 sm:p-8 lg:p-12">
+    <!-- LOGIN PANEL (Form Left, Rounded Resort Photo Right — Login.jpg & Login (1).jpg) -->
+    <div id="login-view-panel" class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12">
+      <div class="lg:col-span-6 max-w-md w-full mx-auto lg:mx-0">
+        <!-- Brand Wordmark -->
+        <div class="mb-7">
+          <p class="font-brand text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            STUDENT <span class="font-semibold">trip</span>
+          </p>
+        </div>
+
+        <h1 class="text-3xl sm:text-[34px] font-bold text-slate-900 tracking-tight mb-7">Login</h1>
+
+        <form id="login-form" onsubmit="handleAuthSubmit(event, 'login')" novalidate class="space-y-4">
+          <!-- Floating Bordered Email Input -->
+          <div class="relative rounded-md border border-slate-300 focus-within:border-mint-600 focus-within:ring-1 focus-within:ring-mint-600 bg-white px-3.5 pt-2 pb-2.5 transition">
+            <label for="login-email" class="block text-[11px] font-medium text-slate-700 leading-none mb-1">Email</label>
+            <input id="login-email" type="email" value="john.doe@gmail.com" placeholder="john.doe@gmail.com" class="w-full bg-transparent text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none" />
+          </div>
+          <p id="login-email-err" class="hidden text-xs italic text-[#F47B7B] -mt-2">Please enter a valid email address.</p>
+
+          <!-- Floating Bordered Password Input -->
+          <div id="login-password-box" class="relative rounded-md border border-slate-300 focus-within:border-mint-600 focus-within:ring-1 focus-within:ring-mint-600 bg-white px-3.5 pt-2 pb-2.5 flex items-center justify-between gap-2 transition">
+            <div class="flex-1 min-w-0">
+              <label for="login-password" id="login-password-label" class="block text-[11px] font-medium text-slate-700 leading-none mb-1">Password</label>
+              <input id="login-password" type="password" value="••••••••••••••" placeholder="Enter password" class="w-full bg-transparent text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none" />
+            </div>
+            <button type="button" onclick="togglePasswordVisibility('login-password', 'login-eye-icon')" class="p-1 text-slate-800 hover:text-slate-600 transition shrink-0" aria-label="Toggle password visibility">
+              <i id="login-eye-icon" data-lucide="eye-off" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="login-pass-err" class="hidden text-xs italic text-[#F47B7B] -mt-2">Incorrect password. Please try again.</p>
+
+          <!-- Remember me & Forgot Password -->
+          <div class="flex items-center justify-between pt-1 pb-2 text-xs">
+            <label class="inline-flex items-center gap-2 text-slate-800 font-medium cursor-pointer select-none">
+              <input id="login-remember" type="checkbox" class="w-3.5 h-3.5 rounded border-slate-800 accent-slate-900 cursor-pointer" />
+              <span>Remember me</span>
+            </label>
+            <button type="button" onclick="showToast('Password reset link sent to your email.')" class="text-[#F47B7B] hover:underline font-medium">
+              Forgot Password
+            </button>
+          </div>
+
+          <!-- Mint Primary Login Button -->
+          <button type="submit" class="w-full py-3 rounded-md bg-[#8CD5B6] hover:bg-[#7AC9A8] text-slate-900 font-semibold text-xs sm:text-sm transition shadow-2xs">
+            Login
+          </button>
+
+          <!-- Sign up link -->
+          <p class="text-center text-xs font-medium text-slate-800 pt-1">
+            Don't have an account?
+            <button type="button" onclick="switchAuthMode('signup')" class="text-[#F47B7B] hover:underline font-semibold ml-0.5">Sign up</button>
+          </p>
+          <p class="text-center text-xs text-slate-500 pt-1">Just browsing? <a href="index.html" class="text-[#F47B7B] hover:underline font-semibold">Continue as guest</a></p>
+
+          <!-- Or login with divider -->
+          <div class="relative flex items-center justify-center py-3">
+            <div class="w-full border-t border-slate-200"></div>
+            <span class="px-3 bg-white text-[11px] text-slate-400 whitespace-nowrap">Or login with</span>
+            <div class="w-full border-t border-slate-200"></div>
+          </div>
+
+          <!-- Social Buttons Row (Facebook, Google, Apple) -->
+          <div class="grid grid-cols-3 gap-3">
+            <button type="button" onclick="instantDemoLogin()" class="h-11 rounded-md border border-[#A9E2CA] hover:bg-mint-50/60 bg-white flex items-center justify-center transition" aria-label="Login with Facebook">
+              <span class="w-5 h-5 rounded-full bg-[#1877F2] text-white font-extrabold text-xs flex items-center justify-center leading-none">f</span>
+            </button>
+            <button type="button" onclick="instantDemoLogin()" class="h-11 rounded-md border border-[#A9E2CA] hover:bg-mint-50/60 bg-white flex items-center justify-center transition" aria-label="Login with Google">
+              <span class="font-extrabold text-sm leading-none bg-gradient-to-tr from-[#4285F4] via-[#EA4335] to-[#FBBC05] bg-clip-text text-transparent">G</span>
+            </button>
+            <button type="button" onclick="instantDemoLogin()" class="h-11 rounded-md border border-[#A9E2CA] hover:bg-mint-50/60 bg-white flex items-center justify-center transition text-slate-900" aria-label="Login with Apple">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Rounded Resort Pool Photo -->
+      <div class="lg:col-span-6 flex justify-center lg:justify-end">
+        <div class="w-full max-w-md lg:max-w-lg rounded-[36px] overflow-hidden shadow-sm h-[420px] sm:h-[580px]">
+          <img
+            src="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1000&q=85"
+            onerror="this.src='https://placehold.co/720x880/88D4B4/0F172A?text=STUDENT+trip+Resort'"
+            alt="Resort Pool & Sun Loungers"
+            class="w-full h-full object-cover"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGN UP PANEL (Rounded Resort Photo Left, Form Right — Sign up.jpg) -->
+    <div id="signup-view-panel" class="hidden w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12">
+      <!-- Left Rounded Resort Pool Photo -->
+      <div class="lg:col-span-6 order-2 lg:order-1 flex justify-center lg:justify-start">
+        <div class="w-full max-w-md lg:max-w-lg rounded-[36px] overflow-hidden shadow-sm h-[420px] sm:h-[620px]">
+          <img
+            src="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1000&q=85"
+            onerror="this.src='https://placehold.co/720x880/88D4B4/0F172A?text=STUDENT+trip+Resort'"
+            alt="Resort Pool & Sun Loungers"
+            class="w-full h-full object-cover"
+          />
+        </div>
+      </div>
+
+      <!-- Right Sign Up Form -->
+      <div class="lg:col-span-6 order-1 lg:order-2 max-w-lg w-full mx-auto lg:mx-0">
+        <div class="mb-6">
+          <p class="font-brand text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            STUDENT <span class="font-semibold">trip</span>
+          </p>
+        </div>
+
+        <h1 class="text-3xl sm:text-[34px] font-bold text-slate-900 tracking-tight">Sign up</h1>
+        <p class="text-xs text-slate-500 mt-1.5 mb-6">Let's get you all set up so you can access your personal account.</p>
+
+        <form id="signup-form" onsubmit="handleAuthSubmit(event, 'signup')" novalidate class="space-y-3.5">
+          <!-- Row 1: First Name & Last Name -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="relative rounded-md border border-slate-300 focus-within:border-mint-600 focus-within:ring-1 focus-within:ring-mint-600 bg-white px-3.5 pt-2 pb-2.5">
+              <label for="signup-first-name" class="block text-[11px] font-medium text-slate-700 leading-none mb-1">First Name</label>
+              <input id="signup-first-name" type="text" placeholder="John" class="w-full bg-transparent text-xs sm:text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none" />
+            </div>
+            <div class="relative rounded-md border border-slate-300 focus-within:border-mint-600 focus-within:ring-1 focus-within:ring-mint-600 bg-white px-3.5 pt-2 pb-2.5">
+              <label for="signup-last-name" class="block text-[11px] font-medium text-slate-700 leading-none mb-1">Last Name</label>
+              <input id="signup-last-name" type="text" placeholder="john.doe@gmail.com" class="w-full bg-transparent text-xs sm:text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none" />
+            </div>
+          </div>
+          <p id="signup-name-err" class="hidden text-xs italic text-[#F47B7B] -mt-1">Please enter your first and last name.</p>
+
+          <!-- Row 2: Email & Phone Number -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="relative rounded-md border border-slate-300 focus-within:border-mint-600 focus-within:ring-1 focus-within:ring-mint-600 bg-white px-3.5 pt-2 pb-2.5">
+              <label for="signup-email" class="block text-[11px] font-medium text-slate-700 leading-none mb-1">Email</label>
+              <input id="signup-email" type="email" placeholder="john.doe@gmail.com" class="w-full bg-transparent text-xs sm:text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none" />
+            </div>
+            <div class="relative rounded-md border border-slate-300 focus-within:border-mint-600 focus-within:ring-1 focus-within:ring-mint-600 bg-white px-3.5 pt-2 pb-2.5">
+              <label for="signup-phone" class="block text-[11px] font-medium text-slate-700 leading-none mb-1">Phone Number</label>
+              <input id="signup-phone" type="tel" placeholder="john.doe@gmail.com" class="w-full bg-transparent text-xs sm:text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none" />
+            </div>
+          </div>
+          <p id="signup-email-err" class="hidden text-xs italic text-[#F47B7B] -mt-1">Please enter a valid email address.</p>
+
+          <!-- Password -->
+          <div class="relative rounded-md border border-slate-300 focus-within:border-mint-600 focus-within:ring-1 focus-within:ring-mint-600 bg-white px-3.5 pt-2 pb-2.5 flex items-center justify-between gap-2">
+            <div class="flex-1 min-w-0">
+              <label for="signup-password" class="block text-[11px] font-medium text-slate-700 leading-none mb-1">Password</label>
+              <input id="signup-password" type="password" value="••••••••••••••" placeholder="Create password" class="w-full bg-transparent text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none" />
+            </div>
+            <button type="button" onclick="togglePasswordVisibility('signup-password', 'signup-eye-icon')" class="p-1 text-slate-800 hover:text-slate-600 transition shrink-0" aria-label="Toggle password visibility">
+              <i id="signup-eye-icon" data-lucide="eye-off" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="relative rounded-md border border-slate-300 focus-within:border-mint-600 focus-within:ring-1 focus-within:ring-mint-600 bg-white px-3.5 pt-2 pb-2.5 flex items-center justify-between gap-2">
+            <div class="flex-1 min-w-0">
+              <label for="signup-confirm-password" class="block text-[11px] font-medium text-slate-700 leading-none mb-1">Confirm Password</label>
+              <input id="signup-confirm-password" type="password" value="••••••••••••••" placeholder="Confirm password" class="w-full bg-transparent text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none" />
+            </div>
+            <button type="button" onclick="togglePasswordVisibility('signup-confirm-password', 'signup-confirm-eye-icon')" class="p-1 text-slate-800 hover:text-slate-600 transition shrink-0" aria-label="Toggle confirm password visibility">
+              <i id="signup-confirm-eye-icon" data-lucide="eye-off" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="signup-pass-err" class="hidden text-xs italic text-[#F47B7B] -mt-1">Please enter and confirm your password.</p>
+
+          <!-- Terms & Privacy Policies Checkbox -->
+          <div class="pt-1 pb-1.5">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-800 cursor-pointer select-none">
+              <input id="signup-terms" type="checkbox" class="w-3.5 h-3.5 rounded border-slate-800 accent-slate-900 cursor-pointer" />
+              <span>
+                I agree to all the
+                <button type="button" onclick="showToast('Terms & Conditions displayed.')" class="text-[#F47B7B] hover:underline font-medium">Terms</button>
+                and
+                <button type="button" onclick="showToast('Privacy Policies displayed.')" class="text-[#F47B7B] hover:underline font-medium">Privacy Policies</button>
+              </span>
+            </label>
+            <p id="signup-terms-err" class="hidden text-xs italic text-[#F47B7B] mt-1">Please agree to the Terms and Privacy Policies.</p>
+          </div>
+
+          <!-- Create account Mint Button -->
+          <button type="submit" class="w-full py-3 rounded-md bg-[#8CD5B6] hover:bg-[#7AC9A8] text-slate-900 font-semibold text-xs sm:text-sm transition shadow-2xs">
+            Create account
+          </button>
+
+          <!-- Already have an account? Login -->
+          <p class="text-center text-xs font-medium text-slate-800 pt-0.5">
+            Already have an account?
+            <button type="button" onclick="switchAuthMode('login')" class="text-[#F47B7B] hover:underline font-semibold ml-0.5">Login</button>
+          </p>
+
+          <!-- Or Sign up with divider -->
+          <div class="relative flex items-center justify-center py-2.5">
+            <div class="w-full border-t border-slate-200"></div>
+            <span class="px-3 bg-white text-[11px] text-slate-400 whitespace-nowrap">Or Sign up with</span>
+            <div class="w-full border-t border-slate-200"></div>
+          </div>
+
+          <!-- Social Buttons Row -->
+          <div class="grid grid-cols-3 gap-3">
+            <button type="button" onclick="instantDemoLogin()" class="h-11 rounded-md border border-[#A9E2CA] hover:bg-mint-50/60 bg-white flex items-center justify-center transition" aria-label="Sign up with Facebook">
+              <span class="w-5 h-5 rounded-full bg-[#1877F2] text-white font-extrabold text-xs flex items-center justify-center leading-none">f</span>
+            </button>
+            <button type="button" onclick="instantDemoLogin()" class="h-11 rounded-md border border-[#A9E2CA] hover:bg-mint-50/60 bg-white flex items-center justify-center transition" aria-label="Sign up with Google">
+              <span class="font-extrabold text-sm leading-none bg-gradient-to-tr from-[#4285F4] via-[#EA4335] to-[#FBBC05] bg-clip-text text-transparent">G</span>
+            </button>
+            <button type="button" onclick="instantDemoLogin()" class="h-11 rounded-md border border-[#A9E2CA] hover:bg-mint-50/60 bg-white flex items-center justify-center transition text-slate-900" aria-label="Sign up with Apple">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

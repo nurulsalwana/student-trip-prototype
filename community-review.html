@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community & Review — STUDENT trip</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            mint: {
+              50: '#F4FBF8', 100: '#EBF7F2', 200: '#D1EFE2', 300: '#A9E2CA',
+              400: '#88D4B4', 500: '#67BC9A', 600: '#599E83', 700: '#467D68',
+              800: '#366151', 900: '#27473B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="community-review" data-nav="community" class="min-h-screen flex flex-col">
+
+  <div id="page-main" class="flex-1 flex flex-col">
+
+    <section class="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-6">
+      <div>
+        <h1 class="text-2xl sm:text-[28px] font-extrabold text-slate-900 tracking-tight">Community &amp; Review</h1>
+        <p class="text-sm text-slate-500 mt-1">Read real stories from student travellers, rate the packages you've completed, and get help from the community.</p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 text-center rounded-2xl overflow-hidden border border-mint-200/80">
+        <button type="button" data-cr-tab="stories" onclick="switchCommunityTab('stories')" class="cr-subtab py-3 px-2 text-xs sm:text-sm font-semibold transition">Stories &amp; Blogs</button>
+        <button type="button" data-cr-tab="reviews" onclick="switchCommunityTab('reviews')" class="cr-subtab py-3 px-2 text-xs sm:text-sm font-semibold transition border-l border-mint-200/80">Reviews &amp; Ratings</button>
+        <button type="button" data-cr-tab="troubleshooting" onclick="switchCommunityTab('troubleshooting')" class="cr-subtab py-3 px-2 text-xs sm:text-sm font-semibold transition sm:border-l border-mint-200/80">Troubleshooting Hub</button>
+        <button type="button" data-cr-tab="advice" onclick="switchCommunityTab('advice')" class="cr-subtab py-3 px-2 text-xs sm:text-sm font-semibold transition border-l border-mint-200/80">Practical Advice</button>
+      </div>
+
+      <!-- STORIES & BLOGS -->
+      <div id="cr-panel-stories" class="space-y-4">
+        <div id="stories-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <button type="button" onclick="guardThen(openShareStoryModal)" class="w-full py-3 rounded-2xl border-2 border-dashed border-mint-300 hover:bg-mint-50 text-sm font-bold text-mint-800 transition">+ Share your own story</button>
+      </div>
+
+      <!-- REVIEWS & RATINGS -->
+      <div id="cr-panel-reviews" class="hidden space-y-4">
+        <div id="reviews-list" class="space-y-4"></div>
+        <button type="button" onclick="guardThen(openWriteReviewModal)" class="w-full py-3 rounded-2xl border-2 border-dashed border-mint-300 hover:bg-mint-50 text-sm font-bold text-mint-800 transition">+ Write a review</button>
+        <p class="text-[11px] text-slate-400 text-center">Only students who have completed a travel booking can leave a review.</p>
+      </div>
+
+      <!-- TROUBLESHOOTING HUB -->
+      <div id="cr-panel-troubleshooting" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4">
+          <h2 class="text-lg font-extrabold text-slate-900">Common problems abroad &amp; suggested solutions</h2>
+          <div id="troubleshooting-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- PRACTICAL ADVICE -->
+      <div id="cr-panel-advice" class="hidden space-y-4">
+        <div id="advice-list" class="space-y-4"></div>
+        <button type="button" onclick="guardThen(openWriteAdviceModal)" class="w-full py-3 rounded-2xl border-2 border-dashed border-mint-300 hover:bg-mint-50 text-sm font-bold text-mint-800 transition">+ Write advice</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORIES = [
+      { title: 'My first island trip with 7 coursemates', author: 'Nurul A.', avatar: 'NA', tag: 'Tioman Island', excerpt: 'We split costs with the shared expenses tool and nobody argued about money. The marine park snorkelling was unreal!', likes: 42 },
+      { title: 'Surviving Paris on a student budget', author: 'Danish K.', avatar: 'DK', tag: 'Paris Exchange', excerpt: 'The currency converter saved me from overspending in my first week. Museums are free with a student ID — use it!', likes: 31 },
+      { title: 'Finding halal food in a new city', author: 'Sofia R.', avatar: 'SR', tag: 'Muslim Guide', excerpt: 'The Halal Finder map showed me three verified restaurants within walking distance of my hostel in KL.', likes: 27 }
+    ];
+
+    const REVIEWS = [
+      { pkg: 'Tioman Island · 3D2N Marine Park', rating: 5, author: 'Aminah R.', text: 'Perfect group trip. Coordination from En. Hafiz was excellent and the resort exceeded expectations.' },
+      { pkg: 'Redang Island · 3D2N Coral Snorkelling', rating: 4, author: 'Akmal Z.', text: 'Great snorkelling and food. Ferry was a bit delayed but the team handled it well.' },
+      { pkg: 'Perhentian Island · 3D2N Backpacker', rating: 5, author: 'Maya S.', text: 'Cheapest per-pax option and honestly the most fun I had this semester.' }
+    ];
+
+    const TROUBLESHOOTING = [
+      { q: 'Lost your passport or travel documents?', a: 'Contact your embassy immediately, make a police report, and use the emergency contact list in Destination Info & Safety. Keep photocopies in your checklist documents folder.' },
+      { q: 'Missed a transport connection?', a: 'Message your trip coordinator via the live chat in Account & Support. Group bookings usually have a backup seat on the next ferry/bus.' },
+      { q: 'Running low on money mid-trip?', a: 'Use the shared expenses tracker to settle group debts, enable Individual/Group Sponsor in Travel Buddies, and check the currency converter before exchanging cash.' },
+      { q: 'Feeling unwell abroad?', a: 'Find the nearest clinic listed under Destination Info & Safety. For emergencies call 999 (Malaysia) or your destination local emergency number.' }
+    ];
+
+    const ADVICE = [
+      { author: 'Laila M.', avatar: 'LM', text: 'Always check the monsoon season before booking east coast islands — November to February most resorts close.' },
+      { author: 'Hafiz R.', avatar: 'HR', text: 'Book as a group of 8. The per-pax price drops massively compared to groups of 4.', },
+      { author: 'John D.', avatar: 'JD', text: 'Keep RM50 cash separately for emergencies. Card machines fail on smaller islands.' }
+    ];
+
+    function guardThen(fn) {
+  if (!layoutGetUser()) {
+    showLoginRequiredModal('community');
+    return;
+  }
+  fn();
+}
+
+function switchCommunityTab(tab) {
+      document.querySelectorAll('.cr-subtab').forEach(btn => {
+        const active = btn.dataset.crTab === tab;
+        btn.className = `cr-subtab py-3 px-2 text-xs sm:text-sm font-semibold transition ${active ? 'bg-mint-400 text-slate-900 font-bold' : 'bg-mint-100 text-slate-700 hover:bg-mint-200/70'}`;
+      });
+      ['stories', 'reviews', 'troubleshooting', 'advice'].forEach(p => {
+        document.getElementById('cr-panel-' + p)?.classList.toggle('hidden', p !== tab);
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderStories() {
+      const el = document.getElementById('stories-list');
+      if (!el) return;
+      el.innerHTML = STORIES.map((s, i) => `
+        <article class="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-mint-200 text-mint-900 flex items-center justify-center text-xs font-extrabold">${s.avatar}</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-900 truncate">${s.title}</p>
+              <p class="text-[11px] text-slate-500">${s.author} · ${s.tag}</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${s.excerpt}</p>
+          <div class="flex items-center gap-3 pt-1">
+            <button type="button" onclick="showToast('Liked! (demo)')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-mint-700 transition"><i data-lucide="heart" class="w-3.5 h-3.5"></i>${s.likes}</button>
+            <button type="button" onclick="showToast('Opening full story... (demo)')" class="ml-auto text-xs font-bold text-mint-700 hover:underline">Read more</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderReviews() {
+      const el = document.getElementById('reviews-list');
+      if (!el) return;
+      el.innerHTML = REVIEWS.map(r => `
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 space-y-2">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-sm font-bold text-slate-900">${r.pkg}</p>
+            <span class="text-xs font-bold text-amber-500 whitespace-nowrap">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${r.text}</p>
+          <p class="text-[11px] text-slate-400">— ${r.author}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderTroubleshooting() {
+      const el = document.getElementById('troubleshooting-list');
+      if (!el) return;
+      el.innerHTML = TROUBLESHOOTING.map(t => `
+        <details class="group rounded-2xl border border-slate-200 overflow-hidden">
+          <summary class="px-4 py-3 bg-slate-50 cursor-pointer text-sm font-bold text-slate-800 list-none flex items-center justify-between">
+            ${t.q}
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="px-4 py-3 text-xs text-slate-600 leading-relaxed bg-white">${t.a}</p>
+        </details>
+      `).join('');
+    }
+
+    function renderAdvice() {
+      const el = document.getElementById('advice-list');
+      if (!el) return;
+      el.innerHTML = ADVICE.map(a => `
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-5 flex gap-3 items-start">
+          <span class="w-9 h-9 rounded-full bg-mint-200 text-mint-900 flex items-center justify-center text-xs font-extrabold shrink-0">${a.avatar}</span>
+          <div>
+            <p class="text-sm font-bold text-slate-900">${a.author}</p>
+            <p class="text-xs text-slate-600 leading-relaxed mt-0.5">${a.text}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    
+    function openShareStoryModal() {
+      openAppModal(`
+        <div class="space-y-3">
+          <h3 class="text-lg font-extrabold text-slate-900">Share your own story</h3>
+          <input id="story-title" type="text" placeholder="Story title" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-mint-600" />
+          <textarea id="story-body" rows="4" placeholder="Tell us about your trip..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-mint-600"></textarea>
+          <button type="button" onclick="submitStory()" class="w-full py-2.5 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-xs font-bold transition">Publish story</button>
+        </div>
+      `);
+    }
+
+    function submitStory() {
+      const title = document.getElementById('story-title')?.value.trim();
+      const body = document.getElementById('story-body')?.value.trim();
+      if (!title || !body) { showToast('Please fill in the title and story.', 'error'); return; }
+      STORIES.unshift({ title, author: state.userName || 'You', avatar: 'YOU', tag: 'New story', excerpt: body.slice(0, 120), likes: 0 });
+      renderStories();
+      closeAppModal();
+      showToast('Story published successfully!');
+    }
+
+    function openWriteReviewModal() {
+      openAppModal(`
+        <div class="space-y-3">
+          <h3 class="text-lg font-extrabold text-slate-900">Write a review</h3>
+          <select id="review-pkg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-mint-600">
+            <option>Tioman Island · 3D2N Marine Park</option>
+            <option>Redang Island · 3D2N Coral Snorkelling</option>
+            <option>Perhentian Island · 3D2N Backpacker</option>
+            <option>Paris Student Exchange · 5D4N</option>
+          </select>
+          <div class="flex gap-1" id="review-stars">
+            ${[1,2,3,4,5].map(n => `<button type="button" onclick="setReviewStars(${n})" data-star="${n}" class="review-star text-2xl text-amber-400 hover:scale-110 transition">★</button>`).join('')}
+          </div>
+          <textarea id="review-text" rows="4" placeholder="How was the trip?" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-mint-600"></textarea>
+          <button type="button" onclick="submitReview()" class="w-full py-2.5 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-xs font-bold transition">Publish review</button>
+        </div>
+      `);
+    }
+
+    let reviewRating = 5;
+    function setReviewStars(n) {
+      reviewRating = n;
+      document.querySelectorAll('.review-star').forEach(btn => {
+        btn.textContent = Number(btn.dataset.star) <= n ? '★' : '☆';
+      });
+    }
+
+    function submitReview() {
+      const text = document.getElementById('review-text')?.value.trim();
+      if (!text) { showToast('Please write your review first.', 'error'); return; }
+      REVIEWS.unshift({ pkg: document.getElementById('review-pkg').value, rating: reviewRating, author: state.userName || 'You', text });
+      renderReviews();
+      closeAppModal();
+      showToast('Review published successfully!');
+    }
+
+    function openWriteAdviceModal() {
+      openAppModal(`
+        <div class="space-y-3">
+          <h3 class="text-lg font-extrabold text-slate-900">Write practical advice</h3>
+          <textarea id="advice-text" rows="4" placeholder="Share a tip with the community..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-1 focus:ring-mint-600"></textarea>
+          <button type="button" onclick="submitAdvice()" class="w-full py-2.5 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-xs font-bold transition">Publish advice</button>
+        </div>
+      `);
+    }
+
+    function submitAdvice() {
+      const text = document.getElementById('advice-text')?.value.trim();
+      if (!text) { showToast('Please write your advice first.', 'error'); return; }
+      ADVICE.unshift({ author: state.userName || 'You', avatar: 'YOU', text });
+      renderAdvice();
+      closeAppModal();
+      showToast('Advice published successfully!');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderStories(); renderReviews(); renderTroubleshooting(); renderAdvice();
+      switchCommunityTab('stories');
+    });
+  </script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>
