@@ -1145,7 +1145,6 @@ if (isFail) {
 // Payment unsuccessfull.png
 openAppModal(`
 <div class="flex justify-end">
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="py-5 text-center space-y-4">
 <h3 class="text-lg font-extrabold text-slate-900">Payment Unsuccessful</h3>
@@ -1170,9 +1169,7 @@ status: 'Successful'
 renderPaymentOverviewTab();
 
 openAppModal(`
-<div class="flex justify-end">
-<button type="button" onclick="openBookingCompleteModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
-</div>
+
 <div class="py-5 text-center space-y-4">
 <h3 class="text-lg font-extrabold text-slate-900">Payment Successful</h3>
 <div class="w-14 h-14 rounded-full border-2 border-mint-400 text-mint-500 flex items-center justify-center mx-auto">
@@ -1188,7 +1185,6 @@ const pricing = getBookingPricing();
 openAppModal(`
 <div class="flex items-center justify-between mb-3">
 <h3 class="text-lg font-extrabold text-slate-900">Booking complete!</h3>
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="p-4 rounded-2xl bg-mint-100/75 border border-mint-200 flex items-start justify-between gap-3 mb-4">
 <div>
@@ -1587,7 +1583,6 @@ const isOutbound = leg === 'outbound';
 openAppModal(`
 <div class="flex items-center justify-between mb-4">
 <h3 class="text-base font-extrabold text-slate-900">${isOutbound ? 'Outbound Coach Ticket' : 'Return Coach Ticket'}</h3>
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="p-4 rounded-2xl bg-mint-50 border border-mint-200 space-y-2 text-xs">
 <div class="flex justify-between"><span class="text-slate-500">Operator</span><span class="font-bold text-slate-900">Transnasional</span></div>
@@ -1613,7 +1608,7 @@ container.innerHTML = myTravelState.checklistSections.map(sec => `
 <div class="rounded-2xl border border-mint-200/90 bg-mint-100/75 overflow-hidden">
 <div class="px-5 py-3.5 flex items-center justify-between gap-2">
 <button type="button" onclick="toggleChecklistSection('${sec.id}')" class="flex-1 flex items-center justify-between text-left">
-<span class="text-sm font-bold text-slate-900">${sec.title}</span>
+<span class="text-sm font-bold ${sec.items.length > 0 && sec.items.every(i => i.done) ? 'text-slate-400 line-through' : 'text-slate-900'}">${sec.title}</span>
 <i data-lucide="${sec.open ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-700"></i>
 </button>
 </div>
@@ -1652,7 +1647,6 @@ function openNewSectionModal() {
 openAppModal(`
 <div class="flex items-center justify-between mb-4">
 <h3 class="text-lg font-extrabold text-slate-900">New Section</h3>
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="space-y-3">
 <div>
@@ -1690,7 +1684,6 @@ function openNewChecklistItemModal(secId) {
 openAppModal(`
 <div class="flex items-center justify-between mb-4">
 <h3 class="text-lg font-extrabold text-slate-900">New Checklist Item</h3>
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="space-y-3">
 <div>
@@ -1812,7 +1805,6 @@ const methods = ['Online Banking FPX', 'Debit/Credit card', 'E-Wallet'];
 openAppModal(`
 <div class="flex items-center justify-between mb-4">
 <h3 class="text-lg font-extrabold text-slate-900">Choose payment method</h3>
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="space-y-2.5">
 ${methods.map(m => `
@@ -1842,7 +1834,6 @@ return;
 if (document.getElementById('sim-pay-fail').checked) {
 openAppModal(`
 <div class="flex justify-end">
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="py-4 text-center space-y-4">
 <h3 class="text-lg font-extrabold text-slate-900">Payment Unsuccessful</h3>
@@ -1886,7 +1877,6 @@ renderTravelBuddiesSection();
 
 openAppModal(`
 <div class="flex justify-end">
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="py-4 text-center space-y-4">
 <h3 class="text-lg font-extrabold text-slate-900">Payment Successful</h3>
@@ -1938,7 +1928,6 @@ const isSpecific = sponsorFlow.type === 'specific';
 openAppModal(`
 <div class="flex items-center justify-between mb-4">
 <h3 class="text-lg font-extrabold text-slate-900">Select sponsor type</h3>
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="space-y-3">
 <div onclick="sponsorFlow.type='equal'; renderSponsorTypeStep();" class="p-3.5 rounded-2xl border cursor-pointer transition flex items-center justify-between ${isEqual ? 'bg-mint-300/70 border-mint-500' : 'bg-mint-100/70 border-mint-200 hover:bg-mint-100'}">
@@ -1985,7 +1974,6 @@ const maxTotal = myTravelState.buddies.reduce((sum, b) => sum + b.remaining, 0) 
 openAppModal(`
 <div class="flex items-center justify-between mb-4">
 <h3 class="text-lg font-extrabold text-slate-900">Equal sponsor</h3>
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="space-y-3">
 <div>
@@ -2032,7 +2020,6 @@ const unpaidBuddies = myTravelState.buddies.filter(b => b.remaining > 0);
 openAppModal(`
 <div class="flex items-center justify-between mb-4">
 <h3 class="text-lg font-extrabold text-slate-900">Select buddy</h3>
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="space-y-2.5">
 ${unpaidBuddies.map(b => {
@@ -2191,7 +2178,6 @@ if (!exp) return;
 openAppModal(`
 <div class="flex items-center justify-between mb-4">
 <h3 class="text-lg font-extrabold text-slate-900">Select profile to update</h3>
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="space-y-2.5">
 ${exp.members.map(m => {
@@ -2236,7 +2222,6 @@ const rem = Math.max(0, member.total - member.paid);
 openAppModal(`
 <div class="flex items-center justify-between mb-4">
 <h3 class="text-lg font-extrabold text-slate-900">Update ${member.name}’s expense</h3>
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="p-4 rounded-2xl bg-mint-50/70 border border-mint-200 space-y-3">
 <div class="flex items-center gap-3">
@@ -2334,7 +2319,6 @@ const allPeople = ['John', 'Laila', 'Maya', 'Akmal'];
 openAppModal(`
 <div class="flex items-center justify-between mb-3">
 <h3 class="text-lg font-extrabold text-slate-900">Add expense</h3>
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="space-y-3 max-h-[75vh] overflow-y-auto pr-1">
 <div>
@@ -2446,7 +2430,6 @@ const isDiff = newExpDraft.splitMode === 'different';
 openAppModal(`
 <div class="flex items-center justify-between mb-4">
 <h3 class="text-lg font-extrabold text-slate-900">Add expense</h3>
-<button type="button" onclick="closeAppModal()" class="w-7 h-7 rounded-full bg-mint-50 text-slate-600 flex items-center justify-center hover:bg-mint-100 text-xs">✕</button>
 </div>
 <div class="space-y-4">
 <div>
