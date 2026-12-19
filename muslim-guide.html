@@ -442,14 +442,14 @@
       const ring = document.getElementById('qibla-dial-ring');
       const kaaba = document.getElementById('qibla-kaaba');
       const label = document.getElementById('qibla-heading');
-      // Fixed needle points up; the dial rotates with the phone heading.
-      // The kaaba marker sits at its TRUE bearing on the dial face
-      // (rotate(qiblaBearing) from the N position) and rides the dial.
-      // When it reaches the top (dial rotation = -qiblaBearing), the phone
-      // is facing Qibla.
+      // Real compass model: the dial is a compass rose (N at bearing 0,
+      // kaaba at bearing qiblaBearing). When the phone heading is H, the
+      // rose rotates by -H so the N letter always sits at TRUE North.
+      // Facing Qibla (H = qiblaBearing) puts the kaaba at the top under
+      // the needle - and N clearly away from it.
       const target = compassActive && currentHeading !== null
-        ? qiblaBearing - currentHeading
-        : qiblaBearing;
+        ? (360 - currentHeading) % 360
+        : 0;
       // Smooth the rotation: shortest path + interpolation, so raw sensor
       // jumps never make the dial flip to the opposite side.
       let delta = target - qiblaDisplayRotation;
@@ -459,9 +459,6 @@
       qiblaDisplayRotation = (qiblaDisplayRotation + delta * 0.2 + 360) % 360;
       if (dial) dial.style.transform = 'rotate(' + qiblaDisplayRotation + 'deg)';
       // kaaba keeps its dial-face position; no per-frame transform needed
-      // Aligned means the kaaba marker is at the top of the dial: the dial's
-      // rotation must bring its bearing position (qiblaBearing) to 12 o'clock,
-      // i.e. displayRotation + qiblaBearing === 0 (mod 360).
       const kaabaOffset = ((qiblaDisplayRotation + qiblaBearing + 180) % 360) - 180; // signed deg from top
       const kaabaAtTop = Math.abs(kaabaOffset) <= 4;
       const aligned = compassActive && currentHeading !== null && kaabaAtTop;
@@ -473,7 +470,7 @@
           : qiblaBearing + '\u00B0 from North';
       }
     }
-    let qiblaDisplayRotation = 292;
+    let qiblaDisplayRotation = 0;
 
     function setQiblaBearing(lat, lon, placeLabel) {
       qiblaBearing = computeQiblaBearing(lat, lon);
