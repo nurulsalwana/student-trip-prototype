@@ -1986,25 +1986,54 @@ const syncStatus = (b) => {
 b.status = b.remaining === 0 ? 'Fully paid' : 'Balance: -RM ' + b.remaining;
 };
 if (sponsorMeta.mode === 'equal') {
-// Distribute across unpaid buddies: equal share, but nobody receives
-// more than they owe — surplus from a fully-covered buddy rolls over
-// to the others still owing.
+// Equal split with integer division: the RM 1 leftovers from an uneven
+// split go one-per-buddy, prioritising the buddy with the most remaining
+// balance (random when tied). Payments are capped at each buddy's debt;
+// any surplus from a capped buddy is redistributed the same way.
 const unpaid = myTravelState.buddies.filter(b => b.remaining > 0);
 let pool = amountToPay;
+
+const pickRecipients = (units, list) => {
+// choose which buddies get the extra units, most-balance first
+const sorted = [...list].sort((a, b) => b.remaining - a.remaining || Math.random() - 0.5);
+return sorted.slice(0, units);
+};
+
+const distribute = (recipients, payFn) => {
+recipients.forEach(b => payFn(b));
+};
+
 if (unpaid.length > 0) {
-const share = Math.floor(pool / unpaid.length);
+// Pass 1: even split of the whole pool
+const base = Math.floor(pool / unpaid.length);
+let extra = pool - base * unpaid.length;
+
+// buddies receiving the +1 extras (most balance first)
+const extraRecipients = extra > 0 ? pickRecipients(Math.min(extra, unpaid.length), unpaid) : [];
+
 unpaid.forEach(b => {
-const pay = Math.min(share, b.remaining);
-b.remaining -= pay;
-pool -= pay;
+let pay = base + (extraRecipients.includes(b) ? 1 : 0);
+// cap at what the buddy owes; surplus returns to the pool
+const capped = Math.min(pay, b.remaining);
+b.remaining -= capped;
+pool -= capped;
 });
-unpaid.forEach(b => {
-if (pool > 0 && b.remaining > 0) {
-const pay = Math.min(b.remaining, pool);
-b.remaining -= pay;
-pool -= pay;
+
+// Pass 2: redistribute leftover pool (from caps or leftover extras)
+let guard = 0;
+while (pool > 0 && unpaid.some(b => b.remaining > 0) && guard < 100) {
+guard++;
+const owing = unpaid.filter(b => b.remaining > 0);
+const base2 = Math.floor(pool / owing.length);
+let extra2 = pool - base2 * owing.length;
+const extraRecipients2 = extra2 > 0 ? pickRecipients(Math.min(extra2, owing.length), owing) : [];
+owing.forEach(b => {
+let pay2 = base2 + (extraRecipients2.includes(b) ? 1 : 0);
+const capped2 = Math.min(pay2, b.remaining);
+b.remaining -= capped2;
+pool -= capped2;
+});
 }
-});
 unpaid.forEach(syncStatus);
 }
 } else if (sponsorMeta.mode === 'specific') {
@@ -2035,6 +2064,7 @@ const container = document.getElementById('travel-buddies-avatars');
 if (!container) return;
 
 const isPreTrip = myTravelState.timelineMode === 'pretrip';
+const allBuddiesPaid = myTravelState.buddies.every(b => b.remaining === 0);
 container.innerHTML = myTravelState.buddies.map(b => `
 <div class="flex flex-col items-center text-center">
 <img src="${b.avatar}" onerror="this.src='https://placehold.co/120x120/599E83/FFFFFF?text=${b.name[0]}'" alt="${b.name}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover shadow-xs ring-2 ring-white" />
@@ -2045,7 +2075,7 @@ ${isPreTrip ? `<p class="text-xs font-semibold ${b.status === 'Fully paid' ? 'te
 
 const sponsorBtn = document.getElementById('btn-sponsor-buddies');
 if (sponsorBtn) {
-if (isPreTrip) {
+if (isPreTrip && !allBuddiesPaid) {
 sponsorBtn.disabled = false;
 sponsorBtn.className = 'px-6 py-3.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-sm shadow-2xs transition self-start sm:self-center';
 } else {
@@ -2058,173 +2088,121 @@ sponsorBtn.className = 'px-6 py-3.5 rounded-xl bg-slate-200 text-slate-400 font-
 let sponsorFlow = { type: '', amount: '', buddyId: '' };
 
 function openSponsorModal() {
-if (myTravelState.timelineMode !== 'pretrip') return;
-sponsorFlow = { type: '', amount: '', buddyId: '' };
-renderSponsorTypeStep();
+  if (myTravelState.timelineMode !== 'pretrip') return;
+  const allPaid = myTravelState.buddies.every(b => b.remaining === 0);
+  if (allPaid) {
+    showToast('All buddies are fully paid — no sponsorship needed.');
+    return;
+  }
+  sponsorFlow = { type: '', amount: '', buddyId: '' };
+  renderSponsorModal();
 }
 
-function renderSponsorTypeStep() {
-const isEqual = sponsorFlow.type === 'equal';
-const isSpecific = sponsorFlow.type === 'specific';
+// Single-modal sponsor flow: type choice + inline amount/buddy input
+function renderSponsorModal() {
+  const unpaidBuddies = myTravelState.buddies.filter(b => b.remaining > 0);
+  const maxTotal = unpaidBuddies.reduce((sum, b) => sum + b.remaining, 0);
+  const t = sponsorFlow.type;
+  const selectedBuddy = myTravelState.buddies.find(b => b.id === sponsorFlow.buddyId);
 
-openAppModal(`
-<div class="flex items-center justify-between mb-4">
-<h3 class="text-lg font-extrabold text-slate-900">Select sponsor type</h3>
-</div>
-<div class="space-y-3">
-<div onclick="sponsorFlow.type='equal'; renderSponsorTypeStep();" class="p-3.5 rounded-2xl border cursor-pointer transition flex items-center justify-between ${isEqual ? 'bg-mint-300/70 border-mint-500' : 'bg-mint-100/70 border-mint-200 hover:bg-mint-100'}">
-<div>
-<p class="text-xs sm:text-sm font-bold text-slate-900">Sponsor all equally</p>
-<p class="text-xs text-slate-600 mt-0.5">Sponsor your buddies equally</p>
-</div>
-<div class="w-4 h-4 rounded-full border-2 ${isEqual ? 'border-slate-900 bg-white flex items-center justify-center' : 'border-slate-700'}">
-${isEqual ? '<span class="w-2 h-2 rounded-full bg-mint-600"></span>' : ''}
-</div>
-</div>
+  const radio = (sel) => `<div class="w-4 h-4 rounded-full border-2 ${sel ? 'border-slate-900 bg-white flex items-center justify-center' : 'border-slate-700'}">${sel ? '<span class="w-2 h-2 rounded-full bg-mint-600"></span>' : ''}</div>`;
 
-<div onclick="sponsorFlow.type='specific'; renderSponsorTypeStep();" class="p-3.5 rounded-2xl border cursor-pointer transition flex items-center justify-between ${isSpecific ? 'bg-mint-300/70 border-mint-500' : 'bg-mint-100/70 border-mint-200 hover:bg-mint-100'}">
-<div>
-<p class="text-xs sm:text-sm font-bold text-slate-900">Sponsor specific buddy</p>
-<p class="text-xs text-slate-600 mt-0.5">Sponsor one selected buddy</p>
-</div>
-<div class="w-4 h-4 rounded-full border-2 ${isSpecific ? 'border-slate-900 bg-white flex items-center justify-center' : 'border-slate-700'}">
-${isSpecific ? '<span class="w-2 h-2 rounded-full bg-mint-600"></span>' : ''}
-</div>
-</div>
+  const option = (key, title, subtitle) => {
+    const selected = t === key;
+    let inline = '';
+    if (selected && key === 'equal') {
+      inline = `<div class="mt-3" onclick="event.stopPropagation();">
+        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Amount (RM)</label>
+        <input id="equal-sponsor-input" type="number" min="1" max="${maxTotal}" value="${sponsorFlow.amount || ''}" oninput="sponsorFlow.amount=this.value" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-mint-600 focus:ring-1 focus:ring-mint-600 text-xs sm:text-sm text-slate-800 focus:outline-none" />
+      </div>`;
+    }
+    if (selected && key === 'specific') {
+      inline = `<div class="mt-3 space-y-2.5" onclick="event.stopPropagation();">
+        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Choose buddy</label>
+        <div class="space-y-2">
+        ${unpaidBuddies.map(b => `
+          <div onclick="pickSponsorBuddy('${b.id}')" class="p-2.5 rounded-xl border cursor-pointer transition flex items-center justify-between ${sponsorFlow.buddyId === b.id ? 'bg-mint-100/90 border-mint-400' : 'bg-white border-slate-200 hover:bg-slate-50'}">
+            <div class="flex items-center gap-2.5">
+              <img src="${b.avatar}" onerror="this.src='https://placehold.co/80x80/599E83/FFFFFF?text=${b.name[0]}'" alt="${b.name}" class="w-8 h-8 rounded-full object-cover" />
+              <span class="text-xs font-bold text-slate-900">${b.name}</span>
+            </div>
+            <span class="text-[11px] font-bold text-red-400">-RM ${b.remaining}</span>
+          </div>
+        `).join('')}
+        </div>
+        ${selectedBuddy ? `
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Amount (RM)</label>
+          <input id="specific-buddy-input" type="number" min="1" max="${selectedBuddy.remaining}" value="${sponsorFlow.amount || ''}" oninput="sponsorFlow.amount=this.value" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-mint-600 focus:ring-1 focus:ring-mint-600 text-xs sm:text-sm text-slate-800 focus:outline-none" />
+          <p class="text-[11px] italic text-slate-500 mt-1">Maximum RM ${selectedBuddy.remaining}</p>
+        </div>
+        ` : ''}
+      </div>`;
+    }
+    return `<div onclick="selectSponsorType('${key}')" class="p-3.5 rounded-2xl border cursor-pointer transition ${selected ? 'bg-mint-300/70 border-mint-500' : 'bg-mint-100/70 border-mint-200 hover:bg-mint-100'}">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs sm:text-sm font-bold text-slate-900">${title}</p>
+          <p class="text-xs text-slate-600 mt-0.5">${subtitle}</p>
+        </div>
+        ${radio(selected)}
+      </div>
+      ${inline}
+    </div>`;
+  };
 
-<p id="sponsor-step1-err" class="hidden text-xs italic text-red-400">Please choose one</p>
-
-<div class="grid grid-cols-2 gap-3 pt-2">
-<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
-<button type="button" onclick="validateSponsorTypeStep()" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Next</button>
-</div>
-</div>
-`, 'max-w-sm');
+  openAppModal(`
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-extrabold text-slate-900">Sponsor buddies</h3>
+    </div>
+    <div class="space-y-3">
+      ${option('equal', 'Sponsor all equally', 'Split your sponsorship between all unpaid buddies')}
+      ${option('specific', 'Sponsor specific buddy', 'Sponsor one selected buddy')}
+      <p id="sponsor-step1-err" class="hidden text-xs italic text-red-400"></p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button type="button" onclick="validateSponsorModal()" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Make payment</button>
+      </div>
+    </div>
+  `, 'max-w-sm');
 }
 
-function validateSponsorTypeStep() {
-if (!sponsorFlow.type) {
-document.getElementById('sponsor-step1-err').classList.remove('hidden');
-return;
-}
-if (sponsorFlow.type === 'equal') renderEqualSponsorModal();
-else renderSelectBuddyModal();
+function selectSponsorType(key) {
+  sponsorFlow.type = key;
+  if (key === 'specific') sponsorFlow.buddyId = '';
+  renderSponsorModal();
 }
 
-function renderEqualSponsorModal() {
-const maxTotal = myTravelState.buddies.reduce((sum, b) => sum + b.remaining, 0) || 520;
-openAppModal(`
-<div class="flex items-center justify-between mb-4">
-<h3 class="text-lg font-extrabold text-slate-900">Equal sponsor</h3>
-</div>
-<div class="space-y-3">
-<div>
-<label class="block text-xs font-bold text-slate-800 mb-1.5">Amount</label>
-<input id="equal-sponsor-input" type="number" value="${sponsorFlow.amount}" oninput="sponsorFlow.amount=this.value" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
-<p id="equal-sponsor-hint" class="text-[11px] italic text-slate-500 mt-1.5">Maximum RM ${maxTotal}</p>
-<p id="equal-sponsor-err" class="hidden text-xs italic text-red-400 mt-1"></p>
-</div>
-<div class="grid grid-cols-2 gap-3 pt-2">
-<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
-<button type="button" onclick="submitEqualSponsorModal(${maxTotal})" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Make payment</button>
-</div>
-</div>
-`, 'max-w-sm');
+function pickSponsorBuddy(buddyId) {
+  sponsorFlow.buddyId = buddyId;
+  sponsorFlow.amount = '';
+  renderSponsorModal();
 }
 
-function submitEqualSponsorModal(maxTotal) {
-const inp = document.getElementById('equal-sponsor-input');
-const err = document.getElementById('equal-sponsor-err');
-const hint = document.getElementById('equal-sponsor-hint');
-const val = parseFloat(inp.value);
+function validateSponsorModal() {
+  const errEl = document.getElementById('sponsor-step1-err');
+  const showError = (msg) => { if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); } };
+  const unpaidBuddies = myTravelState.buddies.filter(b => b.remaining > 0);
+  const maxTotal = unpaidBuddies.reduce((sum, b) => sum + b.remaining, 0);
+  if (!sponsorFlow.type) { showError('Please choose one'); return; }
 
-if (!val || val <= 0) {
-inp.classList.add('border-red-300');
-hint.classList.add('hidden');
-err.textContent = `Please enter value (Maximum RM ${maxTotal})`;
-err.classList.remove('hidden');
-return;
-}
-if (val > maxTotal) {
-inp.classList.add('border-red-300');
-hint.classList.add('hidden');
-err.innerHTML = `Entered value exceed RM ${maxTotal}.<br/>Please enter value RM ${maxTotal} or less`;
-err.classList.remove('hidden');
-return;
-}
+  if (sponsorFlow.type === 'specific') {
+    const buddy = myTravelState.buddies.find(b => b.id === sponsorFlow.buddyId);
+    if (!buddy) { showError('Please select one buddy to sponsor'); return; }
+    const val = parseFloat(sponsorFlow.amount);
+    if (!val || val <= 0) { showError('Please enter amount (Maximum RM ' + buddy.remaining + ')'); return; }
+    if (val > buddy.remaining) { showError('Entered amount exceeds RM ' + buddy.remaining + '. Please enter RM ' + buddy.remaining + ' or less'); return; }
+    closeAppModal();
+    setTimeout(() => renderPaymentMethodStep(val, 'sponsor', { mode: 'specific', buddyId: buddy.id }), 150);
+    return;
+  }
 
-payDraft.method = '';
-renderPaymentMethodStep(val, 'sponsor', { mode: 'equal' });
-}
-
-function renderSelectBuddyModal() {
-const unpaidBuddies = myTravelState.buddies.filter(b => b.remaining > 0);
-openAppModal(`
-<div class="flex items-center justify-between mb-4">
-<h3 class="text-lg font-extrabold text-slate-900">Select buddy</h3>
-</div>
-<div class="space-y-2.5">
-${unpaidBuddies.map(b => {
-const selected = sponsorFlow.buddyId === b.id;
-return `
-<div onclick="sponsorFlow.buddyId='${b.id}'; renderSelectBuddyModal();" class="p-3 rounded-2xl border cursor-pointer transition ${selected ? 'bg-mint-100/80 border-mint-400' : 'bg-white border-slate-200 hover:bg-slate-50'}">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-3">
-<img src="${b.avatar}" onerror="this.src='https://placehold.co/80x80/599E83/FFFFFF?text=${b.name[0]}'" alt="${b.name}" class="w-9 h-9 rounded-full object-cover" />
-<span class="text-sm font-bold text-slate-900">${b.name}</span>
-</div>
-<span class="text-xs font-bold text-red-400">-RM ${b.remaining}</span>
-</div>
-${selected ? `
-<div class="mt-3" onclick="event.stopPropagation()">
-<input id="specific-buddy-input" type="number" value="${sponsorFlow.amount}" oninput="sponsorFlow.amount=this.value" placeholder="Enter amount" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none" />
-<p id="specific-buddy-hint" class="text-[11px] italic text-slate-500 mt-1">Maximum RM ${b.remaining}</p>
-<p id="specific-buddy-inline-err" class="hidden text-xs italic text-red-400 mt-1"></p>
-</div>
-` : ''}
-</div>
-`;
-}).join('')}
-</div>
-<p id="specific-buddy-err" class="hidden text-xs italic text-red-400 mt-2">Please select one buddy to sponsor</p>
-<div class="grid grid-cols-2 gap-3 pt-4">
-<button type="button" onclick="closeAppModal()" class="py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
-<button type="button" onclick="submitSelectBuddyModal()" class="py-2.5 rounded-xl bg-mint-300 hover:bg-mint-400 text-slate-900 text-xs sm:text-sm font-bold transition">Make payment</button>
-</div>
-`, 'max-w-sm');
-}
-
-function submitSelectBuddyModal() {
-const globalErr = document.getElementById('specific-buddy-err');
-if (!sponsorFlow.buddyId) {
-globalErr.classList.remove('hidden');
-return;
-}
-globalErr.classList.add('hidden');
-
-const buddy = myTravelState.buddies.find(b => b.id === sponsorFlow.buddyId);
-const inp = document.getElementById('specific-buddy-input');
-const inlineErr = document.getElementById('specific-buddy-inline-err');
-const hint = document.getElementById('specific-buddy-hint');
-const val = parseFloat(inp.value);
-
-if (!val || val <= 0) {
-inp.classList.add('border-red-300');
-hint.classList.add('hidden');
-inlineErr.textContent = `Please enter amount (Maximum RM ${buddy.remaining})`;
-inlineErr.classList.remove('hidden');
-return;
-}
-if (val > buddy.remaining) {
-inp.classList.add('border-red-300');
-hint.classList.add('hidden');
-inlineErr.innerHTML = `Entered amount exceed RM ${buddy.remaining}.<br/>Please enter amount RM ${buddy.remaining} or less`;
-inlineErr.classList.remove('hidden');
-return;
-}
-
-payDraft.method = '';
-renderPaymentMethodStep(val, 'sponsor', { mode: 'specific', buddyId: buddy.id });
+  // equal
+  const val = parseFloat(sponsorFlow.amount);
+  if (!val || val <= 0) { showError('Please enter value (Maximum RM ' + maxTotal + ')'); return; }
+  if (val > maxTotal) { showError('Entered value exceed RM ' + maxTotal + '. Please enter value RM ' + maxTotal + ' or less'); return; }
+  closeAppModal();
+  setTimeout(() => renderPaymentMethodStep(val, 'sponsor', { mode: 'equal' }), 150);
 }
 
 // --- 5. SHARED EXPENSES (ACCORDION, UPDATE & 2-STEP ADD EXPENSE) ---
