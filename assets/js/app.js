@@ -739,22 +739,21 @@ state.bookingData.travelers = state.bookingData.travelers.slice(0, target);
 }
 
 function getBookingPricing() {
-const pkg = PACKAGES.find(p => p.id === state.bookingData.packageId) || PACKAGES[0];
-const room = ROOM_SURCHARGES[state.bookingData.roomType] || ROOM_SURCHARGES.double;
-const pax = Math.max(1, state.bookingData.pax || 2);
-const packageTier = state.bookingData.packageTier === 8 ? 8 : 4;
-const basePerPax = packageTier === 8 ? pkg.tier8Price : pkg.tier4Price;
-const baseSubtotal = basePerPax * pax;
-const roomSubtotal = room.surcharge * pax;
-const totalBooking = baseSubtotal + roomSubtotal;
-const perPaxFinal = basePerPax + room.surcharge;
+  const pkg = PACKAGES.find(p => p.id === state.bookingData.packageId) || PACKAGES[0];
+  const room = ROOM_SURCHARGES[state.bookingData.roomType] || ROOM_SURCHARGES.double;
+  const pax = Math.max(1, state.bookingData.pax || 2);
+  const packageTier = state.bookingData.packageTier === 8 ? 8 : 4;
+  const basePerPax = packageTier === 8 ? pkg.tier8Price : pkg.tier4Price;
+  const baseSubtotal = basePerPax * pax;
+  const roomSubtotal = room.surcharge * pax;
+  const totalBooking = baseSubtotal + roomSubtotal;
+  const perPaxFinal = basePerPax + room.surcharge;
 
-let payableNow = totalBooking;
-if (state.bookingData.paymentTier === 'registration') payableNow = 50 * pax;
-else if (state.bookingData.paymentTier === 'deposit') payableNow = 150 * pax;
-else payableNow = totalBooking;
+  let payableNow = totalBooking;
+  if (state.bookingData.paymentTier === 'registration') payableNow = 50 * pax;
+  else if (state.bookingData.paymentTier === 'deposit') payableNow = 150 * pax;
 
-return {
+  return {
     pkg,
     room,
     pax,
@@ -763,10 +762,12 @@ return {
     baseSubtotal,
     roomSubtotal,
     totalBooking,
-    perPaxFinal
+    perPaxFinal,
+    payableNow
   };
+}
 
-  function setPackageTier(tier) {
+function setPackageTier(tier) {
   state.bookingData.packageTier = tier === 8 ? 8 : 4;
   renderPackageDetailView();
 }
@@ -1214,37 +1215,38 @@ openAppModal(`
 }
 
 function openBookingCompleteModal() {
-const pricing = getBookingPricing();
-openAppModal(`
+  const pricing = getBookingPricing();
+  const tierPax = pricing.packageTier;
+  openAppModal(`
 <div class="flex items-center justify-between mb-3">
 <h3 class="text-lg font-extrabold text-slate-900">Booking complete!</h3>
 </div>
 <div class="p-4 rounded-2xl bg-mint-100/75 border border-mint-200 flex items-start justify-between gap-3 mb-4">
 <div>
 <p class="text-sm font-bold text-slate-900">${pricing.pkg.name}</p>
-<p class="text-[11px] text-slate-600 mt-0.5">Pahang, Malaysia · 4 pax</p>
+<p class="text-[11px] text-slate-600 mt-0.5">Pahang, Malaysia · ${tierPax} pax</p>
 </div>
 <div class="text-right">
-<p class="text-sm font-extrabold text-slate-900">RM ${pricing.pkg.tier4Price}</p>
+<p class="text-sm font-extrabold text-slate-900">RM ${pricing.basePerPax}</p>
 <p class="text-[11px] text-slate-600">/pax</p>
 </div>
 </div>
 <div class="space-y-2 text-xs border-b border-slate-100 pb-3.5 mb-3.5">
 <div class="flex justify-between">
 <span class="text-slate-500">Preferred date</span>
-<span class="font-semibold text-slate-800">Not selected</span>
+<span class="font-semibold text-slate-800">${state.bookingData.departureDate || 'Not selected'}</span>
 </div>
 <div class="flex justify-between">
 <span class="text-slate-500">Number of pax</span>
-<span class="font-bold text-slate-900">4 pax</span>
+<span class="font-bold text-slate-900">${pricing.pax} pax</span>
 </div>
 </div>
 <div class="flex items-end justify-between mb-5">
 <div>
 <p class="text-xs font-bold text-slate-900">Package total</p>
-<p class="text-[11px] text-slate-500">4 pax × RM ${pricing.pkg.tier4Price} per pax</p>
+<p class="text-[11px] text-slate-500">${pricing.pax} pax × RM ${pricing.basePerPax} per pax</p>
 </div>
-<span class="text-lg font-extrabold text-slate-900">RM ${(pricing.pkg.tier4Price * 4).toLocaleString()}</span>
+<span class="text-lg font-extrabold text-slate-900">RM ${pricing.baseSubtotal.toLocaleString()}</span>
 </div>
 <button type="button" onclick="closeAppModal(); navigateTo('my-travel'); switchMyTravelTab('upcoming');" class="w-full py-3 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-xs sm:text-sm transition">
 See your Upcoming Travel
@@ -2961,4 +2963,4 @@ if (requireLogin()) { renderMyTravelSuite(); switchMyTravelTab('upcoming'); }
 setActiveNav(document.body.dataset.nav || '');
 applySidebarCollapsedState();
 if (window.lucide) lucide.createIcons();
-});}
+});
