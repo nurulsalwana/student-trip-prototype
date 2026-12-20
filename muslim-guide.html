@@ -378,6 +378,7 @@
     }
 
     function showPlaceDetail(id) {
+      try {
       const p = MAP_PLACES.find(x => x.id === id);
       if (!p) return;
       openAppModal(`
@@ -418,6 +419,7 @@
           </div>
         </div>
       `);
+      } catch(err) { document.title = 'ERR: ' + err.message; }
     }
 
     // Simulated hand-off to Google Maps: show a brief redirect popup,

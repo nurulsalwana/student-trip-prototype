@@ -13,6 +13,29 @@ const LAYOUT_NAV = [
   { key: 'settings',   label: 'Account & support',        icon: 'circle-user-round',href: 'account-support.html',         guestHref: 'login.html',              guest: false }
 ];
 
+
+// =========================================================================
+// MODAL FALLBACKS: normally provided by app.js. If app.js fails to load or
+// throws during initialisation on a page, these keep the modal system alive
+// (they are identical implementations, guarded so app.js's versions win).
+// =========================================================================
+if (typeof window.openAppModal !== 'function') {
+  window.openAppModal = function (innerHtml, maxWidthClass) {
+    const backdrop = document.getElementById('modal-backdrop');
+    const card = document.getElementById('modal-card');
+    if (!backdrop || !card) return;
+    card.className = 'bg-white rounded-3xl shadow-2xl w-full ' + (maxWidthClass || 'max-w-md') + ' p-6 relative modal-animate my-auto';
+    card.innerHTML = '<button type="button" onclick="closeAppModal()" aria-label="Close" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"><i data-lucide="x" class="w-4 h-4"></i></button>' + innerHtml;
+    backdrop.classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+  };
+  window.closeAppModal = function () {
+    const backdrop = document.getElementById('modal-backdrop');
+    if (backdrop) backdrop.classList.add('hidden');
+  };
+}
+
+
 function layoutGetUser() {
   try { return sessionStorage.getItem('st_user'); } catch (e) { return null; }
 }
