@@ -444,9 +444,10 @@
       `, 'max-w-xs');
       setTimeout(() => { const b = document.getElementById('redirect-progress'); if (b) b.style.width = '100%'; }, 50);
       setTimeout(() => {
-        window.open(gmapsUrl, '_blank');
-        closeAppModal();
-      }, 2000);
+        // iOS Safari blocks window.open outside a direct user gesture,
+        // so navigate the current tab instead — works on Android and iOS.
+        window.location.assign(gmapsUrl);
+      }, 1800);
     }
 
 
