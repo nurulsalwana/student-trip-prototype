@@ -939,8 +939,7 @@ Book now
 </div>
 </div>
 
-<!-- Facilities / Location / Safety (3-col grid on lg+) -->
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+<!-- Facilities (full width card) -->
 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4 text-xs sm:text-sm">
 <h2 class="text-base font-bold text-slate-900 text-center">Facilities</h2>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-3 max-w-2xl mx-auto">
@@ -964,7 +963,7 @@ ${[
 </div>
 
 <!-- Location/Map -->
-<div class="space-y-3">
+<div class="space-y-3 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6">
 <div class="flex items-center justify-between">
 <h2 class="text-base font-bold text-slate-900">Location/Map</h2>
 <a href="https://www.google.com/maps/search/${encodeURIComponent(pkg.name + ', Malaysia')}" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-lg bg-mint-100 hover:bg-mint-200 text-mint-800 font-semibold text-xs transition">View on google maps</a>
@@ -997,7 +996,6 @@ ${[
 <li>Drink bottled water in remote villages and keep backpacks secure on boats and beaches.</li>
 <li>Book ferries early, keep copies of your tickets, and share your plans with others because mobile signal can be patchy.</li>
 </ul>
-</div>
 </div>
 </div>
 `;
