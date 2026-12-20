@@ -621,6 +621,7 @@ function renderPackageDetailView() {
     departures.find(d => d.id === state.bookingData.departureOptionId && d.status === 'Available') ||
     selectableDepartures[0] ||
     departures[0];
+  state.departureCohort = activeDeparture.cohort || '';
 
   if (state.bookingData.departureOptionId !== activeDeparture.id) {
     state.bookingData.departureOptionId = activeDeparture.id;
@@ -891,6 +892,12 @@ state.bookingData.packageId = packageId || 'tioman';
 state.bookingData.pax = paxCount || 2;
 syncTravelersArray();
 state.bookingStep = 1;
+// New package: reset the stale departure selection, then pick the first
+// available departure of THIS package and carry its gender rule over.
+const deps = getPackageDepartures(packageId, 4);
+const act = deps.filter(d => d.status === 'Available')[0] || deps[0] || {};
+state.departureCohort = act.cohort || '';
+state.bookingData.departureOptionId = act.id;
 navigateTo('booking');
 }
 
@@ -1145,10 +1152,9 @@ function formatTravellerPhone(idx, raw) {
 
 // Validate traveller details before moving from step 2 to step 3; highlights incomplete fields
 function getDepartureGenderRule() {
-  const d = activeDeparture || {};
-  if (!d.cohort) return null;
-  if (d.cohort === 'For women') return 'Female';
-  if (d.cohort === 'For men') return 'Male';
+  const cohort = state.departureCohort || '';
+  if (cohort === 'For women') return 'Female';
+  if (cohort === 'For men') return 'Male';
   return null; // Open to all
 }
 function updateGenderEligibility() {
@@ -1497,7 +1503,7 @@ ${state.bookingData.travelers.map((t, idx) => `
 <button type="button" onclick="state.bookingStep=1; renderBookingView();" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition">
 Back
 </button>
-<button type="button" onclick="confirmTravellersAndContinue()" class="px-6 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 text-xs sm:text-sm font-bold transition">
+<button type="button" id="booking-continue-btn" onclick="confirmTravellersAndContinue()" class="px-6 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 text-xs sm:text-sm font-bold transition">
 Continue
 </button>
 </div>
@@ -1663,6 +1669,7 @@ root.innerHTML = `
 </div>
 `;
 if (window.lucide) lucide.createIcons();
+if (state.bookingStep === 2) { const bdDeps = getPackageDepartures(state.bookingData.packageId, state.bookingData.packageTier === 8 ? 8 : 4); const bdActive = bdDeps.find(d => d.id === state.bookingData.departureOptionId) || bdDeps[0]; state.departureCohort = bdActive.cohort || ''; updateGenderEligibility(); }
 }
 
 function updateBookingPax(delta) {
