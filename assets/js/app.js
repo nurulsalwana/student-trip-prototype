@@ -10,7 +10,11 @@ category: 'island',
 duration: '3 Days 2 Nights',
 tier4Price: 420,
 tier8Price: 360,
-  dep: "2026-11-28", ret: "2026-11-30",
+  tripDates: [
+        { dep: '2026-12-20', ret: '2026-12-22' },
+        { dep: '2026-12-27', ret: '2026-12-29' },
+        { dep: '2027-01-24', ret: '2027-01-26' }
+      ],
 breakdown4: { accom: 180, trans: 110, tickets: 50, meals: 80 },
 breakdown8: { accom: 150, trans: 95, tickets: 45, meals: 70 },
 image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80'
@@ -23,7 +27,10 @@ category: 'island',
 duration: '3 Days 2 Nights',
 tier4Price: 460,
 tier8Price: 395,
-  dep: "2026-12-05", ret: "2026-12-07",
+  tripDates: [
+        { dep: '2026-12-29', ret: '2026-12-31' },
+        { dep: '2027-01-05', ret: '2027-01-07' }
+      ],
 breakdown4: { accom: 200, trans: 120, tickets: 55, meals: 85 },
 breakdown8: { accom: 170, trans: 100, tickets: 50, meals: 75 },
 image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80'
@@ -36,7 +43,12 @@ category: 'island',
 duration: '3 Days 2 Nights',
 tier4Price: 390,
 tier8Price: 340,
-  dep: "2026-12-12", ret: "2026-12-14",
+  tripDates: [
+        { dep: '2026-12-20', ret: '2026-12-22' },
+        { dep: '2027-01-03', ret: '2027-01-05' },
+        { dep: '2027-01-17', ret: '2027-01-19' },
+        { dep: '2027-01-31', ret: '2027-02-02' }
+      ],
 breakdown4: { accom: 160, trans: 105, tickets: 45, meals: 80 },
 breakdown8: { accom: 135, trans: 90, tickets: 45, meals: 70 },
 image: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=900&q=80'
@@ -491,9 +503,10 @@ const source = ALL_PACKAGES || PACKAGES;
 const list = source.filter(p => {
   // category filter
   if (state.packageFilter !== 'all' && p.category !== state.packageFilter) return false;
-  // date-range filter: trip must overlap the chosen window
+  // date-range filter: trip must have a date overlapping the chosen window
   if (dateRangeFilter && dateRangeFilter.start && dateRangeFilter.end) {
-    return p.ret >= dateRangeFilter.start && p.dep <= dateRangeFilter.end;
+      const dates = p.tripDates || [{ dep: p.dep, ret: p.ret }];
+      return dates.some(d => d.ret >= dateRangeFilter.start && d.dep <= dateRangeFilter.end);
   }
   return true;
 });
