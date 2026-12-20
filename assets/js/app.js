@@ -1261,13 +1261,11 @@ function renderHomeView() {
 const grid = document.getElementById('home-packages-grid');
 if (!grid) return;
 
+// One card per destination; tier (4/8 pax) is chosen on the detail page
 const homeCards = [
-{ pkgId: 'perhentian', title: 'Perhentian Island', paxLabel: '4 Pax', price: 450, img: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80' },
-{ pkgId: 'tioman', title: 'Tioman Island', paxLabel: '4 Pax', price: 420, img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80' },
-{ pkgId: 'redang', title: 'Redang Island', paxLabel: '4 Pax', price: 480, img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' },
-{ pkgId: 'perhentian', title: 'Perhentian Island', paxLabel: '8 Pax', price: 390, img: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80' },
-{ pkgId: 'tioman', title: 'Tioman Island', paxLabel: '8 Pax', price: 360, img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80' },
-{ pkgId: 'redang', title: 'Redang Island', paxLabel: '8 Pax', price: 420, img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' }
+{ pkgId: 'perhentian', title: 'Perhentian Island', price: Math.min(PACKAGES.find(p => p.id === 'perhentian').tier4Price, PACKAGES.find(p => p.id === 'perhentian').tier8Price), img: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80' },
+{ pkgId: 'tioman', title: 'Tioman Island', price: Math.min(PACKAGES.find(p => p.id === 'tioman').tier4Price, PACKAGES.find(p => p.id === 'tioman').tier8Price), img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80' },
+{ pkgId: 'redang', title: 'Redang Island', price: Math.min(PACKAGES.find(p => p.id === 'redang').tier4Price, PACKAGES.find(p => p.id === 'redang').tier8Price), img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' }
 ];
 
 grid.innerHTML = homeCards.map(card => `
@@ -1283,9 +1281,9 @@ class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
 <div class="flex items-end justify-between gap-2">
 <div>
 <p class="text-base sm:text-lg font-bold leading-tight">${card.title}</p>
-<p class="text-xs text-white/85 mt-0.5">${card.paxLabel}</p>
+<p class="text-xs text-white/85 mt-0.5">4 or 8 pax · Group trip</p>
 </div>
-<p class="text-sm sm:text-base font-extrabold whitespace-nowrap">RM ${card.price}</p>
+<p class="text-sm sm:text-base font-extrabold whitespace-nowrap">From RM ${card.price}</p>
 </div>
 <button type="button" onclick="openPackageDetail('${card.pkgId}')" class="w-full py-2.5 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs sm:text-sm transition">
 Book now
