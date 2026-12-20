@@ -426,7 +426,17 @@ window.location.href = route;
 }
 function filterPackages(cat) {
 state.packageFilter = cat || 'all';
+updatePackageFilterChips();
 renderPackagesView();
+}
+
+// Highlight the active filter chip (mint) and dim the rest
+function updatePackageFilterChips() {
+  document.querySelectorAll('.pkg-filter-btn').forEach(btn => {
+    const active = btn.dataset.filter === state.packageFilter;
+    btn.className = 'pkg-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold transition ' +
+      (active ? 'bg-mint-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-mint-50');
+  });
 }
 
 function renderPackagesView() {
@@ -445,7 +455,8 @@ const actions = bookable
 <button type="button" onclick="selectPackageAndBook('${pkg.id}', 2)" class="flex-1 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-xs transition">Book Now</button>
 </div>`
 : `<div class="flex gap-2.5">
-<button type="button" disabled class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs cursor-not-allowed">Coming soon</button>
+<button type="button" onclick="demoPackageDetail('${pkg.id}')" class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-mint-50 text-slate-800 font-bold text-xs transition">Package Detail</button>
+<button type="button" onclick="demoBooking('${pkg.id}')" class="flex-1 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-xs transition">Book Now</button>
 </div>`;
 const badge = bookable ? '' : `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-[10px] font-bold">COMING SOON</span>`;
 return `<div class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-2xs flex flex-col">
@@ -775,6 +786,35 @@ state.bookingStep = 1;
 navigateTo('booking');
 }
 
+function demoBooking(pkgId) {
+  const p = (ALL_PACKAGES || PACKAGES).find(x => x.id === pkgId);
+  if (!p) return;
+  openAppModal(`
+    <div class="py-6 text-center space-y-4">
+      <div class="mx-auto w-14 h-14 rounded-full bg-mint-100 flex items-center justify-center">
+        <i data-lucide="calendar-clock" class="w-7 h-7 text-mint-700"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900">Booking... (demo)</h3>
+      <p class="text-xs text-slate-600">Opening the booking flow for <span class="font-bold text-slate-900">${p.name}</span>. This package will be available for booking soon!</p>
+      <button type="button" onclick="closeAppModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Close</button>
+    </div>
+  `);
+}
+
+function demoPackageDetail(pkgId) {
+  const p = (ALL_PACKAGES || PACKAGES).find(x => x.id === pkgId);
+  if (!p) return;
+  openAppModal(`
+    <div class="py-6 text-center space-y-4">
+      <div class="mx-auto w-14 h-14 rounded-full bg-mint-100 flex items-center justify-center">
+        <i data-lucide="map" class="w-7 h-7 text-mint-700"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900">Opening package detail... (demo)</h3>
+      <p class="text-xs text-slate-600">Full details for <span class="font-bold text-slate-900">${p.name}</span> are coming soon.</p>
+      <button type="button" onclick="closeAppModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Close</button>
+    </div>
+  `);
+}
 function bookSpecialProgramme(programmeName) {
 showToast(`Selected "${programmeName}" — opening booking flow.`);
 state.bookingStep = 1;
