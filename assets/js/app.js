@@ -495,32 +495,40 @@ function renderPackageDetailView() {
   const bd = is8Pax ? pkg.breakdown8 : pkg.breakdown4;
   const capacity = is8Pax ? 8 : 4;
 
-  // Departure schedules vary per package — some women-only, some men-only, some mixed cohorts
+  // Departure schedules vary per package — some women-only, some men-only, some mixed cohorts.
+  // signedUp + vacancies always equals the group capacity (4 for 4-pax, 8 for 8-pax);
+  // a departure at full capacity is automatically shown as Fully booked.
   const DEPARTURE_SCHEDULES = {
     tioman: [
-      { id: 'dep-1', date: '20 Dec 2026', signedUp: 2, vacancies: 2, cohort: 'For women', status: 'Available', eligibility: 'Women only departure — please check eligibility before booking.' },
-      { id: 'dep-2', date: '27 Dec 2026', signedUp: 3, vacancies: 5, cohort: 'For women', status: 'Available', eligibility: 'Women only departure — please check eligibility before booking.' },
-      { id: 'dep-3', date: '10 Jan 2027', signedUp: 4, vacancies: 4, cohort: 'For men', status: 'Available', eligibility: 'Men only departure — please check eligibility before booking.' },
-      { id: 'dep-4', date: '24 Jan 2027', signedUp: 3, vacancies: 1, cohort: 'Open to all', status: 'Available', eligibility: 'Mixed group departure, open to all participants.' }
+      { id: 'dep-1', date: '20 Dec 2026', signedUp: 2, cohort: 'For women', eligibility: 'Women only departure — please check eligibility before booking.' },
+      { id: 'dep-2', date: '27 Dec 2026', signedUp: 3, cohort: 'For women', eligibility: 'Women only departure — please check eligibility before booking.' },
+      { id: 'dep-3', date: '10 Jan 2027', signedUp: 4, cohort: 'For men', eligibility: 'Men only departure — please check eligibility before booking.' },
+      { id: 'dep-4', date: '24 Jan 2027', signedUp: 1, cohort: 'Open to all', eligibility: 'Mixed group departure, open to all participants.' }
     ],
     redang: [
-      { id: 'dep-1', date: '22 Dec 2026', signedUp: 8, vacancies: 0, cohort: 'For men', status: 'Fully booked', eligibility: 'Men only departure — currently at full capacity.' },
-      { id: 'dep-2', date: '29 Dec 2026', signedUp: 2, vacancies: 6, cohort: 'Open to all', status: 'Available', eligibility: 'Mixed group departure, open to all participants.' },
-      { id: 'dep-3', date: '05 Jan 2027', signedUp: 1, vacancies: 3, cohort: 'For women', status: 'Available', eligibility: 'Women only departure — please check eligibility before booking.' },
-      { id: 'dep-4', date: '19 Jan 2027', signedUp: 0, vacancies: 0, cohort: '', status: 'Closed', eligibility: 'Booking is unavailable for this date.' }
+      { id: 'dep-1', date: '22 Dec 2026', signedUp: 4, cohort: 'For men', eligibility: 'Men only departure — please check eligibility before booking.' },
+      { id: 'dep-2', date: '29 Dec 2026', signedUp: 2, cohort: 'Open to all', eligibility: 'Mixed group departure, open to all participants.' },
+      { id: 'dep-3', date: '05 Jan 2027', signedUp: 1, cohort: 'For women', eligibility: 'Women only departure — please check eligibility before booking.' },
+      { id: 'dep-4', date: '19 Jan 2027', closed: true }
     ],
     perhentian: [
-      { id: 'dep-1', date: '20 Dec 2026', signedUp: 4, vacancies: 4, cohort: 'For men', status: 'Available', eligibility: 'Men only departure — please check eligibility before booking.' },
-      { id: 'dep-2', date: '03 Jan 2027', signedUp: 6, vacancies: 2, cohort: 'For women', status: 'Available', eligibility: 'Women only departure — please check eligibility before booking.' },
-      { id: 'dep-3', date: '17 Jan 2027', signedUp: 2, vacancies: 2, cohort: 'Open to all', status: 'Available', eligibility: 'Mixed group departure, open to all participants.' },
-      { id: 'dep-4', date: '31 Jan 2027', signedUp: 0, vacancies: 4, cohort: 'For men', status: 'Available', eligibility: 'Men only departure — please check eligibility before booking.' }
+      { id: 'dep-1', date: '20 Dec 2026', signedUp: 3, cohort: 'For men', eligibility: 'Men only departure — please check eligibility before booking.' },
+      { id: 'dep-2', date: '03 Jan 2027', signedUp: 2, cohort: 'For women', eligibility: 'Women only departure — please check eligibility before booking.' },
+      { id: 'dep-3', date: '17 Jan 2027', signedUp: 1, cohort: 'Open to all', eligibility: 'Mixed group departure, open to all participants.' },
+      { id: 'dep-4', date: '31 Jan 2027', signedUp: 2, cohort: 'For men', eligibility: 'Men only departure — please check eligibility before booking.' }
     ]
   };
-  const departures = DEPARTURE_SCHEDULES[pkg.id] || DEPARTURE_SCHEDULES.tioman;
+  const departures = (DEPARTURE_SCHEDULES[pkg.id] || DEPARTURE_SCHEDULES.tioman).map(d => {
+    if (d.closed) return { ...d, signedUp: 0, vacancies: 0, cohort: '', status: 'Closed', eligibility: 'Booking is unavailable for this date.' };
+    // 8-pax departures fill roughly twice as many spots on the same dates
+    const signedUp = Math.min(is8Pax ? d.signedUp * 2 : d.signedUp, capacity);
+    const vacancies = capacity - signedUp;
+    return { ...d, signedUp, vacancies, status: vacancies === 0 ? 'Fully booked' : 'Available' };
+  });
 
-  const selectableDepartures = departures.filter(d => d.status !== 'Closed' && d.vacancies > 0);
+  const selectableDepartures = departures.filter(d => d.status === 'Available');
   const activeDeparture =
-    departures.find(d => d.id === state.bookingData.departureOptionId && d.status !== 'Closed') ||
+    departures.find(d => d.id === state.bookingData.departureOptionId && d.status === 'Available') ||
     selectableDepartures[0] ||
     departures[0];
 
@@ -528,7 +536,7 @@ function renderPackageDetailView() {
     state.bookingData.departureOptionId = activeDeparture.id;
   }
   state.bookingData.departureDate = activeDeparture.date;
-  const canBook = activeDeparture.status !== 'Closed' && activeDeparture.vacancies > 0;
+  const canBook = activeDeparture.status === 'Available';
 
   container.innerHTML = `
 <!-- Breadcrumb + Top Price Summary Bar -->
