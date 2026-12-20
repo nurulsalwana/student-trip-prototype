@@ -798,32 +798,23 @@ navigateTo('booking');
 function demoBooking(pkgId) {
   const p = (ALL_PACKAGES || PACKAGES).find(x => x.id === pkgId);
   if (!p) return;
-  openAppModal(`
-    <div class="py-6 text-center space-y-4">
-      <div class="mx-auto w-14 h-14 rounded-full bg-mint-100 flex items-center justify-center">
-        <i data-lucide="calendar-clock" class="w-7 h-7 text-mint-700"></i>
-      </div>
-      <h3 class="text-lg font-extrabold text-slate-900">Booking... (demo)</h3>
-      <p class="text-xs text-slate-600">Opening the booking flow for <span class="font-bold text-slate-900">${p.name}</span>. This package will be available for booking soon!</p>
-      <button type="button" onclick="closeAppModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Close</button>
-    </div>
-  `);
+  showToast('Booking... (demo) — ' + p.name);
 }
 
 function demoPackageDetail(pkgId) {
   const p = (ALL_PACKAGES || PACKAGES).find(x => x.id === pkgId);
   if (!p) return;
-  openAppModal(`
-    <div class="py-6 text-center space-y-4">
-      <div class="mx-auto w-14 h-14 rounded-full bg-mint-100 flex items-center justify-center">
-        <i data-lucide="map" class="w-7 h-7 text-mint-700"></i>
-      </div>
-      <h3 class="text-lg font-extrabold text-slate-900">Opening package detail... (demo)</h3>
-      <p class="text-xs text-slate-600">Full details for <span class="font-bold text-slate-900">${p.name}</span> are coming soon.</p>
-      <button type="button" onclick="closeAppModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Close</button>
-    </div>
-  `);
+  showToast('Opening package detail (demo) — ' + p.name);
 }
+function selectPackageAndBook(packageId, paxCount) {
+state.bookingData.packageId = packageId || 'tioman';
+state.bookingData.pax = paxCount || 2;
+syncTravelersArray();
+state.bookingStep = 1;
+navigateTo('booking');
+}
+
+
 function bookSpecialProgramme(programmeName) {
 showToast(`Selected "${programmeName}" — opening booking flow.`);
 state.bookingStep = 1;
