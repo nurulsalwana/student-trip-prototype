@@ -560,18 +560,18 @@ const DEPARTURE_SCHEDULES = {
     { id: 'dep-1', date: '20 Dec 2026', signedUp: 2, cohort: 'For women', eligibility: 'Women only departure — please check eligibility before booking.' },
     { id: 'dep-2', date: '27 Dec 2026', signedUp: 3, cohort: 'For women', eligibility: 'Women only departure — please check eligibility before booking.' },
     { id: 'dep-3', date: '10 Jan 2027', signedUp: 4, cohort: 'For men', eligibility: 'Men only departure — please check eligibility before booking.' },
-    { id: 'dep-4', date: '24 Jan 2027', signedUp: 1, cohort: 'Open to all', eligibility: 'Mixed group departure, open to all participants.' }
+    { id: 'dep-4', date: '24 Jan 2027', signedUp: 1, male: 1, female: 0, cohort: 'Open to all', eligibility: 'Mixed group departure, open to all participants.' }
   ],
   redang: [
     { id: 'dep-1', date: '22 Dec 2026', signedUp: 4, cohort: 'For men', eligibility: 'Men only departure — please check eligibility before booking.' },
-    { id: 'dep-2', date: '29 Dec 2026', signedUp: 2, cohort: 'Open to all', eligibility: 'Mixed group departure, open to all participants.' },
+    { id: 'dep-2', date: '29 Dec 2026', signedUp: 2, male: 1, female: 1, cohort: 'Open to all', eligibility: 'Mixed group departure, open to all participants.' },
     { id: 'dep-3', date: '05 Jan 2027', signedUp: 1, cohort: 'For women', eligibility: 'Women only departure — please check eligibility before booking.' },
     { id: 'dep-4', date: '19 Jan 2027', closed: true }
   ],
   perhentian: [
     { id: 'dep-1', date: '20 Dec 2026', signedUp: 3, cohort: 'For men', eligibility: 'Men only departure — please check eligibility before booking.' },
     { id: 'dep-2', date: '03 Jan 2027', signedUp: 2, cohort: 'For women', eligibility: 'Women only departure — please check eligibility before booking.' },
-    { id: 'dep-3', date: '17 Jan 2027', signedUp: 1, cohort: 'Open to all', eligibility: 'Mixed group departure, open to all participants.' },
+    { id: 'dep-3', date: '17 Jan 2027', signedUp: 1, male: 0, female: 1, cohort: 'Open to all', eligibility: 'Mixed group departure, open to all participants.' },
     { id: 'dep-4', date: '31 Jan 2027', signedUp: 2, cohort: 'For men', eligibility: 'Men only departure — please check eligibility before booking.' }
   ]
 };
@@ -584,7 +584,13 @@ function getPackageDepartures(packageId, tier) {
     // 8-pax departures fill roughly twice as many spots on the same dates
     const signedUp = Math.min(is8Pax ? d.signedUp * 2 : d.signedUp, capacity);
     const vacancies = capacity - signedUp;
-    return { ...d, signedUp, vacancies, status: vacancies === 0 ? 'Fully booked' : 'Available' };
+    // scale the male/female split proportionally for 8-pax (2x, capped)
+    let male = d.male, female = d.female;
+    if (is8Pax && (male !== undefined || female !== undefined)) {
+      male = Math.min((d.male || 0) * 2, capacity);
+      female = signedUp - male;
+    }
+    return { ...d, signedUp, vacancies, male, female, status: vacancies === 0 ? 'Fully booked' : 'Available' };
   });
 }
 
@@ -738,7 +744,7 @@ ${departures.map(d => {
   const badgeLabel = isSelected ? 'Selected' : d.status;
   const subText = isClosed
     ? 'Booking is unavailable for this date'
-    : `${d.signedUp} signed up · ${d.vacancies === 0 ? 'No vacancies' : `${d.vacancies} ${d.vacancies === 1 ? 'vacancy' : 'vacancies'}`}${d.cohort ? ` · ${d.cohort}` : ''}`;
+    : `${d.signedUp} signed up${d.male !== undefined && d.female !== undefined && d.cohort === 'Open to all' ? ` (${d.male} male · ${d.female} female)` : ''} · ${d.vacancies === 0 ? 'No vacancies' : `${d.vacancies} ${d.vacancies === 1 ? 'vacancy' : 'vacancies'}`}${d.cohort ? ` · ${d.cohort}` : ''}`;
 
   const rowClass = isSelected
     ? 'bg-[#EDF7F2] border-[#5B8E78]'
