@@ -424,6 +424,37 @@ if (MEMBER_ONLY.includes(viewKey) && !layoutGetUser()) {
     }
 window.location.href = route;
 }
+function applyDateFilter() {
+  const start = document.getElementById('pkg-date-start')?.value;
+  const end = document.getElementById('pkg-date-end')?.value;
+  const status = document.getElementById('pkg-date-status');
+  if (start && end) {
+    dateRangeFilter = { start, end };
+    if (status) status.textContent = 'Showing trips departing on/after ' + start + ' and returning by ' + end + '.';
+  } else if (start && !end) {
+    dateRangeFilter = { start, end: '9999-12-31' };
+    if (status) status.textContent = 'Showing trips departing on/after ' + start + '.';
+  } else if (!start && end) {
+    dateRangeFilter = { start: '0000-01-01', end };
+    if (status) status.textContent = 'Showing trips returning by ' + end + '.';
+  } else {
+    dateRangeFilter = null;
+    if (status) status.textContent = 'Showing all packages. Pick a date range to see trips within your timeline.';
+  }
+  renderPackagesView();
+}
+
+function clearDateFilter() {
+  dateRangeFilter = null;
+  const s = document.getElementById('pkg-date-start');
+  const e = document.getElementById('pkg-date-end');
+  if (s) s.value = '';
+  if (e) e.value = '';
+  const status = document.getElementById('pkg-date-status');
+  if (status) status.textContent = 'Showing all packages. Pick a date range to see trips within your timeline.';
+  renderPackagesView();
+}
+
 function filterPackages(cat) {
 state.packageFilter = cat || 'all';
 updatePackageFilterChips();
@@ -443,9 +474,15 @@ function renderPackagesView() {
 const grid = document.getElementById('packages-catalog-grid');
 if (!grid) return;
 const source = ALL_PACKAGES || PACKAGES;
-const list = state.packageFilter === 'all'
-? source
-: source.filter(p => p.category === state.packageFilter);
+const list = source.filter(p => {
+  // category filter
+  if (state.packageFilter !== 'all' && p.category !== state.packageFilter) return false;
+  // date-range filter: trip must overlap the chosen window
+  if (dateRangeFilter && dateRangeFilter.start && dateRangeFilter.end) {
+    return p.ret >= dateRangeFilter.start && p.dep <= dateRangeFilter.end;
+  }
+  return true;
+});
 
 grid.innerHTML = list.map(pkg => {
 const bookable = !pkg.mock;
