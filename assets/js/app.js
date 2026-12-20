@@ -1036,10 +1036,16 @@ tags: ['Coral planting', 'Reef survey', 'Eco-education']
 function renderSpecialProgrammesView() {
 const grid = document.getElementById('special-programmes-grid');
 if (!grid) return;
-// Group programmes under their category heading
-const categories = [...new Set(SPECIAL_PROGRAMMES.map(p => p.category))];
+const list = dateRangeFilter && dateRangeFilter.start && dateRangeFilter.end
+  ? SPECIAL_PROGRAMMES.filter(p => {
+      const iso = intakeToISO(p.nextIntake);
+      return iso && iso >= dateRangeFilter.start && iso <= dateRangeFilter.end;
+    })
+  : SPECIAL_PROGRAMMES;
+const categories = [...new Set(list.map(p => p.category))];
 grid.innerHTML = categories.map(cat => {
-const items = SPECIAL_PROGRAMMES.filter(p => p.category === cat);
+const items = list.filter(p => p.category === cat);
+if (items.length === 0) return ''; // category emptied by date filter
 return `
 <div>
 <h3 class="flex items-center gap-2 text-sm font-extrabold text-slate-900 mb-3">
