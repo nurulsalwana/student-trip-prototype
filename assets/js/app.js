@@ -925,6 +925,7 @@ ${departures.map(d => {
 <i data-lucide="alert-triangle" class="w-6 h-6 text-[#68877B] shrink-0"></i>
 <p class="text-xs sm:text-sm font-semibold leading-snug">${activeDeparture.eligibility}</p>
 </div>
+</div>
 
 <div class="pt-1">
 <button
@@ -934,7 +935,6 @@ ${departures.map(d => {
 >
 Book now
 </button>
-</div>
 </div>
 </div>
 </div>
