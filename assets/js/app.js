@@ -703,6 +703,66 @@ Book now
 </div>
 </div>
 </div>
+
+<!-- Facilities -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4 text-xs sm:text-sm">
+<h2 class="text-base font-bold text-slate-900 text-center">Facilities</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-3 max-w-2xl mx-auto">
+${[
+{ icon: 'bed-double', label: 'Quad/twin sharing room' },
+{ icon: 'wifi', label: 'Free WiFi' },
+{ icon: 'bus', label: 'Return ferry transfer' },
+{ icon: 'utensils', label: 'Halal Muslim Restaurant' },
+{ icon: 'ship', label: 'Snorkeling Gear & Boat' },
+{ icon: 'store', label: 'Luggage Storage' },
+{ icon: 'moon-star', label: 'Surau Prayer room' },
+{ icon: 'palmtree', label: 'Private beach access' }
+].map(f => `
+<div class="flex items-center gap-2.5 text-slate-700">
+<i data-lucide="${f.icon}" class="w-4 h-4 text-slate-800 shrink-0"></i>
+<span>${f.label}</span>
+</div>
+`).join('')}
+</div>
+<p class="text-center text-mint-700 font-semibold">+24 more</p>
+</div>
+
+<!-- Location/Map -->
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="text-base font-bold text-slate-900">Location/Map</h2>
+<a href="https://www.google.com/maps/search/${encodeURIComponent(pkg.name + ', Malaysia')}" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-lg bg-mint-100 hover:bg-mint-200 text-mint-800 font-semibold text-xs transition">View on google maps</a>
+</div>
+<div class="rounded-2xl overflow-hidden border border-slate-200/80 h-64 sm:h-80 bg-slate-100">
+<iframe src="https://maps.google.com/maps?q=${encodeURIComponent(pkg.name + ', Malaysia')}&z=11&output=embed" class="w-full h-full border-0" loading="lazy" title="Map of ${pkg.name}"></iframe>
+</div>
+<p class="text-[11px] text-slate-500">${pkg.name}, Pahang, Malaysia</p>
+</div>
+
+<!-- Information & Safety -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-5 text-xs sm:text-sm">
+<h2 class="text-base font-bold text-slate-900">Information &amp; Safety</h2>
+
+<div>
+<h3 class="font-bold text-slate-900 mb-1.5">Destination information</h3>
+<ul class="list-disc pl-5 space-y-1 text-slate-600 leading-relaxed">
+<li>Reach the island by ferry or speedboat from the Mersing or Tanjung Gemok jetties.</li>
+<li>Visit between March and October for calmer seas; November to February brings monsoon waves and limited operations.</li>
+<li>Most villages connect by boat or walking trail because the island has no full road network.</li>
+<li>Bring enough MYR cash since ATMs and cards can be limited; set aside some money for Marine Park fees during snorkeling or diving.</li>
+</ul>
+</div>
+
+<div>
+<h3 class="font-bold text-slate-900 mb-1.5">Safety</h3>
+<ul class="list-disc pl-5 space-y-1 text-slate-600 leading-relaxed">
+<li>Wear a life jacket, follow boat or guide instructions, and never swim or snorkel alone.</li>
+<li>Watch out for monitor lizards and keep food sealed to resist ants and beach wildlife.</li>
+<li>Drink bottled water in remote villages and keep backpacks secure on boats and beaches.</li>
+<li>Book ferries early, keep copies of your tickets, and share your plans with others because mobile signal can be patchy.</li>
+</ul>
+</div>
+</div>
 `;
   if (window.lucide) lucide.createIcons();
 }
