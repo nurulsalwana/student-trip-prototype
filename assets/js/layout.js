@@ -123,8 +123,8 @@ function layoutRenderSharedWidgets() {
             <button type="button" onclick="sendAiQuickChip('Student Packages')" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100/90 hover:bg-mint-100 text-slate-700 font-bold text-[11px] transition">
               <i data-lucide="graduation-cap" class="w-3 h-3 text-slate-700"></i><span>Student Packages</span>
             </button>
-            <button type="button" onclick="sendAiQuickChip('Halal Finder')" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100/90 hover:bg-mint-100 text-slate-700 font-bold text-[11px] transition">
-              <i data-lucide="map-pin" class="w-3 h-3 text-slate-700"></i><span>Halal Finder</span>
+            <button type="button" onclick="sendAiQuickChip('Muslim Maps')" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100/90 hover:bg-mint-100 text-slate-700 font-bold text-[11px] transition">
+              <i data-lucide="map-pin" class="w-3 h-3 text-slate-700"></i><span>Muslim Maps</span>
             </button>
           </div>
           <form onsubmit="handleAiChatSubmit(event)" class="flex items-center gap-2 bg-slate-100/95 rounded-2xl px-3.5 py-2">
