@@ -495,19 +495,28 @@ function renderPackageDetailView() {
   const bd = is8Pax ? pkg.breakdown8 : pkg.breakdown4;
   const capacity = is8Pax ? 8 : 4;
 
-  const departures = is8Pax
-    ? [
-        { id: 'dep-1', date: '20 Dec 2026', signedUp: 5, vacancies: 3, cohort: 'For women', status: 'Available', eligibility: 'Women only package, please check eligibility before booking.' },
-        { id: 'dep-2', date: '27 Dec 2026', signedUp: 3, vacancies: 5, cohort: 'For women', status: 'Available', eligibility: 'Women only package, please check eligibility before booking.' },
-        { id: 'dep-3', date: '03 Jan 2027', signedUp: 8, vacancies: 0, cohort: 'For men', status: 'Fully booked', eligibility: 'Men only departure — currently at full capacity.' },
-        { id: 'dep-4', date: '10 Jan 2027', signedUp: 0, vacancies: 0, cohort: '', status: 'Closed', eligibility: 'Booking is unavailable for this date.' }
-      ]
-    : [
-        { id: 'dep-1', date: '20 Dec 2026', signedUp: 2, vacancies: 2, cohort: 'For women', status: 'Available', eligibility: 'Women only package, please check eligibility before booking.' },
-        { id: 'dep-2', date: '27 Dec 2026', signedUp: 1, vacancies: 3, cohort: 'For women', status: 'Available', eligibility: 'Women only package, please check eligibility before booking.' },
-        { id: 'dep-3', date: '03 Jan 2027', signedUp: 4, vacancies: 0, cohort: 'For men', status: 'Fully booked', eligibility: 'Men only departure — currently at full capacity.' },
-        { id: 'dep-4', date: '10 Jan 2027', signedUp: 0, vacancies: 0, cohort: '', status: 'Closed', eligibility: 'Booking is unavailable for this date.' }
-      ];
+  // Departure schedules vary per package — some women-only, some men-only, some mixed cohorts
+  const DEPARTURE_SCHEDULES = {
+    tioman: [
+      { id: 'dep-1', date: '20 Dec 2026', signedUp: 2, vacancies: 2, cohort: 'For women', status: 'Available', eligibility: 'Women only departure — please check eligibility before booking.' },
+      { id: 'dep-2', date: '27 Dec 2026', signedUp: 3, vacancies: 5, cohort: 'For women', status: 'Available', eligibility: 'Women only departure — please check eligibility before booking.' },
+      { id: 'dep-3', date: '10 Jan 2027', signedUp: 4, vacancies: 4, cohort: 'For men', status: 'Available', eligibility: 'Men only departure — please check eligibility before booking.' },
+      { id: 'dep-4', date: '24 Jan 2027', signedUp: 3, vacancies: 1, cohort: 'Open to all', status: 'Available', eligibility: 'Mixed group departure, open to all participants.' }
+    ],
+    redang: [
+      { id: 'dep-1', date: '22 Dec 2026', signedUp: 8, vacancies: 0, cohort: 'For men', status: 'Fully booked', eligibility: 'Men only departure — currently at full capacity.' },
+      { id: 'dep-2', date: '29 Dec 2026', signedUp: 2, vacancies: 6, cohort: 'Open to all', status: 'Available', eligibility: 'Mixed group departure, open to all participants.' },
+      { id: 'dep-3', date: '05 Jan 2027', signedUp: 1, vacancies: 3, cohort: 'For women', status: 'Available', eligibility: 'Women only departure — please check eligibility before booking.' },
+      { id: 'dep-4', date: '19 Jan 2027', signedUp: 0, vacancies: 0, cohort: '', status: 'Closed', eligibility: 'Booking is unavailable for this date.' }
+    ],
+    perhentian: [
+      { id: 'dep-1', date: '20 Dec 2026', signedUp: 4, vacancies: 4, cohort: 'For men', status: 'Available', eligibility: 'Men only departure — please check eligibility before booking.' },
+      { id: 'dep-2', date: '03 Jan 2027', signedUp: 6, vacancies: 2, cohort: 'For women', status: 'Available', eligibility: 'Women only departure — please check eligibility before booking.' },
+      { id: 'dep-3', date: '17 Jan 2027', signedUp: 2, vacancies: 2, cohort: 'Open to all', status: 'Available', eligibility: 'Mixed group departure, open to all participants.' },
+      { id: 'dep-4', date: '31 Jan 2027', signedUp: 0, vacancies: 4, cohort: 'For men', status: 'Available', eligibility: 'Men only departure — please check eligibility before booking.' }
+    ]
+  };
+  const departures = DEPARTURE_SCHEDULES[pkg.id] || DEPARTURE_SCHEDULES.tioman;
 
   const selectableDepartures = departures.filter(d => d.status !== 'Closed' && d.vacancies > 0);
   const activeDeparture =
