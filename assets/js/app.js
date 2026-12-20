@@ -10,6 +10,7 @@ category: 'island',
 duration: '3 Days 2 Nights',
 tier4Price: 420,
 tier8Price: 360,
+  dep: "2026-11-28", ret: "2026-11-30",
 breakdown4: { accom: 180, trans: 110, tickets: 50, meals: 80 },
 breakdown8: { accom: 150, trans: 95, tickets: 45, meals: 70 },
 image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80'
@@ -22,6 +23,7 @@ category: 'island',
 duration: '3 Days 2 Nights',
 tier4Price: 460,
 tier8Price: 395,
+  dep: "2026-12-05", ret: "2026-12-07",
 breakdown4: { accom: 200, trans: 120, tickets: 55, meals: 85 },
 breakdown8: { accom: 170, trans: 100, tickets: 50, meals: 75 },
 image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80'
@@ -34,6 +36,7 @@ category: 'island',
 duration: '3 Days 2 Nights',
 tier4Price: 390,
 tier8Price: 340,
+  dep: "2026-12-12", ret: "2026-12-14",
 breakdown4: { accom: 160, trans: 105, tickets: 45, meals: 80 },
 breakdown8: { accom: 135, trans: 90, tickets: 45, meals: 70 },
 image: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=900&q=80'
@@ -46,6 +49,7 @@ category: 'international',
 duration: '5 Days 4 Nights',
 tier4Price: 2850,
 tier8Price: 2590,
+  dep: "2027-01-10", ret: "2027-01-14",
 breakdown4: { accom: 1250, trans: 850, tickets: 350, meals: 400 },
 breakdown8: { accom: 1120, trans: 770, tickets: 320, meals: 380 },
 image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80'
@@ -57,41 +61,49 @@ image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format
       {
         id: 'mock-langkawi', name: 'Langkawi Island', subtitle: '4D3N Geopark & Sky Bridge Escape', category: 'island',
         duration: '4 Days 3 Nights', tier4Price: 510, tier8Price: 445, mock: true,
+  dep: "2026-11-20", ret: "2026-11-23",
         image: 'https://images.unsplash.com/photo-1589536524047-4d6e11adb4de?auto=format&fit=crop&w=900&q=80'
       },
       {
         id: 'mock-kapalai', name: 'Kapalai Island', subtitle: '3D2N Overwater Chalet & Diving', category: 'island',
         duration: '3 Days 2 Nights', tier4Price: 940, tier8Price: 880, mock: true,
+  dep: "2026-12-18", ret: "2026-12-20",
         image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80'
       },
       {
         id: 'mock-tioman-advanced', name: 'Tioman Advanced Diver', subtitle: '4D3N PADI Open Water Course', category: 'island',
         duration: '4 Days 3 Nights', tier4Price: 1180, tier8Price: 1090, mock: true,
+  dep: "2027-01-16", ret: "2027-01-19",
         image: 'https://images.unsplash.com/photo-1544552866-d3ed42536cfd?auto=format&fit=crop&w=900&q=80'
       },
       {
         id: 'mock-pangkor', name: 'Pangkor Island', subtitle: '3D2N Fishing Village & Beach Getaway', category: 'island',
         duration: '3 Days 2 Nights', tier4Price: 340, tier8Price: 295, mock: true,
+  dep: "2026-11-27", ret: "2026-11-29",
         image: 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?auto=format&fit=crop&w=900&q=80'
       },
       {
         id: 'mock-yogyakarta', name: 'Yogyakarta, Indonesia', subtitle: '5D4N Borobudur & Halal Food Trail', category: 'international',
         duration: '5 Days 4 Nights', tier4Price: 1490, tier8Price: 1350, mock: true,
+  dep: "2027-02-06", ret: "2027-02-10",
         image: 'https://images.unsplash.com/photo-1512100356356-de1b84283e18?auto=format&fit=crop&w=900&q=80'
       },
       {
         id: 'mock-medan', name: 'Medan & Lake Toba', subtitle: '4D3N Volcano, Lake & Culture Trip', category: 'international',
         duration: '4 Days 3 Nights', tier4Price: 1120, tier8Price: 990, mock: true,
+  dep: "2026-12-26", ret: "2026-12-29",
         image: 'https://images.unsplash.com/photo-1555899434-94d1368aa7af?auto=format&fit=crop&w=900&q=80'
       },
       {
         id: 'mock-cameron', name: 'Cameron Highlands', subtitle: '3D2N Tea Plantation & Mossy Forest', category: 'local',
         duration: '3 Days 2 Nights', tier4Price: 320, tier8Price: 280, mock: true,
+  dep: "2026-11-21", ret: "2026-11-23",
         image: 'https://images.unsplash.com/photo-1586296836110-ec2ed5a1f0c2?auto=format&fit=crop&w=900&q=80'
       },
       {
         id: 'mock-krabi', name: 'Krabi, Thailand', subtitle: '4D3N Island Hopping & Night Market', category: 'international',
         duration: '4 Days 3 Nights', tier4Price: 890, tier8Price: 810, mock: true,
+  dep: "2027-01-23", ret: "2027-01-26",
         image: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=900&q=80'
       }
     ];
@@ -462,6 +474,8 @@ renderPackagesView();
 }
 
 // Highlight the active filter chip (mint) and dim the rest
+let dateRangeFilter = null; // { start, end } or null
+
 function updatePackageFilterChips() {
   document.querySelectorAll('.pkg-filter-btn').forEach(btn => {
     const active = btn.dataset.filter === state.packageFilter;
