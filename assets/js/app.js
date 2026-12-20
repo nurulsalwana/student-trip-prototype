@@ -130,8 +130,8 @@ roomType: 'double',
 departureDate: '20 Dec 2026',
 departureOptionId: 'dep-1',
 travelers: [
-{ name: 'Aminah Binti Rosli', ic: '000000-00-0000', gender: 'Female', phone: '012-3456789', email: 'aminah@gmail.com' },
-{ name: 'Sophia Jane', ic: '111111-11-1111', gender: 'Female', phone: '013-2459876', email: 'jane@gmail.com' }
+{ name: '', ic: '', gender: 'Female', phone: '', email: '' },
+{ name: '', ic: '', gender: 'Female', phone: '', email: '' }
 ],
 paymentTier: 'registration', // 'registration' | 'deposit' | 'full'
 paymentMethod: 'FPX / Online Banking'
