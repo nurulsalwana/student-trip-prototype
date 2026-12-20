@@ -474,19 +474,65 @@ navigateTo('package-detail');
 }
 
 function renderPackageDetailView() {
-const container = document.getElementById('view-package-detail');
-if (!container) return;
-const pkg = PACKAGES.find(p => p.id === state.activePackageDetailId) || PACKAGES[0];
-const bd = pkg.breakdown4;
+  const container = document.getElementById('view-package-detail');
+  if (!container) return;
+  const pkg = PACKAGES.find(p => p.id === state.activePackageDetailId) || PACKAGES[0];
+  const bd = pkg.breakdown4;
+  const capacity = 4;
 
-const departures = [
-{ id: 'dep-1', date: '20 Dec 2026', sub: 'Package price: RM 420 / pax · 2 seats left', status: 'Selected' },
-{ id: 'dep-2', date: '27 Dec 2026', sub: 'Package price: RM 420 / pax · 6 seats left', status: 'Available' },
-{ id: 'dep-3', date: '03 Jan 2027', sub: 'Package price: RM 420 / pax · Full', status: 'Fully Booked' },
-{ id: 'dep-4', date: '10 Jan 2027', sub: 'Package price: RM 360 / pax · 8 seats left', status: 'Closed' }
-];
+  const departures = [
+    {
+      id: 'dep-1',
+      date: '20 Dec 2026',
+      signedUp: 2,
+      vacancies: 2,
+      cohort: 'For women',
+      status: 'Available',
+      eligibility: 'Women only package, please check eligibility before booking.'
+    },
+    {
+      id: 'dep-2',
+      date: '27 Dec 2026',
+      signedUp: 1,
+      vacancies: 3,
+      cohort: 'For women',
+      status: 'Available',
+      eligibility: 'Women only package, please check eligibility before booking.'
+    },
+    {
+      id: 'dep-3',
+      date: '03 Jan 2027',
+      signedUp: 4,
+      vacancies: 0,
+      cohort: 'For men',
+      status: 'Fully booked',
+      eligibility: 'Men only departure — currently at full capacity.'
+    },
+    {
+      id: 'dep-4',
+      date: '10 Jan 2027',
+      signedUp: 0,
+      vacancies: 0,
+      cohort: '',
+      status: 'Closed',
+      eligibility: 'Booking is unavailable for this date.'
+    }
+  ];
 
-container.innerHTML = `
+  const selectableDepartures = departures.filter(d => d.status !== 'Closed' && d.vacancies > 0);
+  const activeDeparture =
+    departures.find(d => d.id === state.bookingData.departureOptionId && d.status !== 'Closed') ||
+    selectableDepartures[0] ||
+    departures[0];
+
+  if (state.bookingData.departureOptionId !== activeDeparture.id) {
+    state.bookingData.departureOptionId = activeDeparture.id;
+  }
+  state.bookingData.departureDate = activeDeparture.date;
+
+  const canBook = activeDeparture.status !== 'Closed' && activeDeparture.vacancies > 0;
+
+  container.innerHTML = `
 <!-- Breadcrumb + Top Price Summary Bar -->
 <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
 <div>
@@ -581,61 +627,92 @@ Ideal for student friends travelling together on a budget.
 </div>
 
 <!-- Choose your departure + Participants -->
-<div class="grid grid-cols-1 md:grid-cols-12 gap-5">
-<div class="md:col-span-6 bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3">
-<div>
-<h2 class="text-base font-bold text-slate-900">Choose your departure</h2>
-<p class="text-xs text-slate-500">Available departure dates</p>
-</div>
-<div class="space-y-2.5">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<div class="lg:col-span-7 bg-white rounded-3xl border border-slate-100 p-6 sm:p-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
+<h2 class="text-xl font-bold text-slate-900 tracking-tight">Choose your departure</h2>
+<p class="text-sm text-slate-500 mt-1 mb-5">Available dates set by agency.</p>
+<div class="space-y-3">
 ${departures.map(d => {
-const isSel = state.bookingData.departureOptionId === d.id;
-const isDisabled = d.status === 'Fully Booked' || d.status === 'Closed';
-return `
-<div onclick="${isDisabled ? '' : `state.bookingData.departureOptionId='${d.id}'; state.bookingData.departureDate='${d.date}'; renderPackageDetailView();`}" class="p-3 rounded-xl border flex items-center justify-between gap-2 ${isSel ? 'bg-mint-100/80 border-mint-400' : 'border-slate-200'} ${isDisabled ? 'opacity-60' : 'cursor-pointer hover:bg-slate-50'}">
+  const isClosed = d.status === 'Closed';
+  const isSelected = !isClosed && activeDeparture.id === d.id;
+  const badgeLabel = isSelected ? 'Selected' : d.status;
+  const subText = isClosed
+    ? 'Booking is unavailable for this date'
+    : `${d.signedUp} signed up · ${d.vacancies === 0 ? 'No vacancies' : `${d.vacancies} ${d.vacancies === 1 ? 'vacancy' : 'vacancies'}`}${d.cohort ? ` · ${d.cohort}` : ''}`;
+
+  const rowClass = isSelected
+    ? 'bg-[#EDF7F2] border-[#5B8E78]'
+    : isClosed
+      ? 'bg-[#F8FAFC] border-slate-200/80 cursor-not-allowed'
+      : 'bg-white border-slate-200 hover:border-slate-300 cursor-pointer';
+
+  const badgeClass = isSelected
+    ? 'bg-[#566960] text-white'
+    : d.status === 'Available'
+      ? 'bg-[#E5F3EC] text-[#4E7B66]'
+      : 'bg-[#ECEFF1] text-slate-600';
+
+  const clickHandler = isClosed
+    ? ''
+    : `onclick="state.bookingData.departureOptionId='${d.id}'; state.bookingData.departureDate='${d.date}'; renderPackageDetailView();"`;
+
+  return `
+<div ${clickHandler} class="rounded-xl border px-4 py-3.5 flex items-center justify-between gap-4 transition ${rowClass}">
 <div>
-<p class="text-xs font-bold text-slate-900">${d.date}</p>
-<p class="text-[11px] text-slate-500">${d.sub}</p>
+<p class="text-sm font-semibold ${isClosed ? 'text-slate-500' : 'text-slate-900'}">${d.date}</p>
+<p class="text-xs text-slate-500 mt-1">${subText}</p>
 </div>
-<span class="px-2.5 py-1 rounded-md text-[11px] font-bold ${isSel ? 'bg-mint-600 text-white' : 'bg-slate-100 text-slate-600'}">${d.status}</span>
+<span class="px-3 py-1 rounded-md text-xs font-medium shrink-0 ${badgeClass}">${badgeLabel}</span>
 </div>
 `;
 }).join('')}
 </div>
 </div>
 
-<div class="md:col-span-6 bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3">
+<div class="lg:col-span-5 bg-white rounded-3xl border border-slate-100 p-6 sm:p-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)] space-y-3.5">
 <div>
-<h2 class="text-base font-bold text-slate-900">Participants</h2>
-<p class="text-xs text-slate-500">Select group size before checkout</p>
+<h2 class="text-xl font-bold text-slate-900 tracking-tight">Participants</h2>
+<p class="text-sm text-slate-500 mt-1">Preview the group before you book.</p>
 </div>
-<div class="p-3 rounded-xl bg-mint-400 text-slate-900 flex items-center justify-between">
+
+<div class="rounded-2xl bg-[#8ED2B5] px-5 py-4 flex items-center justify-between gap-4 text-slate-900">
 <div>
-<p class="text-xs font-extrabold">Selected Date</p>
-<p class="text-[11px] font-medium">Check-in &amp; details</p>
+<p class="text-base font-semibold leading-snug">${pkg.name}</p>
+<p class="text-xs font-medium text-slate-800 mt-0.5">${pkg.duration}</p>
 </div>
-<span class="text-xs font-extrabold">${state.bookingData.departureDate}</span>
+<span class="text-sm font-semibold whitespace-nowrap">${activeDeparture.date}</span>
 </div>
-<div class="p-3 rounded-xl bg-mint-50 border border-mint-200/70 flex items-center justify-between">
-<div>
-<p class="text-xs font-bold text-slate-900">Adults (18+)</p>
-<p class="text-[11px] text-slate-500">University students</p>
+
+<div class="rounded-2xl bg-[#F8FAFC] px-5 py-3.5 flex items-center gap-5">
+<span class="text-2xl font-medium text-slate-700 w-6 text-center">${activeDeparture.signedUp}</span>
+<div class="leading-tight">
+<p class="text-sm font-semibold text-slate-800">Total signed up</p>
+<p class="text-xs text-slate-500 mt-0.5">of ${capacity} spots filled</p>
 </div>
-<span class="text-sm font-extrabold text-slate-900">2</span>
 </div>
-<div class="p-3 rounded-xl bg-mint-50 border border-mint-200/70 flex items-center justify-between">
-<div>
-<p class="text-xs font-bold text-slate-900">Youth (13–17)</p>
-<p class="text-[11px] text-slate-500">Student pass eligible</p>
+
+<div class="rounded-2xl bg-[#F8FAFC] px-5 py-3.5 flex items-center gap-5">
+<span class="text-2xl font-medium text-slate-700 w-6 text-center">${activeDeparture.vacancies}</span>
+<div class="leading-tight">
+<p class="text-sm font-semibold text-slate-800">Vacancies</p>
+<p class="text-xs text-slate-500 mt-0.5">of ${capacity} spots available</p>
 </div>
-<span class="text-sm font-extrabold text-slate-900">2</span>
 </div>
-<div class="p-2.5 rounded-xl bg-mint-100/70 text-[11px] text-slate-700">
-Instant confirmation once deposit is completed.
+
+<div class="rounded-2xl bg-[#EBF5F0] px-4 py-3.5 flex items-center gap-3.5 text-slate-800">
+<i data-lucide="alert-triangle" class="w-6 h-6 text-[#68877B] shrink-0"></i>
+<p class="text-xs sm:text-sm font-semibold leading-snug">${activeDeparture.eligibility}</p>
 </div>
-<button type="button" onclick="selectPackageAndBook('${pkg.id}', 2)" class="px-5 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-xs transition">
+
+<div class="pt-1">
+<button
+  type="button"
+  ${canBook ? `onclick="selectPackageAndBook('${pkg.id}', 2)"` : 'disabled'}
+  class="px-7 py-2.5 rounded-lg bg-[#8ED2B5] hover:bg-[#7AC4A5] disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold text-slate-900 transition"
+>
 Book now
 </button>
+</div>
 </div>
 </div>
 
@@ -686,7 +763,7 @@ ${pkg.name} • Mersing Jetty &amp; Beach Resort
 </ul>
 </div>
 `;
-if (window.lucide) lucide.createIcons();
+  if (window.lucide) lucide.createIcons();
 }
 
 function selectPackageAndBook(packageId, paxCount) {
