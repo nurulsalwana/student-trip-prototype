@@ -332,7 +332,7 @@ toggleSidebar(false);
 return;
 }
 state.sidebarCollapsed = !state.sidebarCollapsed;
-try { sessionStorage.setItem('st_sidebar_collapsed', state.sidebarCollapsed ? '1' : '0'); } catch (e) {}
+
 applySidebarCollapsedState();
 }
 
@@ -340,7 +340,7 @@ window.addEventListener('resize', applySidebarCollapsedState);
 
 // Restore the collapsed/expanded choice across pages
 try {
-state.sidebarCollapsed = sessionStorage.getItem('st_sidebar_collapsed') === '1';
+// sidebar always starts expanded on each page load
 } catch (e) {}
 
 const NAV_LABELS = {
