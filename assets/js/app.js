@@ -1011,7 +1011,7 @@ nextIntake: '08 May 2027',
 seats: 14,
 tier4Price: 820,
 tier8Price: 760,
-img: 'https://images.unsplash.com/photo-1524492412937-b28074a5d6da?auto=format&fit=crop&w=900&q=80',
+img: 'https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?auto=format&fit=crop&w=900&q=80',
 desc: 'Teach English and computer basics at rural community schools with local NGO partners — volunteer hours certified on completion.',
 tags: ['NGO partner', 'Certified hours', 'Teaching']
 },
@@ -1051,9 +1051,8 @@ ${items.map(p => {
 const lowest = Math.min(p.tier4Price, p.tier8Price);
 return `
 <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs">
-<div class="flex flex-col sm:flex-row">
-<div class="sm:w-44 h-36 sm:h-auto shrink-0 bg-slate-100">
-<img src="${p.img}" onerror="this.src='https://placehold.co/400x300/366151/FFFFFF?text=${encodeURIComponent(p.name)}'" alt="${p.name}" class="w-full h-full object-cover" />
+<div class="h-24 shrink-0 bg-slate-100">
+<img src="${p.img}" onerror="this.src='https://placehold.co/400x200/366151/FFFFFF?text=${encodeURIComponent(p.name)}'" alt="${p.name}" class="w-full h-full object-cover" />
 </div>
 <div class="p-4 flex-1">
 <div class="flex items-start justify-between gap-3">
@@ -1070,7 +1069,6 @@ ${p.tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate
 <div class="flex items-center justify-between gap-3 mt-3 pt-2.5 border-t border-slate-100">
 <p class="text-[11px] text-slate-500"><span class="font-bold text-slate-700">${p.nextIntake}</span> intake · ${p.seats} seats per group · 4 or 8 pax tiers</p>
 <button type="button" onclick="bookSpecialProgramme('${p.name}')" class="shrink-0 px-3.5 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">Book a spot</button>
-</div>
 </div>
 </div>
 </div>
