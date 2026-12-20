@@ -824,7 +824,9 @@ Book now
 </div>
 </div>
 
-<!-- Facilities / Location / Safety (3-col grid on lg+) -->
+</div>
+
+    <!-- Facilities / Location / Safetyacilities / Location / Safety (3-col grid on lg+) -->
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4 text-xs sm:text-sm">
 <h2 class="text-base font-bold text-slate-900 text-center">Facilities</h2>
