@@ -58,6 +58,7 @@ id: 'paris',
 name: 'Paris Student Exchange',
 subtitle: '5D4N Culture, Museums & Campus Tour',
 category: 'international',
+special: true, // shown under Special Student Programme, not the main catalog
 duration: '5 Days 4 Nights',
 tier4Price: 2850,
 tier8Price: 2590,
@@ -501,6 +502,8 @@ const grid = document.getElementById('packages-catalog-grid');
 if (!grid) return;
 const source = ALL_PACKAGES || PACKAGES;
 const list = source.filter(p => {
+  // special programmes (e.g. Paris exchange) are shown in their own section, not the main catalog
+  if (p.special) return false;
   // category filter
   if (state.packageFilter !== 'all' && p.category !== state.packageFilter) return false;
   // date-range filter: trip must have a date overlapping the chosen window
@@ -910,60 +913,152 @@ state.bookingStep = 1;
 navigateTo('booking');
 }
 
+// Special Student Programme: shared by the homepage and the packages page.
+// Three categories from the sitemap, each with its own concrete programmes.
 const SPECIAL_PROGRAMMES = [
+// --- Student exchange programmes ---
 {
-id: 'student-exchange',
-name: 'Student Exchange Programme',
+id: 'student-exchange-paris',
+category: 'Student Exchange Programme',
+categoryIcon: 'graduation-cap',
+name: 'Paris Student Exchange',
 icon: 'graduation-cap',
-duration: '1 Semester · 4-6 Months',
-price: 'From RM 4,500',
-desc: 'Spend a semester at a partner university abroad with credit transfer support, host-family or dorm placement, and pre-departure preparation workshops.',
-tags: ['Credit transfer', 'Host placement', 'Cultural immersion']
+duration: '5 Days 4 Nights',
+price: 'From RM 2,590',
+desc: 'Culture, museums & campus tour — visit partner campuses, attend guest lectures and explore the city with fellow exchange students.',
+tags: ['Campus tour', 'Museum passes', 'City immersion']
 },
 {
-id: 'travel-bootcamp',
-name: 'Travel Bootcamps',
+id: 'student-exchange-seoul',
+category: 'Student Exchange Programme',
+categoryIcon: 'graduation-cap',
+name: 'Seoul Tech Exchange',
+icon: 'graduation-cap',
+duration: '6 Days 5 Nights',
+price: 'From RM 3,150',
+desc: 'Immersion in Seoul tech universities and startup hubs, with Korean language basics and campus buddy pairing.',
+tags: ['Startup visits', 'Language basics', 'Buddy programme']
+},
+{
+id: 'student-exchange-osaka',
+category: 'Student Exchange Programme',
+categoryIcon: 'graduation-cap',
+name: 'Osaka Spring Exchange',
+icon: 'graduation-cap',
+duration: '6 Days 5 Nights',
+price: 'From RM 2,880',
+desc: 'Short exchange with a Japanese partner school — homestay experience, school shadowing and cultural workshops during cherry blossom season.',
+tags: ['Homestay', 'School shadowing', 'Cultural workshops']
+},
+// --- Travel bootcamps ---
+{
+id: 'bootcamp-outdoor',
+category: 'Travel Bootcamps',
+categoryIcon: 'backpack',
+name: 'Outdoor Leadership Bootcamp',
 icon: 'backpack',
 duration: '5 Days 4 Nights',
 price: 'From RM 980',
-desc: 'Skill-intensive camps covering outdoor leadership, trip planning and first-aid basics — run in partnership with certified guides and campus clubs.',
+desc: 'Skill-intensive camp covering outdoor leadership, trip planning and first-aid basics — run with certified guides and campus clubs.',
 tags: ['Leadership', 'First-aid cert', 'Team building']
 },
 {
-id: 'charity-volunteer',
-name: 'Charity & Volunteer Travel',
+id: 'bootcamp-digital',
+category: 'Travel Bootcamps',
+categoryIcon: 'backpack',
+name: 'Digital Nomad Bootcamp',
+icon: 'laptop',
+duration: '4 Days 3 Nights',
+price: 'From RM 740',
+desc: 'Learn remote-work skills on the go — productivity tools, portfolio building and freelance basics, hosted at a coastal co-working retreat.',
+tags: ['Remote work', 'Portfolio', 'Freelance basics']
+},
+// --- Charity & volunteer travel programmes ---
+{
+id: 'charity-village',
+category: 'Charity & Volunteer Travel',
+categoryIcon: 'heart-handshake',
+name: 'Village Teaching Volunteer',
 icon: 'heart-handshake',
 duration: '7 Days 6 Nights',
 price: 'From RM 760',
-desc: 'Give back while travelling — village teaching, beach clean-ups and community building projects with local NGOs, with volunteer hours certified.',
-tags: ['NGO partner', 'Certified hours', 'Community impact']
+desc: 'Teach English and computer basics at rural community schools with local NGO partners — volunteer hours certified on completion.',
+tags: ['NGO partner', 'Certified hours', 'Teaching']
+},
+{
+id: 'charity-conservation',
+category: 'Charity & Volunteer Travel',
+categoryIcon: 'heart-handshake',
+name: 'Marine Conservation Trip',
+icon: 'waves',
+duration: '6 Days 5 Nights',
+price: 'From RM 890',
+desc: 'Beach clean-ups, coral planting and reef surveys with marine conservation teams — includes snorkel training and eco-education sessions.',
+tags: ['Coral planting', 'Reef survey', 'Eco-education']
 }
 ];
 
 function renderSpecialProgrammesView() {
 const grid = document.getElementById('special-programmes-grid');
 if (!grid) return;
-grid.innerHTML = SPECIAL_PROGRAMMES.map(p => `
-<div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs flex flex-col">
-<div class="bg-mint-800 text-white px-5 py-4 flex items-center gap-3">
-<i data-lucide="${p.icon}" class="w-6 h-6 shrink-0"></i>
+// Group programmes under their category heading
+const categories = [...new Set(SPECIAL_PROGRAMMES.map(p => p.category))];
+grid.innerHTML = categories.map(cat => {
+const items = SPECIAL_PROGRAMMES.filter(p => p.category === cat);
+return `
 <div>
-<p class="font-bold text-sm leading-tight">${p.name}</p>
-<p class="text-[11px] text-mint-200 mt-0.5">${p.duration}</p>
+<h3 class="flex items-center gap-2 text-sm font-extrabold text-slate-900 mb-3">
+<i data-lucide="${items[0].categoryIcon}" class="w-4 h-4 text-mint-700"></i>
+${cat}
+</h3>
+<div class="space-y-3">
+${items.map(p => `
+<div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs">
+<div class="flex items-start justify-between gap-3">
+<div>
+<p class="font-bold text-sm text-slate-900 leading-tight">${p.name}</p>
+<p class="text-[11px] text-slate-500 mt-0.5">${p.duration}</p>
 </div>
+<p class="text-sm font-extrabold text-mint-700 whitespace-nowrap">${p.price}</p>
 </div>
-<div class="p-5 flex-1 flex flex-col space-y-3">
-<p class="text-xs text-slate-600 leading-relaxed flex-1">${p.desc}</p>
+<p class="text-xs text-slate-600 leading-relaxed mt-2">${p.desc}</p>
+<div class="flex items-center justify-between gap-3 mt-3">
 <div class="flex flex-wrap gap-1.5">
 ${p.tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">${t}</span>`).join('')}
 </div>
-<div class="flex items-center justify-between pt-1">
-<p class="text-sm font-extrabold text-mint-700">${p.price}</p>
-<button type="button" onclick="bookSpecialProgramme('${p.name}')" class="px-4 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">Book a spot</button>
+<button type="button" onclick="bookSpecialProgramme('${p.name}')" class="shrink-0 px-3.5 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">Book a spot</button>
 </div>
 </div>
+`).join('')}
 </div>
-`).join('');
+</div>
+`;
+}).join('');
+if (window.lucide) lucide.createIcons();
+}
+
+// Homepage: one summary card per programme category, linking to the full list
+function renderHomeSpecialProgrammes() {
+const grid = document.getElementById('home-special-programmes');
+if (!grid) return;
+const categories = [...new Set(SPECIAL_PROGRAMMES.map(p => p.category))];
+grid.innerHTML = categories.map(cat => {
+const items = SPECIAL_PROGRAMMES.filter(p => p.category === cat);
+const lowest = Math.min(...items.map(i => parseInt(i.price.replace(/\D/g, ''), 10)));
+return `
+<div class="bg-mint-100/90 border border-mint-200/80 rounded-xl p-4 flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<i data-lucide="${items[0].categoryIcon}" class="w-4 h-4 text-mint-800 shrink-0"></i>
+<p class="text-sm font-bold text-slate-900 leading-tight">${cat}</p>
+</div>
+<p class="text-[11px] text-slate-600 leading-snug flex-1">${items.length} programme${items.length > 1 ? 's' : ''} · ${items.map(i => i.name).join(', ')}</p>
+<div class="flex items-center justify-between gap-2">
+<span class="text-xs font-extrabold text-mint-800">From RM ${lowest.toLocaleString()}</span>
+<a href="travel-packages.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition whitespace-nowrap">See programmes</a>
+</div>
+</div>
+`;
+}).join('');
 if (window.lucide) lucide.createIcons();
 }
 
@@ -3265,6 +3360,7 @@ if (requireLogin()) { renderMyTravelSuite(); switchMyTravelTab('upcoming'); }
   }
   // Same homepage for guests and members; guests get hero CTAs + a notice bar
   renderHomeView();
+  renderHomeSpecialProgrammes();
   document.querySelectorAll('#view-home').forEach(el => el.classList.remove('hidden'));
   if (!user) {
     document.getElementById('guest-hero-ctas')?.classList.remove('hidden');
