@@ -157,14 +157,14 @@
     // ==================== Muslim Maps: interactive map (Leaflet + OSM, no API key) ====================
     // Mock dataset with real KL coordinates + demo operating hours & ratings.
     const MAP_PLACES = [
-      { id: 'p1', name: 'Restoran Al-Iman', cat: 'food', icon: '🍗', color: '#F59E0B', lat: 3.1204, lng: 101.6768, desc: 'Popular mamak restaurant near UM, favourite supper spot for students. Verified halal (JAKIM).', addr: 'Pantai Dalam, KL', hours: 'Open 24 hours', rating: 4.3, reviews: 980 },
-      { id: 'p2', name: 'Nasi Kandar Anak Nyonya', cat: 'food', icon: '🍗', color: '#F59E0B', lat: 3.1172, lng: 101.6642, desc: 'Halal-certified nasi kandar and western food cafe beside the campus.', addr: 'Jalan Universiti, PJ', hours: '8:00 AM - 10:00 PM', rating: 4.2, reviews: 540 },
-      { id: 'p3', name: 'Cendol Kampung Hulu', cat: 'food', icon: '🍨', color: '#F59E0B', lat: 3.1498, lng: 101.6950, desc: 'Halal dessert cafe famous for cendol and local kuih.', addr: 'Masjid India, KL', hours: '11:00 AM - 7:00 PM', rating: 4.6, reviews: 215 },
-      { id: 'p4', name: 'Masjid Negara', cat: 'prayer', icon: '🕌', color: '#10B981', lat: 3.1417, lng: 101.6917, desc: "National Mosque with visitor centre and guided tours.", addr: 'Jalan Perdana, KL', hours: '6:00 AM - 10:00 PM', rating: 4.7, reviews: 5620 },
-      { id: 'p5', name: 'UM Masjid (Masjid Kampus)', cat: 'prayer', icon: '🧎', color: '#10B981', lat: 3.1218, lng: 101.6770, desc: 'On-campus mosque with daily congregational prayers and student activities.', addr: 'Universiti Malaya', hours: '5:00 AM - 11:00 PM', rating: 4.8, reviews: 1240 },
-      { id: 'p6', name: 'Masjid Al-Ikhlas PJ', cat: 'prayer', icon: '🕌', color: '#10B981', lat: 3.1141, lng: 101.6620, desc: 'Neighbourhood mosque a short bus ride from UM, large Friday congregation.', addr: 'Petaling Jaya', hours: '5:30 AM - 10:30 PM', rating: 4.5, reviews: 610 },
-      { id: 'p7', name: 'Islamic Arts Museum', cat: 'attraction', icon: '🗺️', color: '#3B82F6', lat: 3.1418, lng: 101.6875, desc: "Southeast Asia's largest Islamic arts museum, Muslim-friendly cafes on site.", addr: 'Jalan Lembah Perdana', hours: '9:30 AM - 6:00 PM', rating: 4.8, reviews: 7410 },
-      { id: 'p8', name: 'Central Market', cat: 'attraction', icon: '🛍️', color: '#3B82F6', lat: 3.1455, lng: 101.6953, desc: 'Heritage art market with halal food court and prayer room.', addr: 'Jalan Hang Kasturi', hours: '10:00 AM - 10:00 PM', rating: 4.3, reviews: 9870 }
+      { id: 'p1', name: 'Restoran Al-Iman', cat: 'food', icon: '🍗', color: '#F59E0B', lat: 3.1204, lng: 101.6768, desc: 'Popular mamak restaurant near UM, favourite supper spot for students. Verified halal (JAKIM).', addr: 'Pantai Dalam, KL', hours: ['Monday - Sunday: Open 24 hours'], note: 'Except: closed 2 hours on Friday 12:30 PM - 2:30 PM for Jumaat prayer', rating: 4.3, reviews: 980 },
+      { id: 'p2', name: 'Nasi Kandar Anak Nyonya', cat: 'food', icon: '🍗', color: '#F59E0B', lat: 3.1172, lng: 101.6642, desc: 'Halal-certified nasi kandar and western food cafe beside the campus.', addr: 'Jalan Universiti, PJ', hours: ['Monday - Sunday: 8:00 AM - 10:00 PM'], note: 'Closed on Hari Raya Aidilfitri (first 2 days)', rating: 4.2, reviews: 540 },
+      { id: 'p3', name: 'Cendol Kampung Hulu', cat: 'food', icon: '🍨', color: '#F59E0B', lat: 3.1498, lng: 101.6950, desc: 'Halal dessert cafe famous for cendol and local kuih.', addr: 'Masjid India, KL', hours: ['Monday: Closed', 'Tuesday - Sunday: 11:00 AM - 7:00 PM'], note: 'Closed on public holidays', rating: 4.6, reviews: 215 },
+      { id: 'p4', name: 'Masjid Negara', cat: 'prayer', icon: '🕌', color: '#10B981', lat: 3.1417, lng: 101.6917, desc: "National Mosque with visitor centre and guided tours.", addr: 'Jalan Perdana, KL', hours: ['Monday - Sunday: 6:00 AM - 10:00 PM (prayers)', 'Visitor centre: 9:00 AM - 5:00 PM'], note: 'Closed to tourists on Friday 12:00 PM - 3:00 PM (Jumaat prayer)', rating: 4.7, reviews: 5620 },
+      { id: 'p5', name: 'UM Masjid (Masjid Kampus)', cat: 'prayer', icon: '🧎', color: '#10B981', lat: 3.1218, lng: 101.6770, desc: 'On-campus mosque with daily congregational prayers and student activities.', addr: 'Universiti Malaya', hours: ['Monday - Sunday: 5:00 AM - 11:00 PM'], note: 'Open during public holidays & Raya', rating: 4.8, reviews: 1240 },
+      { id: 'p6', name: 'Masjid Al-Ikhlas PJ', cat: 'prayer', icon: '🕌', color: '#10B981', lat: 3.1141, lng: 101.6620, desc: 'Neighbourhood mosque a short bus ride from UM, large Friday congregation.', addr: 'Petaling Jaya', hours: ['Monday - Sunday: 5:30 AM - 10:30 PM'], note: 'Open during public holidays & Raya', rating: 4.5, reviews: 610 },
+      { id: 'p7', name: 'Islamic Arts Museum', cat: 'attraction', icon: '🗺️', color: '#3B82F6', lat: 3.1418, lng: 101.6875, desc: "Southeast Asia's largest Islamic arts museum, Muslim-friendly cafes on site.", addr: 'Jalan Lembah Perdana', hours: ['Monday - Sunday: 9:30 AM - 6:00 PM'], note: 'Closed on Monday & major public holidays', rating: 4.8, reviews: 7410 },
+      { id: 'p8', name: 'Central Market', cat: 'attraction', icon: '🛍️', color: '#3B82F6', lat: 3.1455, lng: 101.6953, desc: 'Heritage art market with halal food court and prayer room.', addr: 'Jalan Hang Kasturi', hours: ['Monday - Sunday: 10:00 AM - 10:00 PM'], note: 'Food court stalls may close on Hari Raya', rating: 4.3, reviews: 9870 }
     ];
 
     let USER_LOCATION = null; // set only after the user enables location (demo campus point or real GPS)
@@ -314,6 +314,7 @@
 
     // Distance from the demo user location to a place (km), via Haversine
     function distanceFromUser(p) {
+      if (!USER_LOCATION) return 0; // no location consent — caller guards display
       const toRad = d => d * Math.PI / 180;
       const R = 6371; // km
       const dLat = toRad(p.lat - USER_LOCATION.lat);
@@ -395,9 +396,12 @@
           </div>
           <p class="text-xs text-slate-600 leading-relaxed">${p.desc}</p>
           <div class="rounded-xl bg-slate-50 border border-slate-100 divide-y divide-slate-100 text-xs">
-            <div class="flex items-center justify-between px-3.5 py-2.5">
-              <span class="flex items-center gap-2 font-bold text-slate-800"><i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i>Operating hours</span>
-              <span class="text-slate-600 font-semibold">${p.hours}</span>
+            <div class="px-3.5 py-2.5">
+              <div class="flex items-center gap-2 font-bold text-slate-800 mb-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i>Operating hours</div>
+              <div class="space-y-1">
+                ${(Array.isArray(p.hours) ? p.hours : [p.hours]).map(h => `<div class="flex justify-between text-slate-600"><span class="font-semibold">${h.slice(0, h.indexOf(':'))}</span><span>${h.slice(h.indexOf(':')+1).trim()}</span></div>`).join('')}
+              </div>
+              ${p.note ? `<p class="text-[10px] italic text-amber-600 mt-1.5">${p.note}</p>` : ''}
             </div>
             <div class="flex items-center justify-between px-3.5 py-2.5">
               <span class="flex items-center gap-2 font-bold text-slate-800"><i data-lucide="badge-check" class="w-3.5 h-3.5 text-slate-500"></i>Halal status</span>
