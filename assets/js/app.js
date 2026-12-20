@@ -829,8 +829,31 @@ state.bookingStep = 1;
 navigateTo('booking');
 }
 
-function syncTravelersArray() {
-const target = Math.max(1, state.bookingData.pax || 2);
+// Auto-formatters for traveller inputs (step 2 of booking)
+function formatTravellerName(idx, raw) {
+  const formatted = raw.replace(/\d/g, '').replace(/\b[a-z]/g, ch => ch.toUpperCase());
+  state.bookingData.travelers[idx].name = formatted;
+  const el = document.activeElement;
+  if (el && el.dataset && el.dataset.travellerField === `name-${idx}`) el.value = formatted;
+}
+function formatTravellerIc(idx, raw) {
+  const digits = raw.replace(/\D/g, '').slice(0, 12);
+  const parts = [digits.slice(0, 6), digits.slice(6, 8), digits.slice(8, 12)].filter(Boolean);
+  const formatted = parts.join('-');
+  state.bookingData.travelers[idx].ic = formatted;
+  const el = document.activeElement;
+  if (el && el.dataset && el.dataset.travellerField === `ic-${idx}`) el.value = formatted;
+}
+function formatTravellerPhone(idx, raw) {
+  const digits = raw.replace(/\D/g, '').slice(0, 10);
+  // Malaysian mobile/landline: 3-digit prefix then rest (e.g. 012-3456789)
+  const formatted = digits.length > 3 ? `${digits.slice(0, 3)}-${digits.slice(3)}` : digits;
+  state.bookingData.travelers[idx].phone = formatted;
+  const el = document.activeElement;
+  if (el && el.dataset && el.dataset.travellerField === `phone-${idx}`) el.value = formatted;
+}
+
+function syncTravelersArray() {const target = Math.max(1, state.bookingData.pax || 2);
 while (state.bookingData.travelers.length < target) {
 const idx = state.bookingData.travelers.length + 1;
 state.bookingData.travelers.push({
@@ -1068,11 +1091,11 @@ ${state.bookingData.travelers.map((t, idx) => `
 <h2 class="text-lg font-bold text-slate-900">Pax ${idx + 1}</h2>
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1.5">Name</label>
-<input type="text" value="${t.name}" oninput="state.bookingData.travelers[${idx}].name=this.value" placeholder="Enter the pax name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
+<input type="text" value="${t.name}" data-traveller-field="name-${idx}" oninput="formatTravellerName(${idx}, this.value)" placeholder="Enter the pax name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 </div>
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1.5">Identification Card Number</label>
-<input type="text" value="${t.ic}" oninput="state.bookingData.travelers[${idx}].ic=this.value" placeholder="Enter IC number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
+<input type="text" inputmode="numeric" value="${t.ic}" data-traveller-field="ic-${idx}" oninput="formatTravellerIc(${idx}, this.value)" placeholder="e.g. 031025-14-0927" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 </div>
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-2">Gender</label>
@@ -1090,7 +1113,7 @@ ${state.bookingData.travelers.map((t, idx) => `
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1.5">Phone number</label>
-<input type="text" value="${t.phone}" oninput="state.bookingData.travelers[${idx}].phone=this.value" placeholder="Enter phone number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
+<input type="text" inputmode="numeric" value="${t.phone}" data-traveller-field="phone-${idx}" oninput="formatTravellerPhone(${idx}, this.value)" placeholder="e.g. 012-3456789" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-mint-500" />
 </div>
 <div>
 <label class="block text-xs font-bold text-slate-800 mb-1.5">Email adress</label>
