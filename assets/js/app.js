@@ -826,8 +826,7 @@ Book now
 
 </div>
 
-    <!-- Facilities / Location / Safetyacilities / Location / Safety (3-col grid on lg+) -->
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+    <!-- Facilities -->
 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4 text-xs sm:text-sm">
 <h2 class="text-base font-bold text-slate-900 text-center">Facilities</h2>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-3 max-w-2xl mx-auto">
@@ -884,7 +883,6 @@ ${[
 <li>Drink bottled water in remote villages and keep backpacks secure on boats and beaches.</li>
 <li>Book ferries early, keep copies of your tickets, and share your plans with others because mobile signal can be patchy.</li>
 </ul>
-</div>
 </div>
 </div>
 `;
