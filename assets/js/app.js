@@ -910,6 +910,63 @@ state.bookingStep = 1;
 navigateTo('booking');
 }
 
+const SPECIAL_PROGRAMMES = [
+{
+id: 'student-exchange',
+name: 'Student Exchange Programme',
+icon: 'graduation-cap',
+duration: '1 Semester · 4-6 Months',
+price: 'From RM 4,500',
+desc: 'Spend a semester at a partner university abroad with credit transfer support, host-family or dorm placement, and pre-departure preparation workshops.',
+tags: ['Credit transfer', 'Host placement', 'Cultural immersion']
+},
+{
+id: 'travel-bootcamp',
+name: 'Travel Bootcamps',
+icon: 'backpack',
+duration: '5 Days 4 Nights',
+price: 'From RM 980',
+desc: 'Skill-intensive camps covering outdoor leadership, trip planning and first-aid basics — run in partnership with certified guides and campus clubs.',
+tags: ['Leadership', 'First-aid cert', 'Team building']
+},
+{
+id: 'charity-volunteer',
+name: 'Charity & Volunteer Travel',
+icon: 'heart-handshake',
+duration: '7 Days 6 Nights',
+price: 'From RM 760',
+desc: 'Give back while travelling — village teaching, beach clean-ups and community building projects with local NGOs, with volunteer hours certified.',
+tags: ['NGO partner', 'Certified hours', 'Community impact']
+}
+];
+
+function renderSpecialProgrammesView() {
+const grid = document.getElementById('special-programmes-grid');
+if (!grid) return;
+grid.innerHTML = SPECIAL_PROGRAMMES.map(p => `
+<div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs flex flex-col">
+<div class="bg-mint-800 text-white px-5 py-4 flex items-center gap-3">
+<i data-lucide="${p.icon}" class="w-6 h-6 shrink-0"></i>
+<div>
+<p class="font-bold text-sm leading-tight">${p.name}</p>
+<p class="text-[11px] text-mint-200 mt-0.5">${p.duration}</p>
+</div>
+</div>
+<div class="p-5 flex-1 flex flex-col space-y-3">
+<p class="text-xs text-slate-600 leading-relaxed flex-1">${p.desc}</p>
+<div class="flex flex-wrap gap-1.5">
+${p.tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">${t}</span>`).join('')}
+</div>
+<div class="flex items-center justify-between pt-1">
+<p class="text-sm font-extrabold text-mint-700">${p.price}</p>
+<button type="button" onclick="bookSpecialProgramme('${p.name}')" class="px-4 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">Book a spot</button>
+</div>
+</div>
+</div>
+`).join('');
+if (window.lucide) lucide.createIcons();
+}
+
 // Auto-formatters for traveller inputs (step 2 of booking)
 function formatTravellerName(idx, raw) {
   const formatted = raw.replace(/\d/g, '').replace(/\b[a-z]/g, ch => ch.toUpperCase());
@@ -3185,6 +3242,7 @@ renderAiMessages();
 const page = document.body.dataset.page || '';
 if (page === 'travel-packages') {
 renderPackagesView();
+renderSpecialProgrammesView();
 renderBookingView();
 const p = new URLSearchParams(location.search).get('page');
 navigateTo(p === 'detail' ? 'package-detail' : p === 'booking' ? 'booking' : 'packages');
