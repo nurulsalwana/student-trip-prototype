@@ -923,8 +923,13 @@ category: 'Student Exchange Programme',
 categoryIcon: 'graduation-cap',
 name: 'Paris Student Exchange',
 icon: 'graduation-cap',
+location: 'Paris, France',
 duration: '5 Days 4 Nights',
-price: 'From RM 2,590',
+nextIntake: '15 Mar 2027',
+seats: 12,
+tier4Price: 2850,
+tier8Price: 2590,
+img: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80',
 desc: 'Culture, museums & campus tour — visit partner campuses, attend guest lectures and explore the city with fellow exchange students.',
 tags: ['Campus tour', 'Museum passes', 'City immersion']
 },
@@ -934,8 +939,13 @@ category: 'Student Exchange Programme',
 categoryIcon: 'graduation-cap',
 name: 'Seoul Tech Exchange',
 icon: 'graduation-cap',
+location: 'Seoul, South Korea',
 duration: '6 Days 5 Nights',
-price: 'From RM 3,150',
+nextIntake: '05 Apr 2027',
+seats: 16,
+tier4Price: 3350,
+tier8Price: 3150,
+img: 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=900&q=80',
 desc: 'Immersion in Seoul tech universities and startup hubs, with Korean language basics and campus buddy pairing.',
 tags: ['Startup visits', 'Language basics', 'Buddy programme']
 },
@@ -945,8 +955,13 @@ category: 'Student Exchange Programme',
 categoryIcon: 'graduation-cap',
 name: 'Osaka Spring Exchange',
 icon: 'graduation-cap',
+location: 'Osaka, Japan',
 duration: '6 Days 5 Nights',
-price: 'From RM 2,880',
+nextIntake: '22 Mar 2027',
+seats: 10,
+tier4Price: 3080,
+tier8Price: 2880,
+img: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80',
 desc: 'Short exchange with a Japanese partner school — homestay experience, school shadowing and cultural workshops during cherry blossom season.',
 tags: ['Homestay', 'School shadowing', 'Cultural workshops']
 },
@@ -957,8 +972,13 @@ category: 'Travel Bootcamps',
 categoryIcon: 'backpack',
 name: 'Outdoor Leadership Bootcamp',
 icon: 'backpack',
+location: 'Cameron Highlands, Malaysia',
 duration: '5 Days 4 Nights',
-price: 'From RM 980',
+nextIntake: '12 Feb 2027',
+seats: 20,
+tier4Price: 1050,
+tier8Price: 980,
+img: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80',
 desc: 'Skill-intensive camp covering outdoor leadership, trip planning and first-aid basics — run with certified guides and campus clubs.',
 tags: ['Leadership', 'First-aid cert', 'Team building']
 },
@@ -968,8 +988,13 @@ category: 'Travel Bootcamps',
 categoryIcon: 'backpack',
 name: 'Digital Nomad Bootcamp',
 icon: 'laptop',
+location: 'Langkawi, Malaysia',
 duration: '4 Days 3 Nights',
-price: 'From RM 740',
+nextIntake: '19 Feb 2027',
+seats: 18,
+tier4Price: 790,
+tier8Price: 740,
+img: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=900&q=80',
 desc: 'Learn remote-work skills on the go — productivity tools, portfolio building and freelance basics, hosted at a coastal co-working retreat.',
 tags: ['Remote work', 'Portfolio', 'Freelance basics']
 },
@@ -980,8 +1005,13 @@ category: 'Charity & Volunteer Travel',
 categoryIcon: 'heart-handshake',
 name: 'Village Teaching Volunteer',
 icon: 'heart-handshake',
+location: 'Kuching, Sarawak',
 duration: '7 Days 6 Nights',
-price: 'From RM 760',
+nextIntake: '08 May 2027',
+seats: 14,
+tier4Price: 820,
+tier8Price: 760,
+img: 'https://images.unsplash.com/photo-1524492412937-b28074a5d6da?auto=format&fit=crop&w=900&q=80',
 desc: 'Teach English and computer basics at rural community schools with local NGO partners — volunteer hours certified on completion.',
 tags: ['NGO partner', 'Certified hours', 'Teaching']
 },
@@ -991,8 +1021,13 @@ category: 'Charity & Volunteer Travel',
 categoryIcon: 'heart-handshake',
 name: 'Marine Conservation Trip',
 icon: 'waves',
+location: 'Tioman Island, Malaysia',
 duration: '6 Days 5 Nights',
-price: 'From RM 890',
+nextIntake: '12 Jun 2027',
+seats: 12,
+tier4Price: 940,
+tier8Price: 890,
+img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80',
 desc: 'Beach clean-ups, coral planting and reef surveys with marine conservation teams — includes snorkel training and eco-education sessions.',
 tags: ['Coral planting', 'Reef survey', 'Eco-education']
 }
@@ -1011,25 +1046,36 @@ return `
 <i data-lucide="${items[0].categoryIcon}" class="w-4 h-4 text-mint-700"></i>
 ${cat}
 </h3>
-<div class="space-y-3">
-${items.map(p => `
-<div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs">
+<div class="space-y-4">
+${items.map(p => {
+const lowest = Math.min(p.tier4Price, p.tier8Price);
+return `
+<div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs">
+<div class="flex flex-col sm:flex-row">
+<div class="sm:w-44 h-36 sm:h-auto shrink-0 bg-slate-100">
+<img src="${p.img}" onerror="this.src='https://placehold.co/400x300/366151/FFFFFF?text=${encodeURIComponent(p.name)}'" alt="${p.name}" class="w-full h-full object-cover" />
+</div>
+<div class="p-4 flex-1">
 <div class="flex items-start justify-between gap-3">
 <div>
 <p class="font-bold text-sm text-slate-900 leading-tight">${p.name}</p>
-<p class="text-[11px] text-slate-500 mt-0.5">${p.duration}</p>
+<p class="text-[11px] text-slate-500 mt-0.5">${p.location} · ${p.duration}</p>
 </div>
-<p class="text-sm font-extrabold text-mint-700 whitespace-nowrap">${p.price}</p>
+<p class="text-sm font-extrabold text-mint-700 whitespace-nowrap">From RM ${lowest.toLocaleString()}</p>
 </div>
 <p class="text-xs text-slate-600 leading-relaxed mt-2">${p.desc}</p>
-<div class="flex items-center justify-between gap-3 mt-3">
-<div class="flex flex-wrap gap-1.5">
+<div class="flex flex-wrap gap-1.5 mt-2.5">
 ${p.tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">${t}</span>`).join('')}
 </div>
+<div class="flex items-center justify-between gap-3 mt-3 pt-2.5 border-t border-slate-100">
+<p class="text-[11px] text-slate-500"><span class="font-bold text-slate-700">${p.nextIntake}</span> intake · ${p.seats} seats per group · 4 or 8 pax tiers</p>
 <button type="button" onclick="bookSpecialProgramme('${p.name}')" class="shrink-0 px-3.5 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">Book a spot</button>
 </div>
 </div>
-`).join('')}
+</div>
+</div>
+`;
+}).join('')}
 </div>
 </div>
 `;
@@ -1044,7 +1090,7 @@ if (!grid) return;
 const categories = [...new Set(SPECIAL_PROGRAMMES.map(p => p.category))];
 grid.innerHTML = categories.map(cat => {
 const items = SPECIAL_PROGRAMMES.filter(p => p.category === cat);
-const lowest = Math.min(...items.map(i => parseInt(i.price.replace(/\D/g, ''), 10)));
+const lowest = Math.min(...items.map(i => Math.min(i.tier4Price, i.tier8Price)));
 return `
 <div class="bg-mint-100/90 border border-mint-200/80 rounded-xl p-4 flex flex-col gap-2">
 <div class="flex items-center gap-2">
@@ -1054,7 +1100,7 @@ return `
 <p class="text-[11px] text-slate-600 leading-snug flex-1">${items.length} programme${items.length > 1 ? 's' : ''} · ${items.map(i => i.name).join(', ')}</p>
 <div class="flex items-center justify-between gap-2">
 <span class="text-xs font-extrabold text-mint-800">From RM ${lowest.toLocaleString()}</span>
-<a href="travel-packages.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition whitespace-nowrap">See programmes</a>
+<a href="travel-packages.html#special-programmes" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition whitespace-nowrap">See programmes</a>
 </div>
 </div>
 `;
@@ -3362,6 +3408,11 @@ renderSpecialProgrammesView();
 renderBookingView();
 const p = new URLSearchParams(location.search).get('page');
 navigateTo(p === 'detail' ? 'package-detail' : p === 'booking' ? 'booking' : 'packages');
+// Deep link: scroll to a section anchor (e.g. #special-programmes) after views render
+if (location.hash) {
+  const target = document.querySelector(location.hash);
+  if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
 } else if (page === 'budget') {
   document.querySelectorAll('#view-calculator').forEach(el => el.classList.remove('hidden'));
   renderPersonalExpenseSteppers();
