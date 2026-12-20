@@ -897,7 +897,7 @@ ${state.bookingStep === 1 ? 'Select pax &amp; room' : (state.bookingStep === 2 ?
 <div>
 <p class="text-base font-bold text-slate-900">${pricing.pkg.name}</p>
 <p class="text-xs text-slate-500">Departure: ${state.bookingData.departureDate}</p>
-<p class="text-xs text-slate-500">Shared group (4 pax)</p>
+<p class="text-xs text-slate-500">Shared group (${pricing.packageTier} pax)</p>
 </div>
 </div>
 `;
@@ -1010,7 +1010,7 @@ leftMainHtml = `
 <div>
 <h2 class="text-lg font-bold text-slate-900 mb-3">Booking summary</h2>
 <div class="divide-y divide-slate-100 text-xs sm:text-sm">
-<div class="py-2.5 flex justify-between"><span class="text-slate-600">Package</span><span class="font-bold text-slate-900">${pricing.pkg.name} - 4 pax</span></div>
+<div class="py-2.5 flex justify-between"><span class="text-slate-600">Package</span><span class="font-bold text-slate-900">${pricing.pkg.name} - ${pricing.packageTier} pax</span></div>
 <div class="py-2.5 flex justify-between"><span class="text-slate-600">Duration</span><span class="font-bold text-slate-900">3 Days, 2 Nights</span></div>
 <div class="py-2.5 flex justify-between"><span class="text-slate-600">Depature</span><span class="font-bold text-slate-900">${state.bookingData.departureDate}</span></div>
 <div class="py-2.5 flex justify-between"><span class="text-slate-600">Pax count</span><span class="font-bold text-slate-900">${pricing.pax} pax</span></div>
