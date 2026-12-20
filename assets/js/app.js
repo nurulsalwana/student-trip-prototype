@@ -66,6 +66,90 @@ tier8Price: 2590,
 breakdown4: { accom: 1250, trans: 850, tickets: 350, meals: 400 },
 breakdown8: { accom: 1120, trans: 770, tickets: 320, meals: 380 },
 image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80'
+},
+{
+id: 'seoul-exchange',
+name: 'Seoul Tech Exchange',
+subtitle: '6D5N Tech Universities & Startup Hubs',
+category: 'international',
+special: true,
+duration: '6 Days 5 Nights',
+tier4Price: 3350,
+tier8Price: 3150,
+  dep: "2027-04-05", ret: "2027-04-10",
+breakdown4: { accom: 1480, trans: 920, tickets: 420, meals: 530 },
+breakdown8: { accom: 1310, trans: 860, tickets: 420, meals: 560 },
+image: 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=900&q=80'
+},
+{
+id: 'osaka-exchange',
+name: 'Osaka Spring Exchange',
+subtitle: '6D5N School Shadowing & Homestay',
+category: 'international',
+special: true,
+duration: '6 Days 5 Nights',
+tier4Price: 3080,
+tier8Price: 2880,
+  dep: "2027-03-22", ret: "2027-03-27",
+breakdown4: { accom: 1310, trans: 880, tickets: 390, meals: 500 },
+breakdown8: { accom: 1180, trans: 820, tickets: 390, meals: 490 },
+image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80'
+},
+{
+id: 'bootcamp-outdoor',
+name: 'Outdoor Leadership Bootcamp',
+subtitle: '5D4N Guided Leadership & First-Aid Camp',
+category: 'international',
+special: true,
+duration: '5 Days 4 Nights',
+tier4Price: 1050,
+tier8Price: 980,
+  dep: "2027-02-12", ret: "2027-02-16",
+breakdown4: { accom: 410, trans: 240, tickets: 150, meals: 250 },
+breakdown8: { accom: 370, trans: 220, tickets: 150, meals: 240 },
+image: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80'
+},
+{
+id: 'bootcamp-digital',
+name: 'Digital Nomad Bootcamp',
+subtitle: '4D3N Coastal Co-Working Retreat',
+category: 'international',
+special: true,
+duration: '4 Days 3 Nights',
+tier4Price: 790,
+tier8Price: 740,
+  dep: "2027-02-19", ret: "2027-02-22",
+breakdown4: { accom: 320, trans: 180, tickets: 90, meals: 200 },
+breakdown8: { accom: 280, trans: 160, tickets: 90, meals: 210 },
+image: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=900&q=80'
+},
+{
+id: 'charity-teaching',
+name: 'Village Teaching Volunteer',
+subtitle: '7D6N Community School Programme',
+category: 'international',
+special: true,
+duration: '7 Days 6 Nights',
+tier4Price: 820,
+tier8Price: 760,
+  dep: "2027-05-08", ret: "2027-05-14",
+breakdown4: { accom: 310, trans: 210, tickets: 100, meals: 200 },
+breakdown8: { accom: 270, trans: 190, tickets: 100, meals: 200 },
+image: 'https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?auto=format&fit=crop&w=900&q=80'
+},
+{
+id: 'charity-marine',
+name: 'Marine Conservation Trip',
+subtitle: '6D5N Coral Planting & Reef Survey',
+category: 'international',
+special: true,
+duration: '6 Days 5 Nights',
+tier4Price: 940,
+tier8Price: 890,
+  dep: "2027-06-12", ret: "2027-06-17",
+breakdown4: { accom: 390, trans: 240, tickets: 130, meals: 180 },
+breakdown8: { accom: 350, trans: 220, tickets: 130, meals: 190 },
+image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80'
 }
 ];
 
@@ -573,6 +657,36 @@ const DEPARTURE_SCHEDULES = {
     { id: 'dep-2', date: '03 Jan 2027', signedUp: 2, cohort: 'For women', eligibility: 'Women only departure — please check eligibility before booking.' },
     { id: 'dep-3', date: '17 Jan 2027', signedUp: 1, male: 0, female: 1, cohort: 'Open to all', eligibility: 'Mixed group departure, open to all participants.' },
     { id: 'dep-4', date: '31 Jan 2027', signedUp: 2, cohort: 'For men', eligibility: 'Men only departure — please check eligibility before booking.' }
+  ],
+  // Special programme departures (intake dates match each programme card)
+  'paris': [
+    { id: 'dep-1', date: '15 Mar 2027', signedUp: 5, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' },
+    { id: 'dep-2', date: '12 Apr 2027', signedUp: 4, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' },
+    { id: 'dep-3', date: '10 May 2027', signedUp: 3, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' }
+  ],
+  'seoul-exchange': [
+    { id: 'dep-1', date: '05 Apr 2027', signedUp: 6, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' },
+    { id: 'dep-2', date: '03 May 2027', signedUp: 2, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' }
+  ],
+  'osaka-exchange': [
+    { id: 'dep-1', date: '22 Mar 2027', signedUp: 4, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' },
+    { id: 'dep-2', date: '26 Apr 2027', signedUp: 3, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' }
+  ],
+  'bootcamp-outdoor': [
+    { id: 'dep-1', date: '12 Feb 2027', signedUp: 7, cohort: 'Open to all', eligibility: 'Open to all participants; basic fitness recommended.' },
+    { id: 'dep-2', date: '26 Mar 2027', signedUp: 2, cohort: 'Open to all', eligibility: 'Open to all participants; basic fitness recommended.' }
+  ],
+  'bootcamp-digital': [
+    { id: 'dep-1', date: '19 Feb 2027', signedUp: 5, cohort: 'Open to all', eligibility: 'Open to all participants; bring your own laptop.' },
+    { id: 'dep-2', date: '12 Mar 2027', signedUp: 3, cohort: 'Open to all', eligibility: 'Open to all participants; bring your own laptop.' }
+  ],
+  'charity-teaching': [
+    { id: 'dep-1', date: '08 May 2027', signedUp: 6, cohort: 'Open to all', eligibility: 'Open to all volunteers; short briefing before departure.' },
+    { id: 'dep-2', date: '05 Jun 2027', signedUp: 1, cohort: 'Open to all', eligibility: 'Open to all volunteers; short briefing before departure.' }
+  ],
+  'charity-marine': [
+    { id: 'dep-1', date: '12 Jun 2027', signedUp: 4, cohort: 'Open to all', eligibility: 'Open to all participants; able to swim recommended.' },
+    { id: 'dep-2', date: '10 Jul 2027', signedUp: 2, cohort: 'Open to all', eligibility: 'Open to all participants; able to swim recommended.' }
   ]
 };
 
@@ -913,10 +1027,21 @@ navigateTo('booking');
 }
 
 
-function bookSpecialProgramme(programmeName) {
-showToast(`Selected "${programmeName}" — opening booking flow.`);
+function bookSpecialProgramme(packageId) {
+// Open the programme's own package detail page (id matches a PACKAGES entry)
+const pkg = (ALL_PACKAGES || PACKAGES).find(p => p.id === packageId);
+if (pkg) {
+openPackageDetail(packageId);
+return;
+}
+// Fallback for programmes without a package entry: generic booking flow
+showToast(`Selected "${packageNameFallback(packageId)}" — opening booking flow.`);
 state.bookingStep = 1;
 navigateTo('booking');
+}
+function packageNameFallback(id) {
+const p = SPECIAL_PROGRAMMES.find(x => x.id === id);
+return p ? p.name : id;
 }
 
 // Special Student Programme: shared by the homepage and the packages page.
@@ -924,7 +1049,7 @@ navigateTo('booking');
 const SPECIAL_PROGRAMMES = [
 // --- Student exchange programmes ---
 {
-id: 'student-exchange-paris',
+id: 'paris',
 category: 'Student Exchange Programme',
 categoryIcon: 'graduation-cap',
 name: 'Paris Student Exchange',
@@ -940,7 +1065,7 @@ desc: 'Culture, museums & campus tour — visit partner campuses, attend guest l
 tags: ['Campus tour', 'Museum passes', 'City immersion']
 },
 {
-id: 'student-exchange-seoul',
+id: 'seoul-exchange',
 category: 'Student Exchange Programme',
 categoryIcon: 'graduation-cap',
 name: 'Seoul Tech Exchange',
@@ -956,7 +1081,7 @@ desc: 'Immersion in Seoul tech universities and startup hubs, with Korean langua
 tags: ['Startup visits', 'Language basics', 'Buddy programme']
 },
 {
-id: 'student-exchange-osaka',
+id: 'osaka-exchange',
 category: 'Student Exchange Programme',
 categoryIcon: 'graduation-cap',
 name: 'Osaka Spring Exchange',
@@ -1006,7 +1131,7 @@ tags: ['Remote work', 'Portfolio', 'Freelance basics']
 },
 // --- Charity & volunteer travel programmes ---
 {
-id: 'charity-village',
+id: 'charity-teaching',
 category: 'Charity & Volunteer Travel',
 categoryIcon: 'heart-handshake',
 name: 'Village Teaching Volunteer',
@@ -1022,7 +1147,7 @@ desc: 'Teach English and computer basics at rural community schools with local N
 tags: ['NGO partner', 'Certified hours', 'Teaching']
 },
 {
-id: 'charity-conservation',
+id: 'charity-marine',
 category: 'Charity & Volunteer Travel',
 categoryIcon: 'heart-handshake',
 name: 'Marine Conservation Trip',
@@ -1080,7 +1205,7 @@ ${p.tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate
 </div>
 <div class="flex items-center justify-between gap-3 mt-3 pt-2.5 border-t border-slate-100">
 <p class="text-[11px] text-slate-500"><span class="font-bold text-slate-700">${p.nextIntake}</span> intake · ${p.seats} seats per group · 4 or 8 pax tiers</p>
-<button type="button" onclick="bookSpecialProgramme('${p.name}')" class="shrink-0 px-3.5 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">Book a spot</button>
+<button type="button" onclick="bookSpecialProgramme('${p.id}')" class="shrink-0 px-3.5 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">Book a spot</button>
 </div>
 </div>
 </div>
