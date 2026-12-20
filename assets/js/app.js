@@ -1815,7 +1815,7 @@ const groupTotal = perPersonTotal * pax;
 const personalTotal = Object.values(state.calcData.personal).reduce((sum, v) => sum + (Number(v) || 0), 0);
 const grandTotal = groupTotal + personalTotal;
 
-// Input side always reflects current selections...
+// Input side and subtotals always reflect current selections...
 document.getElementById('calc-pax-count').textContent = pax;
 document.getElementById('calc-item-accom').textContent = bd.accom;
 document.getElementById('calc-item-room').textContent = roomPricePerPax;
@@ -1823,25 +1823,23 @@ document.getElementById('calc-item-trans').textContent = bd.trans;
 document.getElementById('calc-item-tickets').textContent = bd.tickets;
 document.getElementById('calc-item-meals').textContent = bd.meals;
 document.getElementById('calc-per-person').textContent = perPersonTotal;
+document.getElementById('calc-group-total').textContent = groupTotal.toLocaleString();
+document.getElementById('calc-personal-total').textContent = personalTotal.toLocaleString();
 
 if (!showFeedback && state.calcData.calculated) {
-// Auto-updates are off: user changed inputs without pressing Calculate.
-// Keep the previous totals on screen and show a "stale" hint instead.
+// Grand total only refreshes when Calculate is clicked.
+// User changed inputs without pressing Calculate: show a "stale" hint instead.
 const hint = document.getElementById('calc-stale-hint');
 if (hint) hint.classList.remove('hidden');
 const banner = document.getElementById('calc-grand-total')?.closest('.bg-mint-400');
 if (banner) banner.classList.add('opacity-70');
 if (state.calcData.lastTotals) {
-document.getElementById('calc-group-total').textContent = state.calcData.lastTotals.group.toLocaleString();
-document.getElementById('calc-personal-total').textContent = state.calcData.lastTotals.personal.toLocaleString();
 document.getElementById('calc-grand-total').textContent = state.calcData.lastTotals.grand.toLocaleString();
 }
 return;
 }
 
-// Totals only refresh when Calculate is clicked (or on first load)
-document.getElementById('calc-group-total').textContent = groupTotal.toLocaleString();
-document.getElementById('calc-personal-total').textContent = personalTotal.toLocaleString();
+// Grand total refreshes when Calculate is clicked (or on first load)
 document.getElementById('calc-grand-total').textContent = grandTotal.toLocaleString();
 
 if (showFeedback) {
