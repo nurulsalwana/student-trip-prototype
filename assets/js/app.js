@@ -107,7 +107,7 @@ image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format
         image: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=900&q=80'
       }
     ];
-    const ALL_PACKAGES = PACKAGES.concat(MOCK_PACKAGES);
+const ALL_PACKAGES = PACKAGES.concat(MOCK_PACKAGES);
 
 const ROOM_SURCHARGES = {
 quad: { label: 'Quad', surcharge: 0, desc: '4 guests per room · Shared', tag: 'Included' },
@@ -436,6 +436,7 @@ if (MEMBER_ONLY.includes(viewKey) && !layoutGetUser()) {
     }
 window.location.href = route;
 }
+let dateRangeFilter = null;
 function applyDateFilter() {
   const start = document.getElementById('pkg-date-start')?.value;
   const end = document.getElementById('pkg-date-end')?.value;
@@ -904,6 +905,36 @@ function formatTravellerPhone(idx, raw) {
   if (el && el.dataset && el.dataset.travellerField === `phone-${idx}`) el.value = formatted;
 }
 
+// Validate traveller details before moving from step 2 to step 3; highlights incomplete fields
+function confirmTravellersAndContinue() {
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const missing = [];
+  state.bookingData.travelers.forEach((t, idx) => {
+    const fields = {
+      name: t.name.trim().length >= 3,
+      ic: /^\d{6}-\d{2}-\d{4}$/.test(t.ic),
+      phone: /^\d{2,3}-\d{7,8}$/.test(t.phone),
+      email: EMAIL_RE.test(t.email.trim())
+    };
+    Object.entries(fields).forEach(([key, ok]) => {
+      const el = document.querySelector(`[data-traveller-field="${key}-${idx}"]`);
+      if (!el) return;
+      if (ok) {
+        el.classList.remove('border-red-400', 'ring-1', 'ring-red-300');
+      } else {
+        el.classList.add('border-red-400', 'ring-1', 'ring-red-300');
+        missing.push(`Pax ${idx + 1} ${key}`);
+      }
+    });
+  });
+  if (missing.length) {
+    showToast('Please complete: ' + missing.join(', '), 'error');
+    return;
+  }
+  state.bookingStep = 3;
+  renderBookingView();
+}
+
 function syncTravelersArray() {const target = Math.max(1, state.bookingData.pax || 2);
 while (state.bookingData.travelers.length < target) {
 const idx = state.bookingData.travelers.length + 1;
@@ -1178,7 +1209,7 @@ ${state.bookingData.travelers.map((t, idx) => `
 <button type="button" onclick="state.bookingStep=1; renderBookingView();" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition">
 Back
 </button>
-<button type="button" onclick="state.bookingStep=3; renderBookingView();" class="px-6 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 text-xs sm:text-sm font-bold transition">
+<button type="button" onclick="confirmTravellersAndContinue()" class="px-6 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 text-xs sm:text-sm font-bold transition">
 Continue
 </button>
 </div>
