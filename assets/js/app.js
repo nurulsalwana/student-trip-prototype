@@ -66,90 +66,6 @@ tier8Price: 2590,
 breakdown4: { accom: 1250, trans: 850, tickets: 350, meals: 400 },
 breakdown8: { accom: 1120, trans: 770, tickets: 320, meals: 380 },
 image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80'
-},
-{
-id: 'seoul-exchange',
-name: 'Seoul Tech Exchange',
-subtitle: '6D5N Tech Universities & Startup Hubs',
-category: 'international',
-special: true,
-duration: '6 Days 5 Nights',
-tier4Price: 3350,
-tier8Price: 3150,
-  dep: "2027-04-05", ret: "2027-04-10",
-breakdown4: { accom: 1480, trans: 920, tickets: 420, meals: 530 },
-breakdown8: { accom: 1310, trans: 860, tickets: 420, meals: 560 },
-image: 'https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=900&q=80'
-},
-{
-id: 'osaka-exchange',
-name: 'Osaka Spring Exchange',
-subtitle: '6D5N School Shadowing & Homestay',
-category: 'international',
-special: true,
-duration: '6 Days 5 Nights',
-tier4Price: 3080,
-tier8Price: 2880,
-  dep: "2027-03-22", ret: "2027-03-27",
-breakdown4: { accom: 1310, trans: 880, tickets: 390, meals: 500 },
-breakdown8: { accom: 1180, trans: 820, tickets: 390, meals: 490 },
-image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80'
-},
-{
-id: 'bootcamp-outdoor',
-name: 'Outdoor Leadership Bootcamp',
-subtitle: '5D4N Guided Leadership & First-Aid Camp',
-category: 'international',
-special: true,
-duration: '5 Days 4 Nights',
-tier4Price: 1050,
-tier8Price: 980,
-  dep: "2027-02-12", ret: "2027-02-16",
-breakdown4: { accom: 410, trans: 240, tickets: 150, meals: 250 },
-breakdown8: { accom: 370, trans: 220, tickets: 150, meals: 240 },
-image: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80'
-},
-{
-id: 'bootcamp-digital',
-name: 'Digital Nomad Bootcamp',
-subtitle: '4D3N Coastal Co-Working Retreat',
-category: 'international',
-special: true,
-duration: '4 Days 3 Nights',
-tier4Price: 790,
-tier8Price: 740,
-  dep: "2027-02-19", ret: "2027-02-22",
-breakdown4: { accom: 320, trans: 180, tickets: 90, meals: 200 },
-breakdown8: { accom: 280, trans: 160, tickets: 90, meals: 210 },
-image: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=900&q=80'
-},
-{
-id: 'charity-teaching',
-name: 'Village Teaching Volunteer',
-subtitle: '7D6N Community School Programme',
-category: 'international',
-special: true,
-duration: '7 Days 6 Nights',
-tier4Price: 820,
-tier8Price: 760,
-  dep: "2027-05-08", ret: "2027-05-14",
-breakdown4: { accom: 310, trans: 210, tickets: 100, meals: 200 },
-breakdown8: { accom: 270, trans: 190, tickets: 100, meals: 200 },
-image: 'https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?auto=format&fit=crop&w=900&q=80'
-},
-{
-id: 'charity-marine',
-name: 'Marine Conservation Trip',
-subtitle: '6D5N Coral Planting & Reef Survey',
-category: 'international',
-special: true,
-duration: '6 Days 5 Nights',
-tier4Price: 940,
-tier8Price: 890,
-  dep: "2027-06-12", ret: "2027-06-17",
-breakdown4: { accom: 390, trans: 240, tickets: 130, meals: 180 },
-breakdown8: { accom: 350, trans: 220, tickets: 130, meals: 190 },
-image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80'
 }
 ];
 
@@ -234,8 +150,8 @@ bookingStep: 1, // 1: Select pax & room, 2: Pax details, 3: Booking details, 4: 
 bookingData: {
 packageId: 'tioman',
 packageTier: 4, // 4 | 8
-pax: 2,
-roomType: 'double',
+pax: 1,
+roomType: 'quad',
 departureDate: '20 Dec 2026',
 departureOptionId: 'dep-1',
 travelers: [
@@ -603,7 +519,7 @@ const bookable = !pkg.mock;
 const actions = bookable
 ? `<div class="flex gap-2.5">
 <button type="button" onclick="openPackageDetail('${pkg.id}')" class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-mint-50 text-slate-800 font-bold text-xs transition">Package Detail</button>
-<button type="button" onclick="selectPackageAndBook('${pkg.id}', 2)" class="flex-1 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-xs transition">Book Now</button>
+<button type="button" onclick="selectPackageAndBook('${pkg.id}', 1)" class="flex-1 py-2.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-xs transition">Book Now</button>
 </div>`
 : `<div class="flex gap-2.5">
 <button type="button" onclick="demoPackageDetail('${pkg.id}')" class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-mint-50 text-slate-800 font-bold text-xs transition">Package Detail</button>
@@ -657,36 +573,6 @@ const DEPARTURE_SCHEDULES = {
     { id: 'dep-2', date: '03 Jan 2027', signedUp: 2, cohort: 'For women', eligibility: 'Women only departure — please check eligibility before booking.' },
     { id: 'dep-3', date: '17 Jan 2027', signedUp: 1, male: 0, female: 1, cohort: 'Open to all', eligibility: 'Mixed group departure, open to all participants.' },
     { id: 'dep-4', date: '31 Jan 2027', signedUp: 2, cohort: 'For men', eligibility: 'Men only departure — please check eligibility before booking.' }
-  ],
-  // Special programme departures (intake dates match each programme card)
-  'paris': [
-    { id: 'dep-1', date: '15 Mar 2027', signedUp: 5, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' },
-    { id: 'dep-2', date: '12 Apr 2027', signedUp: 4, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' },
-    { id: 'dep-3', date: '10 May 2027', signedUp: 3, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' }
-  ],
-  'seoul-exchange': [
-    { id: 'dep-1', date: '05 Apr 2027', signedUp: 6, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' },
-    { id: 'dep-2', date: '03 May 2027', signedUp: 2, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' }
-  ],
-  'osaka-exchange': [
-    { id: 'dep-1', date: '22 Mar 2027', signedUp: 4, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' },
-    { id: 'dep-2', date: '26 Apr 2027', signedUp: 3, cohort: 'Open to all', eligibility: 'Open to all exchange participants.' }
-  ],
-  'bootcamp-outdoor': [
-    { id: 'dep-1', date: '12 Feb 2027', signedUp: 7, cohort: 'Open to all', eligibility: 'Open to all participants; basic fitness recommended.' },
-    { id: 'dep-2', date: '26 Mar 2027', signedUp: 2, cohort: 'Open to all', eligibility: 'Open to all participants; basic fitness recommended.' }
-  ],
-  'bootcamp-digital': [
-    { id: 'dep-1', date: '19 Feb 2027', signedUp: 5, cohort: 'Open to all', eligibility: 'Open to all participants; bring your own laptop.' },
-    { id: 'dep-2', date: '12 Mar 2027', signedUp: 3, cohort: 'Open to all', eligibility: 'Open to all participants; bring your own laptop.' }
-  ],
-  'charity-teaching': [
-    { id: 'dep-1', date: '08 May 2027', signedUp: 6, cohort: 'Open to all', eligibility: 'Open to all volunteers; short briefing before departure.' },
-    { id: 'dep-2', date: '05 Jun 2027', signedUp: 1, cohort: 'Open to all', eligibility: 'Open to all volunteers; short briefing before departure.' }
-  ],
-  'charity-marine': [
-    { id: 'dep-1', date: '12 Jun 2027', signedUp: 4, cohort: 'Open to all', eligibility: 'Open to all participants; able to swim recommended.' },
-    { id: 'dep-2', date: '10 Jul 2027', signedUp: 2, cohort: 'Open to all', eligibility: 'Open to all participants; able to swim recommended.' }
   ]
 };
 
@@ -783,7 +669,7 @@ function renderPackageDetailView() {
 <button type="button" onclick="showToast('Package link copied!')" class="w-8 h-8 rounded-lg bg-white/95 text-slate-800 flex items-center justify-center hover:bg-white">
 <i data-lucide="share-2" class="w-4 h-4"></i>
 </button>
-<button type="button" onclick="selectPackageAndBook('${pkg.id}', 2)" class="px-4 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">
+<button type="button" onclick="selectPackageAndBook('${pkg.id}', 1)" class="px-4 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">
 Book now
 </button>
 </div>
@@ -919,6 +805,7 @@ ${departures.map(d => {
 </div>
 </div>
 
+<div class="rounded-2xl bg-[#F8FAFC] px-5 py-3.5 flex items-center gap-5">${activeDeparture.male !== undefined && activeDeparture.cohort === 'Open to all' ? `<div class="rounded-2xl bg-[#F8FAFC] px-5 py-3.5 flex items-center gap-5"><span class="text-2xl font-medium text-slate-700 w-6 text-center">${activeDeparture.male ?? 0}</span><div class="leading-tight"><p class="text-sm font-semibold text-slate-800">Male</p><p class="text-xs text-slate-500 mt-0.5">signed up</p></div></div><div class="rounded-2xl bg-[#F8FAFC] px-5 py-3.5 flex items-center gap-5"><span class="text-2xl font-medium text-slate-700 w-6 text-center">${activeDeparture.female ?? 0}</span><div class="leading-tight"><p class="text-sm font-semibold text-slate-800">Female</p><p class="text-xs text-slate-500 mt-0.5">signed up</p></div></div>` : ''}
 <div class="rounded-2xl bg-[#EBF5F0] px-4 py-3.5 flex items-center gap-3.5 text-slate-800">
 <i data-lucide="alert-triangle" class="w-6 h-6 text-[#68877B] shrink-0"></i>
 <p class="text-xs sm:text-sm font-semibold leading-snug">${activeDeparture.eligibility}</p>
@@ -927,7 +814,7 @@ ${departures.map(d => {
 <div class="pt-1">
 <button
   type="button"
-  ${canBook ? `onclick="selectPackageAndBook('${pkg.id}', 2)"` : 'disabled'}
+  ${canBook ? `onclick="selectPackageAndBook('${pkg.id}', 1)"` : 'disabled'}
   class="px-7 py-2.5 rounded-lg bg-[#8ED2B5] hover:bg-[#7AC4A5] disabled:opacity-40 disabled:cursor-not-allowed text-sm font-semibold text-slate-900 transition"
 >
 Book now
@@ -1027,21 +914,10 @@ navigateTo('booking');
 }
 
 
-function bookSpecialProgramme(packageId) {
-// Open the programme's own package detail page (id matches a PACKAGES entry)
-const pkg = (ALL_PACKAGES || PACKAGES).find(p => p.id === packageId);
-if (pkg) {
-openPackageDetail(packageId);
-return;
-}
-// Fallback for programmes without a package entry: generic booking flow
-showToast(`Selected "${packageNameFallback(packageId)}" — opening booking flow.`);
+function bookSpecialProgramme(programmeName) {
+showToast(`Selected "${programmeName}" — opening booking flow.`);
 state.bookingStep = 1;
 navigateTo('booking');
-}
-function packageNameFallback(id) {
-const p = SPECIAL_PROGRAMMES.find(x => x.id === id);
-return p ? p.name : id;
 }
 
 // Special Student Programme: shared by the homepage and the packages page.
@@ -1049,7 +925,7 @@ return p ? p.name : id;
 const SPECIAL_PROGRAMMES = [
 // --- Student exchange programmes ---
 {
-id: 'paris',
+id: 'student-exchange-paris',
 category: 'Student Exchange Programme',
 categoryIcon: 'graduation-cap',
 name: 'Paris Student Exchange',
@@ -1065,7 +941,7 @@ desc: 'Culture, museums & campus tour — visit partner campuses, attend guest l
 tags: ['Campus tour', 'Museum passes', 'City immersion']
 },
 {
-id: 'seoul-exchange',
+id: 'student-exchange-seoul',
 category: 'Student Exchange Programme',
 categoryIcon: 'graduation-cap',
 name: 'Seoul Tech Exchange',
@@ -1081,7 +957,7 @@ desc: 'Immersion in Seoul tech universities and startup hubs, with Korean langua
 tags: ['Startup visits', 'Language basics', 'Buddy programme']
 },
 {
-id: 'osaka-exchange',
+id: 'student-exchange-osaka',
 category: 'Student Exchange Programme',
 categoryIcon: 'graduation-cap',
 name: 'Osaka Spring Exchange',
@@ -1131,7 +1007,7 @@ tags: ['Remote work', 'Portfolio', 'Freelance basics']
 },
 // --- Charity & volunteer travel programmes ---
 {
-id: 'charity-teaching',
+id: 'charity-village',
 category: 'Charity & Volunteer Travel',
 categoryIcon: 'heart-handshake',
 name: 'Village Teaching Volunteer',
@@ -1147,7 +1023,7 @@ desc: 'Teach English and computer basics at rural community schools with local N
 tags: ['NGO partner', 'Certified hours', 'Teaching']
 },
 {
-id: 'charity-marine',
+id: 'charity-conservation',
 category: 'Charity & Volunteer Travel',
 categoryIcon: 'heart-handshake',
 name: 'Marine Conservation Trip',
@@ -1205,7 +1081,7 @@ ${p.tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate
 </div>
 <div class="flex items-center justify-between gap-3 mt-3 pt-2.5 border-t border-slate-100">
 <p class="text-[11px] text-slate-500"><span class="font-bold text-slate-700">${p.nextIntake}</span> intake · ${p.seats} seats per group · 4 or 8 pax tiers</p>
-<button type="button" onclick="bookSpecialProgramme('${p.id}')" class="shrink-0 px-3.5 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">Book a spot</button>
+<button type="button" onclick="bookSpecialProgramme('${p.name}')" class="shrink-0 px-3.5 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">Book a spot</button>
 </div>
 </div>
 </div>
@@ -1268,7 +1144,41 @@ function formatTravellerPhone(idx, raw) {
 }
 
 // Validate traveller details before moving from step 2 to step 3; highlights incomplete fields
-function confirmTravellersAndContinue() {
+function getDepartureGenderRule() {
+  const d = activeDeparture || {};
+  if (!d.cohort) return null;
+  if (d.cohort === 'For women') return 'Female';
+  if (d.cohort === 'For men') return 'Male';
+  return null; // Open to all
+}
+function updateGenderEligibility() {
+  const genderRule = getDepartureGenderRule();
+  const errEl = document.getElementById('gender-eligibility-err');
+  const contBtn = document.getElementById('booking-continue-btn');
+  if (!genderRule) { if (errEl) errEl.classList.add('hidden'); if (contBtn) contBtn.disabled = false; return; }
+  const mismatch = state.bookingData.travelers.some(t => t.gender && t.gender !== genderRule);
+  if (mismatch) {
+    if (errEl) { errEl.textContent = 'This departure is only available for ' + genderRule.toLowerCase() + ' participants. Please adjust the gender selected.'; errEl.classList.remove('hidden'); }
+    if (contBtn) { contBtn.disabled = true; contBtn.classList.add('opacity-40', 'cursor-not-allowed'); }
+  } else {
+    if (errEl) errEl.classList.add('hidden');
+    if (contBtn) { contBtn.disabled = false; contBtn.classList.remove('opacity-40', 'cursor-not-allowed'); }
+  }
+}
+function confirmTravellersAndContinue() {
+  // Gender eligibility: the selected departure may be single-gender
+  const genderRule = getDepartureGenderRule();
+  if (genderRule) {
+    const mismatch = state.bookingData.travelers.some(t => t.gender && t.gender !== genderRule);
+    const errEl = document.getElementById('gender-eligibility-err');
+    if (mismatch) {
+      if (errEl) {
+        errEl.textContent = 'This departure is only available for ' + genderRule.toLowerCase() + ' participants. Please adjust the gender selected.';
+        errEl.classList.remove('hidden');
+      }
+      return;
+    } else if (errEl) { errEl.classList.add('hidden'); }
+  }
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const missing = [];
   state.bookingData.travelers.forEach((t, idx) => {
@@ -1539,7 +1449,9 @@ Continue
 </div>
 </div>
 `;
+
 } else if (state.bookingStep === 2) {
+      setTimeout(() => { if (typeof updateGenderEligibility === 'function') updateGenderEligibility(); }, 0);
 // STEP 2: TRAVELLER'S DETAILS (Pax details.png)
 leftMainHtml = `
 <div class="space-y-5">
@@ -1558,14 +1470,15 @@ ${state.bookingData.travelers.map((t, idx) => `
 <label class="block text-xs font-bold text-slate-800 mb-2">Gender</label>
 <div class="flex items-center gap-8">
 <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
-<input type="radio" name="gender-${idx}" ${t.gender === 'Female' ? 'checked' : ''} onchange="state.bookingData.travelers[${idx}].gender='Female'" class="w-4 h-4 accent-slate-800" />
+<input type="radio" name="gender-${idx}" ${t.gender === 'Female' ? 'checked' : ''} onchange="state.bookingData.travelers[${idx}].gender='Female'; updateGenderEligibility()" class="w-4 h-4 accent-slate-800" />
 <span>Female</span>
 </label>
 <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
-<input type="radio" name="gender-${idx}" ${t.gender === 'Male' ? 'checked' : ''} onchange="state.bookingData.travelers[${idx}].gender='Male'" class="w-4 h-4 accent-slate-800" />
+<input type="radio" name="gender-${idx}" ${t.gender === 'Male' ? 'checked' : ''} onchange="state.bookingData.travelers[${idx}].gender='Male'; updateGenderEligibility()" class="w-4 h-4 accent-slate-800" />
 <span>Male</span>
 </label>
 </div>
+<p id="gender-eligibility-err" class="hidden text-[11px] italic text-red-400 mt-1"></p>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 <div>
