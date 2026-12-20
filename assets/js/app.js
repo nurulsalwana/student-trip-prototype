@@ -1716,7 +1716,8 @@ if (!grid) return;
 const homeCards = [
 { pkgId: 'perhentian', title: 'Perhentian Island', price: Math.min(PACKAGES.find(p => p.id === 'perhentian').tier4Price, PACKAGES.find(p => p.id === 'perhentian').tier8Price), img: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80' },
 { pkgId: 'tioman', title: 'Tioman Island', price: Math.min(PACKAGES.find(p => p.id === 'tioman').tier4Price, PACKAGES.find(p => p.id === 'tioman').tier8Price), img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80' },
-{ pkgId: 'redang', title: 'Redang Island', price: Math.min(PACKAGES.find(p => p.id === 'redang').tier4Price, PACKAGES.find(p => p.id === 'redang').tier8Price), img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' }
+{ pkgId: 'redang', title: 'Redang Island', price: Math.min(PACKAGES.find(p => p.id === 'redang').tier4Price, PACKAGES.find(p => p.id === 'redang').tier8Price), img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' },
+{ pkgId: 'mock-langkawi', title: 'Langkawi Island', price: 445, img: 'https://images.unsplash.com/photo-1589536524047-4d6e11adb4de?auto=format&fit=crop&w=800&q=80' }
 ];
 
 grid.innerHTML = homeCards.map(card => `
