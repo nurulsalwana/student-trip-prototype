@@ -124,6 +124,7 @@ activePackageDetailId: 'tioman',
 bookingStep: 1, // 1: Select pax & room, 2: Pax details, 3: Booking details, 4: Payment
 bookingData: {
 packageId: 'tioman',
+packageTier: 4, // 4 | 8
 pax: 2,
 roomType: 'double',
 departureDate: '20 Dec 2026',
@@ -477,47 +478,25 @@ function renderPackageDetailView() {
   const container = document.getElementById('view-package-detail');
   if (!container) return;
   const pkg = PACKAGES.find(p => p.id === state.activePackageDetailId) || PACKAGES[0];
-  const bd = pkg.breakdown4;
-  const capacity = 4;
+  const tier = state.bookingData.packageTier === 8 ? 8 : 4;
+  const is8Pax = tier === 8;
+  const basePrice = is8Pax ? pkg.tier8Price : pkg.tier4Price;
+  const bd = is8Pax ? pkg.breakdown8 : pkg.breakdown4;
+  const capacity = is8Pax ? 8 : 4;
 
-  const departures = [
-    {
-      id: 'dep-1',
-      date: '20 Dec 2026',
-      signedUp: 2,
-      vacancies: 2,
-      cohort: 'For women',
-      status: 'Available',
-      eligibility: 'Women only package, please check eligibility before booking.'
-    },
-    {
-      id: 'dep-2',
-      date: '27 Dec 2026',
-      signedUp: 1,
-      vacancies: 3,
-      cohort: 'For women',
-      status: 'Available',
-      eligibility: 'Women only package, please check eligibility before booking.'
-    },
-    {
-      id: 'dep-3',
-      date: '03 Jan 2027',
-      signedUp: 4,
-      vacancies: 0,
-      cohort: 'For men',
-      status: 'Fully booked',
-      eligibility: 'Men only departure — currently at full capacity.'
-    },
-    {
-      id: 'dep-4',
-      date: '10 Jan 2027',
-      signedUp: 0,
-      vacancies: 0,
-      cohort: '',
-      status: 'Closed',
-      eligibility: 'Booking is unavailable for this date.'
-    }
-  ];
+  const departures = is8Pax
+    ? [
+        { id: 'dep-1', date: '20 Dec 2026', signedUp: 5, vacancies: 3, cohort: 'For women', status: 'Available', eligibility: 'Women only package, please check eligibility before booking.' },
+        { id: 'dep-2', date: '27 Dec 2026', signedUp: 3, vacancies: 5, cohort: 'For women', status: 'Available', eligibility: 'Women only package, please check eligibility before booking.' },
+        { id: 'dep-3', date: '03 Jan 2027', signedUp: 8, vacancies: 0, cohort: 'For men', status: 'Fully booked', eligibility: 'Men only departure — currently at full capacity.' },
+        { id: 'dep-4', date: '10 Jan 2027', signedUp: 0, vacancies: 0, cohort: '', status: 'Closed', eligibility: 'Booking is unavailable for this date.' }
+      ]
+    : [
+        { id: 'dep-1', date: '20 Dec 2026', signedUp: 2, vacancies: 2, cohort: 'For women', status: 'Available', eligibility: 'Women only package, please check eligibility before booking.' },
+        { id: 'dep-2', date: '27 Dec 2026', signedUp: 1, vacancies: 3, cohort: 'For women', status: 'Available', eligibility: 'Women only package, please check eligibility before booking.' },
+        { id: 'dep-3', date: '03 Jan 2027', signedUp: 4, vacancies: 0, cohort: 'For men', status: 'Fully booked', eligibility: 'Men only departure — currently at full capacity.' },
+        { id: 'dep-4', date: '10 Jan 2027', signedUp: 0, vacancies: 0, cohort: '', status: 'Closed', eligibility: 'Booking is unavailable for this date.' }
+      ];
 
   const selectableDepartures = departures.filter(d => d.status !== 'Closed' && d.vacancies > 0);
   const activeDeparture =
@@ -529,7 +508,6 @@ function renderPackageDetailView() {
     state.bookingData.departureOptionId = activeDeparture.id;
   }
   state.bookingData.departureDate = activeDeparture.date;
-
   const canBook = activeDeparture.status !== 'Closed' && activeDeparture.vacancies > 0;
 
   container.innerHTML = `
@@ -549,12 +527,22 @@ function renderPackageDetailView() {
 <span>•</span>
 <span>${pkg.name}, Malaysia</span>
 </div>
+
+<!-- Group Tier Toggle -->
+<div class="inline-flex items-center gap-1.5 mt-3 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+<button type="button" onclick="setPackageTier(4)" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${!is8Pax ? 'bg-mint-700 text-white shadow-2xs' : 'text-slate-700 hover:bg-white'}">
+4 Pax · RM ${pkg.tier4Price}
+</button>
+<button type="button" onclick="setPackageTier(8)" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${is8Pax ? 'bg-mint-700 text-white shadow-2xs' : 'text-slate-700 hover:bg-white'}">
+8 Pax · RM ${pkg.tier8Price}
+</button>
+</div>
 </div>
 
 <div class="bg-mint-700 text-white rounded-2xl px-4 py-3 flex items-center gap-4 shadow-sm self-start">
 <div>
-<p class="text-lg sm:text-xl font-extrabold leading-tight">RM ${pkg.tier4Price}</p>
-<p class="text-[11px] text-mint-100">/ pax</p>
+<p class="text-lg sm:text-xl font-extrabold leading-tight">RM ${basePrice}</p>
+<p class="text-[11px] text-mint-100">/ pax (${tier} pax)</p>
 </div>
 <div class="flex items-center gap-1.5">
 <button type="button" onclick="showToast('Saved ${pkg.name} to wishlist')" class="w-8 h-8 rounded-lg bg-white/95 text-slate-800 flex items-center justify-center hover:bg-white">
@@ -579,12 +567,12 @@ Book now
 <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
 <div class="md:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 space-y-2.5 text-xs sm:text-sm">
 <h2 class="text-base font-bold text-slate-900">Overview</h2>
-<p class="font-semibold text-slate-800">Group package for four</p>
+<p class="font-semibold text-slate-800">${is8Pax ? 'Group package for eight' : 'Group package for four'}</p>
 <p class="text-slate-600 leading-relaxed">
 Enjoy a curated student getaway package for ${pkg.name}, Malaysia with group transport, resort stay, and activity coordination.
 </p>
 <p class="text-slate-600 leading-relaxed">
-Ideal for student friends travelling together on a budget.
+Ideal for ${is8Pax ? 'larger student crews splitting costs for better value' : 'student friends travelling together on a budget'}.
 </p>
 </div>
 
@@ -593,17 +581,17 @@ Ideal for student friends travelling together on a budget.
 <div class="divide-y divide-slate-100">
 <div class="py-2.5 flex items-center justify-between">
 <span class="text-slate-700 font-medium">Agency A</span>
-<span class="font-bold text-slate-900">RM ${pkg.tier4Price + 120}</span>
+<span class="font-bold text-slate-900">RM ${basePrice + 120}</span>
 <span class="text-xs text-slate-400">Higher price</span>
 </div>
 <div class="py-2.5 flex items-center justify-between">
 <span class="text-slate-700 font-medium">Agency B</span>
-<span class="font-bold text-slate-900">RM ${pkg.tier4Price + 70}</span>
+<span class="font-bold text-slate-900">RM ${basePrice + 70}</span>
 <span class="text-xs text-slate-400">Higher price</span>
 </div>
 <div class="py-2.5 flex items-center justify-between">
 <span class="text-slate-700 font-medium">Agency C</span>
-<span class="font-bold text-slate-900">RM ${pkg.tier4Price + 100}</span>
+<span class="font-bold text-slate-900">RM ${basePrice + 100}</span>
 <span class="text-xs text-slate-400">Higher price</span>
 </div>
 </div>
@@ -614,15 +602,15 @@ Ideal for student friends travelling together on a budget.
 <div class="max-w-xl mx-auto bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 text-xs sm:text-sm">
 <h2 class="text-base font-bold text-slate-900">Package Price Breakdown</h2>
 <div class="space-y-2.5 divide-y divide-slate-100">
-<div class="pt-1 flex justify-between"><span class="font-semibold text-slate-800">Package</span><span class="font-semibold text-slate-900">${pkg.name} - 4 pax</span></div>
-<div class="pt-2.5 flex justify-between"><span class="text-slate-600">Accommodation (Quad)</span><span class="font-semibold text-slate-900">RM ${bd.accom}</span></div>
+<div class="pt-1 flex justify-between"><span class="font-semibold text-slate-800">Package</span><span class="font-semibold text-slate-900">${pkg.name} - ${tier} pax</span></div>
+<div class="pt-2.5 flex justify-between"><span class="text-slate-600">Accommodation (${is8Pax ? 'Shared Group' : 'Quad'})</span><span class="font-semibold text-slate-900">RM ${bd.accom}</span></div>
 <div class="pt-2.5 flex justify-between"><span class="text-slate-600">Transportation</span><span class="font-semibold text-slate-900">RM ${bd.trans}</span></div>
 <div class="pt-2.5 flex justify-between"><span class="text-slate-600">Entry Tickets</span><span class="font-semibold text-slate-900">RM ${bd.tickets}</span></div>
 <div class="pt-2.5 flex justify-between"><span class="text-slate-600">Meals</span><span class="font-semibold text-slate-900">RM ${bd.meals}</span></div>
 </div>
 <div class="bg-mint-100/90 rounded-xl px-4 py-2.5 flex justify-between font-bold text-slate-900">
 <span>Total per pax</span>
-<span>RM ${pkg.tier4Price}</span>
+<span>RM ${basePrice}</span>
 </div>
 </div>
 
@@ -715,53 +703,6 @@ Book now
 </div>
 </div>
 </div>
-
-<!-- Facilities -->
-<div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 text-xs text-slate-700">
-<h2 class="text-base font-bold text-slate-900">Facilities</h2>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-<div class="space-y-2">
-<p class="flex items-center gap-2"><i data-lucide="bus" class="w-4 h-4 text-mint-700"></i><span>Coach &amp; Ferry Transfer</span></p>
-<p class="flex items-center gap-2"><i data-lucide="waves" class="w-4 h-4 text-mint-700"></i><span>Snorkelling Gear Included</span></p>
-<p class="flex items-center gap-2"><i data-lucide="wifi" class="w-4 h-4 text-mint-700"></i><span>Resort Wi-Fi</span></p>
-</div>
-<div class="space-y-2">
-<p class="flex items-center gap-2"><i data-lucide="utensils" class="w-4 h-4 text-mint-700"></i><span>Halal Meals Provided</span></p>
-<p class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-mint-700"></i><span>Group Trip Coordinator</span></p>
-<p class="flex items-center gap-2"><i data-lucide="briefcase" class="w-4 h-4 text-mint-700"></i><span>Luggage Assistance</span></p>
-</div>
-</div>
-</div>
-
-<!-- Location / Map -->
-<div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3">
-<div class="flex items-center justify-between gap-2">
-<h2 class="text-base font-bold text-slate-900">Location / Map</h2>
-<button type="button" onclick="showToast('Showing ${pkg.name} jetty & resort map')" class="px-3.5 py-1.5 rounded-lg bg-mint-100 text-mint-800 text-xs font-bold">Open Full Map</button>
-</div>
-<div class="rounded-2xl overflow-hidden border border-slate-200 h-52 sm:h-64 relative bg-sky-50">
-<img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1200&q=80" onerror="this.src='https://placehold.co/1000x380/E0F2FE/0F172A?text=Location+Map'" alt="Location Map" class="w-full h-full object-cover opacity-80" />
-<div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl text-xs font-bold text-slate-800 shadow-xs">
-${pkg.name} • Mersing Jetty &amp; Beach Resort
-</div>
-</div>
-</div>
-
-<!-- Information & Safety -->
-<div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 text-xs text-slate-700">
-<h2 class="text-base font-bold text-slate-900">Information &amp; Safety</h2>
-<p class="font-semibold text-slate-800">Destination Information</p>
-<ul class="list-disc pl-5 space-y-1 text-slate-600">
-<li>Ferry schedules depend on sea &amp; weather conditions at Mersing Jetty.</li>
-<li>Carry a valid student ID and MyKad/Passport for check-in and conservation passes.</li>
-<li>Follow trip leader instructions during boat transfers and marine activities.</li>
-</ul>
-<p class="font-semibold text-slate-800 pt-1">Safety</p>
-<ul class="list-disc pl-5 space-y-1 text-slate-600">
-<li>Life jackets are mandatory on all boats and snorkelling sessions.</li>
-<li>Emergency contacts and first-aid kits are carried by the group coordinator.</li>
-</ul>
-</div>
 `;
   if (window.lucide) lucide.createIcons();
 }
@@ -801,7 +742,8 @@ function getBookingPricing() {
 const pkg = PACKAGES.find(p => p.id === state.bookingData.packageId) || PACKAGES[0];
 const room = ROOM_SURCHARGES[state.bookingData.roomType] || ROOM_SURCHARGES.double;
 const pax = Math.max(1, state.bookingData.pax || 2);
-const basePerPax = pkg.tier4Price;
+const packageTier = state.bookingData.packageTier === 8 ? 8 : 4;
+const basePerPax = packageTier === 8 ? pkg.tier8Price : pkg.tier4Price;
 const baseSubtotal = basePerPax * pax;
 const roomSubtotal = room.surcharge * pax;
 const totalBooking = baseSubtotal + roomSubtotal;
@@ -812,7 +754,21 @@ if (state.bookingData.paymentTier === 'registration') payableNow = 50 * pax;
 else if (state.bookingData.paymentTier === 'deposit') payableNow = 150 * pax;
 else payableNow = totalBooking;
 
-return { pkg, room, pax, basePerPax, baseSubtotal, roomSubtotal, totalBooking, perPaxFinal, payableNow };
+return {
+    pkg,
+    room,
+    pax,
+    packageTier,
+    basePerPax,
+    baseSubtotal,
+    roomSubtotal,
+    totalBooking,
+    perPaxFinal
+  };
+
+  function setPackageTier(tier) {
+  state.bookingData.packageTier = tier === 8 ? 8 : 4;
+  renderPackageDetailView();
 }
 
 function renderBookingSidebarSummary(pricing) {
@@ -3005,4 +2961,4 @@ if (requireLogin()) { renderMyTravelSuite(); switchMyTravelTab('upcoming'); }
 setActiveNav(document.body.dataset.nav || '');
 applySidebarCollapsedState();
 if (window.lucide) lucide.createIcons();
-});
+});}
