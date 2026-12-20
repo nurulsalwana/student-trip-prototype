@@ -920,8 +920,8 @@ ${departures.map(d => {
 </div>
 </div>
 
-<div class="rounded-2xl bg-[#F8FAFC] px-5 py-3.5 flex items-center gap-5">${activeDeparture.male !== undefined && activeDeparture.cohort === 'Open to all' ? `<div class="rounded-2xl bg-[#F8FAFC] px-5 py-3.5 flex items-center gap-5"><span class="text-2xl font-medium text-slate-700 w-6 text-center">${activeDeparture.male ?? 0}</span><div class="leading-tight"><p class="text-sm font-semibold text-slate-800">Male</p><p class="text-xs text-slate-500 mt-0.5">signed up</p></div></div><div class="rounded-2xl bg-[#F8FAFC] px-5 py-3.5 flex items-center gap-5"><span class="text-2xl font-medium text-slate-700 w-6 text-center">${activeDeparture.female ?? 0}</span><div class="leading-tight"><p class="text-sm font-semibold text-slate-800">Female</p><p class="text-xs text-slate-500 mt-0.5">signed up</p></div></div>` : ''}
-<div class="rounded-2xl bg-[#EBF5F0] px-4 py-3.5 flex items-center gap-3.5 text-slate-800">
+<div class="rounded-2xl bg-[#F8FAFC] px-5 py-3.5 flex items-center gap-5 justify-between">${activeDeparture.male !== undefined && activeDeparture.cohort === 'Open to all' ? `<div class="flex items-center gap-5"><div class="rounded-2xl bg-[#F8FAFC] px-5 py-3.5 flex items-center gap-5"><span class="text-2xl font-medium text-slate-700 w-6 text-center">${activeDeparture.male ?? 0}</span><div class="leading-tight"><p class="text-sm font-semibold text-slate-800">Male</p><p class="text-xs text-slate-500 mt-0.5">signed up</p></div></div><div class="rounded-2xl bg-[#F8FAFC] px-5 py-3.5 flex items-center gap-5"><span class="text-2xl font-medium text-slate-700 w-6 text-center">${activeDeparture.female ?? 0}</span><div class="leading-tight"><p class="text-sm font-semibold text-slate-800">Female</p><p class="text-xs text-slate-500 mt-0.5">signed up</p></div></div></div>` : ''}
+<div class="rounded-2xl bg-[#EBF5F0] px-4 py-3.5 flex items-center gap-3.5 text-slate-800 flex-1 min-w-0">
 <i data-lucide="alert-triangle" class="w-6 h-6 text-[#68877B] shrink-0"></i>
 <p class="text-xs sm:text-sm font-semibold leading-snug">${activeDeparture.eligibility}</p>
 </div>
