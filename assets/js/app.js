@@ -690,6 +690,154 @@ const DEPARTURE_SCHEDULES = {
   ]
 };
 
+// Destination-specific Information & Safety content per package
+const DESTINATION_INFO = {
+  // Malaysian islands (Tioman, Redang, Perhentian share island guidance but each names its own jetty)
+  tioman: {
+    destination: [
+      'Reach the island by ferry or speedboat from the Mersing or Tanjung Gemok jetties.',
+      'Visit between March and October for calmer seas; November to February brings monsoon waves and limited operations.',
+      'Most villages connect by boat or walking trail because the island has no full road network.',
+      'Bring enough MYR cash since ATMs and cards can be limited; set aside some money for Marine Park fees during snorkeling or diving.'
+    ],
+    safety: [
+      'Wear a life jacket, follow boat or guide instructions, and never swim or snorkel alone.',
+      'Watch out for monitor lizards and keep food sealed to resist ants and beach wildlife.',
+      'Drink bottled water in remote villages and keep backpacks secure on boats and beaches.',
+      'Book ferries early, keep copies of your tickets, and share your plans with others because mobile signal can be patchy.'
+    ]
+  },
+  redang: {
+    destination: [
+      'Reach the island by ferry from Shahbandar or Merang jetty in Kuala Terengganu; the crossing takes about 45–60 minutes.',
+      'The resort season runs from March to October; the island closes during the northeast monsoon from November to February.',
+      'The island sits inside a marine park, so a conservation fee applies and fishing or collecting corals is prohibited.',
+      'Most resorts offer full-board packages, so plan extra cash mainly for Marine Park fees, snorkel gear rental and souvenirs.'
+    ],
+    safety: [
+      'Do not step on or touch corals while snorkeling; use the marked buoys and channels when swimming.',
+      'Wear a life jacket and snorkel with a buddy; currents between the beaches can be stronger than they look.',
+      'Keep food sealed and dispose of rubbish properly — the island has monitor lizards and macaques that forage bins.',
+      'Mobile signal is limited to a few spots; agree on meeting points with your group before heading out.'
+    ]
+  },
+  perhentian: {
+    destination: [
+      'Reach the islands by speedboat from Kuala Besut jetty; the ride takes about 30–40 minutes.',
+      'The best months are March to October; most businesses close during the monsoon from November to February.',
+      'There are no roads on the islands — travel between beaches is by water taxi, so budget for boat rides.',
+      'A marine park conservation fee is charged on arrival; bring MYR cash as card facilities are limited.'
+    ],
+    safety: [
+      'Swim and snorkel with a buddy and stay in marked areas; boats share the same water as swimmers.',
+      'Watch out for monitor lizards near the jungle trails and keep food stored to avoid attracting them.',
+      'Do not touch or stand on corals; fines apply for damaging the protected reef.',
+      'Water taxi services stop around dusk, so plan to be back at your beach before dark.'
+    ]
+  },
+  // International exchanges
+  paris: {
+    destination: [
+      'Fly into Paris Charles de Gaulle (CDG) or Orly; the RER B train connects both airports to central Paris in 30–50 minutes.',
+      'Get a Navigo Easy card or carnet of metro tickets — the Métro and RER are the fastest way between campuses and museums.',
+      'Carry your student ID: most national museums (Louvre, Musée d\u2019Orsay) offer free or reduced entry for EU students under 26.',
+      'Basic French greetings go a long way; a phrasebook or translation app helps in shops and administrative offices.'
+    ],
+    safety: [
+      'Watch for pickpockets on the Métro and around tourist landmarks like Sacré-Cœur and the Eiffel Tower.',
+      'Keep your passport and valuables in the hotel safe; carry a photocopy when exploring the city.',
+      'Use official taxi ranks or ride-hailing apps at night; avoid unlicensed street taxis.',
+      'Save the embassy contact and your programme coordinator\u2019s number in your phone before arrival.'
+    ]
+  },
+  'seoul-exchange': {
+    destination: [
+      'Fly into Incheon International Airport (ICN); the AREX express train reaches Seoul Station in about 45 minutes.',
+      'Get a T-money card on arrival — it works on all subways, buses and convenience store purchases.',
+      'Korea\u2019s universities and cafés have excellent free WiFi; a pocket WiFi or eSIM keeps you connected everywhere else.',
+      'Carry some cash: many street food stalls and traditional markets (Gwangjang, Namdaemun) are cash-friendly but most cards work too.'
+    ],
+    safety: [
+      'Seoul is very safe, but follow standard night precautions and use well-lit main streets when walking late.',
+      'The subway closes around midnight — plan your ride home before the last train or budget for a taxi.',
+      'Keep your alien registration or passport copy with you during the exchange programme activities.',
+      'Save your embassy contact and the programme buddy\u2019s number; campus staff can help with translation if needed.'
+    ]
+  },
+  'osaka-exchange': {
+    destination: [
+      'Fly into Kansai International Airport (KIX); the Nankai Rapi:t or JR express reaches central Osaka in 40–50 minutes.',
+      'Get an ICOCA card for trains and buses; Osaka\u2019s Metro is the easiest way between the host school and homestay areas.',
+      'Cherry blossom season (late March to early April) is peak travel — book attractions and trains ahead of time.',
+      'Carry cash for small shops and temples; IC cards cover most transit and convenience store purchases.'
+    ],
+    safety: [
+      'Osaka is very safe; still, keep your passport in the homestay safe and carry a copy during excursions.',
+      'Follow your host family\u2019s house rules and curfews — they reflect local school and community expectations.',
+      'Be punctual: Japanese schools and homestays expect students to arrive exactly on time for activities.',
+      'Save your embassy contact and the programme coordinator\u2019s number; staff can assist with translation if needed.'
+    ]
+  },
+  // Bootcamps
+  'bootcamp-outdoor': {
+    destination: [
+      'Cameron Highlands is reachable by road from Tapah or Simpang Pulai; the winding mountain route takes 2–3 hours from Ipoh.',
+      'Pack layered clothing — highland nights drop below 15°C even in warm months.',
+      'Mobile coverage is patchy on jungle trails; download offline maps before the trek sections.',
+      'Book accommodations and camp sites early — weekends and school holidays fill up fast.'
+    ],
+    safety: [
+      'Stay with your group and follow the certified guide\u2019s instructions at all times on jungle trails.',
+      'Leech socks or long sleeves are recommended for forest sections; carry insect repellent.',
+      'Hydrate regularly and report any dizziness or cramps to the guide immediately during hikes.',
+      'Tell your instructor about any medical conditions, allergies or injuries before activities begin.'
+    ]
+  },
+  'bootcamp-digital': {
+    destination: [
+      'Langkawi is reachable by direct flight or by ferry from Kuala Perlis and Kuala Kedah; the island is duty-free.',
+      'Your co-working retreat provides WiFi, but bring a local SIM as backup for hotspot tethering.',
+      'Power sockets are Type G (UK style) — bring an adapter for your laptop chargers.',
+      'Plan work sessions around ferry and flight times; the retreat is about 30 minutes from the airport.'
+    ],
+    safety: [
+      'Use sunscreen and stay hydrated — sessions run both indoors and outdoors.',
+      'Renting a scooter is popular, but wear a helmet and check the vehicle before riding; traffic drives on the left.',
+      'Keep laptop and devices secure; use the retreat\u2019s lockers when at the beach or pool.',
+      'When swimming after work sessions, follow the retreat\u2019s beach safety flags and never swim alone.'
+    ]
+  },
+  // Charity & volunteer
+  'charity-teaching': {
+    destination: [
+      'Fly into Kuching International Airport; rural community schools are reached by road, then sometimes by boat.',
+      'Travel to interior villages can take several hours — pack light and bring motion sickness remedies if needed.',
+      'Respect local customs: dress modestly, ask before photographing people and follow your NGO host\u2019s guidance.',
+      'Prepare teaching materials in advance; school supplies on site may be limited, so check the packing list from the NGO.'
+    ],
+    safety: [
+      'Drink bottled or filtered water only, and eat food prepared by your hosts or the programme caterer.',
+      'Malaria risk is low but present in some interior areas — follow the NGO\u2019s health briefing and bring repellent.',
+      'Never travel between villages alone or after dark; always move with the group and NGO staff.',
+      'Register your trip details with the programme coordinator and keep emergency contacts handy at all times.'
+    ]
+  },
+  'charity-marine': {
+    destination: [
+      'Tioman is reached by ferry from Mersing jetty; conservation sites are accessed by boat from the dive centre.',
+      'The programme runs in the March–October dry season when seas are calm and visibility is best for surveys.',
+      'A Marine Park conservation fee applies on arrival; bring MYR cash for fees and dive-centre payments.',
+      'Basic accommodations are provided on site; bring reef-safe sunscreen, a rash guard and your own mask if you prefer.'
+    ],
+    safety: [
+      'Complete the snorkel and dive briefing before entering the water, and never survey sites alone.',
+      'Do not touch, chase or collect marine life — this includes corals, starfish and sea turtles.',
+      'Stay hydrated and reapply reef-safe sunscreen between boat sessions to avoid heat exhaustion.',
+      'Report any cuts from coral immediately to the dive centre staff; reef cuts infection risk is high without care.'
+    ]
+  }
+};
+
 function getPackageDepartures(packageId, tier) {
   const capacity = tier === 8 ? 8 : 4;
   const is8Pax = tier === 8;
@@ -981,20 +1129,14 @@ ${[
 <div>
 <h3 class="font-bold text-slate-900 mb-1.5">Destination information</h3>
 <ul class="list-disc pl-5 space-y-1 text-slate-600 leading-relaxed">
-<li>Reach the island by ferry or speedboat from the Mersing or Tanjung Gemok jetties.</li>
-<li>Visit between March and October for calmer seas; November to February brings monsoon waves and limited operations.</li>
-<li>Most villages connect by boat or walking trail because the island has no full road network.</li>
-<li>Bring enough MYR cash since ATMs and cards can be limited; set aside some money for Marine Park fees during snorkeling or diving.</li>
+${(DESTINATION_INFO[pkg.id] || DESTINATION_INFO.tioman).destination.map(li => `<li>${li}</li>`).join('')}
 </ul>
 </div>
 
 <div>
 <h3 class="font-bold text-slate-900 mb-1.5">Safety</h3>
 <ul class="list-disc pl-5 space-y-1 text-slate-600 leading-relaxed">
-<li>Wear a life jacket, follow boat or guide instructions, and never swim or snorkel alone.</li>
-<li>Watch out for monitor lizards and keep food sealed to resist ants and beach wildlife.</li>
-<li>Drink bottled water in remote villages and keep backpacks secure on boats and beaches.</li>
-<li>Book ferries early, keep copies of your tickets, and share your plans with others because mobile signal can be patchy.</li>
+${(DESTINATION_INFO[pkg.id] || DESTINATION_INFO.tioman).safety.map(li => `<li>${li}</li>`).join('')}
 </ul>
 </div>
 </div>
