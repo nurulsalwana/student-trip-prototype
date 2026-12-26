@@ -2127,11 +2127,15 @@ function onCalcPackageChange() {
   // clear this dropdown's error as soon as a valid option is chosen
   if (destErr) destErr.classList.add('hidden');
   destSelect.style.borderColor = '#CBD5E1';
+  const noPkgEl = document.getElementById('calc-tier-no-pkg');
+  if (noPkgEl) noPkgEl.classList.add('hidden');
   if (!pkgId) {
     tierSelect.innerHTML = '<option value="" selected>-choose pax-</option>';
     tierSelect.disabled = true;
     state.calcData.activeDest = '';
     state.calcData.calculated = false;
+    const noPkg = document.getElementById('calc-tier-no-pkg');
+    if (noPkg) noPkg.classList.remove('hidden');
     return;
   }
   // populate pax options with rates for the chosen package
@@ -2146,9 +2150,14 @@ function onCalcPackageChange() {
 function onCalcTierChange() {
   const tierSelect = document.getElementById('calc-tier');
   const tierErr = document.getElementById('calc-tier-err');
+  const destSelect = document.getElementById('calc-dest');
   if (tierSelect.value) {
     if (tierErr) tierErr.classList.add('hidden');
     tierSelect.style.borderColor = '#CBD5E1';
+    state.calcData.activeDest = destSelect.value;
+    state.calcData.calculated = true;
+    recalculateBudget();
+    return;
   }
   state.calcData.calculated = false;
 }
