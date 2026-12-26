@@ -436,6 +436,7 @@ calculator: 'Budget & Cost Calculator',
 about: 'Muslim Guide',
 'my-travel': 'My Travel',
 community: 'Community & Review',
+troubleshooting: 'Troubleshooting Hub',
 settings: 'Account & support'
 };
 
@@ -448,6 +449,7 @@ booking: 'travel-packages.html?page=booking',
 calculator: 'budget-calculator.html',
 about: 'muslim-guide.html',
 community: 'community-review.html',
+troubleshooting: 'troubleshooting-hub.html',
 settings: 'account-support.html'
 };
 
