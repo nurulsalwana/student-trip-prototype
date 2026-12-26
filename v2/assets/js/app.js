@@ -650,7 +650,7 @@ function updateSeeMoreUI(total) {
   const remaining = total - Math.min(pkgVisibleCount, total);
   seeMoreWrap.classList.toggle('hidden', remaining <= 0);
   const btn = document.getElementById('pkg-see-more-btn');
-  if (btn) btn.textContent = 'See more (' + remaining + ' more)';
+  if (btn) btn.textContent = 'See more';
 }
 
 function openPackageDetail(packageId) {
