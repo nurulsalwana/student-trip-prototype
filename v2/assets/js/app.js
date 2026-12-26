@@ -2109,36 +2109,48 @@ container.innerHTML = items.map(it => `
 `).join('');
 }
 
-function toggleCalcTypeDropdown() {
-const pop = document.getElementById('calc-type-popover');
-if (!pop) return;
-pop.classList.toggle('hidden');
-hoverCalcDest(document.getElementById('calc-dest')?.value || 'tioman');
+function getPaxOptions(pkgId) {
+  const pkg = PACKAGES.find(p => p.id === pkgId);
+  if (!pkg) return [];
+  return [
+    { value: '4', label: '4 pax · RM' + pkg.tier4Price },
+    { value: '8', label: '8 pax · RM' + pkg.tier8Price }
+  ];
 }
 
-function hoverCalcDest(destId) {
-state.calcData.activeDest = destId;
-const submenu = document.getElementById('calc-tier-submenu');
-if (!submenu) return;
-const pkg = PACKAGES.find(p => p.id === destId) || PACKAGES[0];
-submenu.innerHTML = `
-<button type="button" onclick="selectCalcPackageAndTier('${pkg.id}', '4')" class="w-full px-3.5 py-2 text-left hover:bg-mint-50 text-xs font-medium text-slate-800 flex items-center justify-between">
-<span>4 pax · RM${pkg.tier4Price}</span>
-</button>
-<button type="button" onclick="selectCalcPackageAndTier('${pkg.id}', '8')" class="w-full px-3.5 py-2 text-left hover:bg-mint-50 text-xs font-medium text-slate-800 flex items-center justify-between">
-<span>8 pax · RM${pkg.tier8Price}</span>
-</button>
-`;
+function onCalcPackageChange() {
+  const destSelect = document.getElementById('calc-dest');
+  const tierSelect = document.getElementById('calc-tier');
+  const destErr = document.getElementById('calc-dest-err');
+  const tierErr = document.getElementById('calc-tier-err');
+  const pkgId = destSelect.value;
+  // clear this dropdown's error as soon as a valid option is chosen
+  if (destErr) destErr.classList.add('hidden');
+  destSelect.style.borderColor = '#CBD5E1';
+  if (!pkgId) {
+    tierSelect.innerHTML = '<option value="" selected>-choose pax-</option>';
+    tierSelect.disabled = true;
+    state.calcData.activeDest = '';
+    state.calcData.calculated = false;
+    return;
+  }
+  // populate pax options with rates for the chosen package
+  const options = getPaxOptions(pkgId);
+  tierSelect.innerHTML = '<option value="" selected>-choose pax-</option>' +
+    options.map(o => '<option value="' + o.value + '">' + o.label + '</option>').join('');
+  tierSelect.disabled = false;
+  state.calcData.activeDest = pkgId;
+  state.calcData.calculated = false;
 }
 
-function selectCalcPackageAndTier(destId, tierVal) {
-const destSelect = document.getElementById('calc-dest');
-const tierSelect = document.getElementById('calc-tier');
-if (destSelect) destSelect.value = destId;
-if (tierSelect) tierSelect.value = tierVal;
-state.calcData.calculated = true;
-document.getElementById('calc-type-popover')?.classList.add('hidden');
-recalculateBudget(true);
+function onCalcTierChange() {
+  const tierSelect = document.getElementById('calc-tier');
+  const tierErr = document.getElementById('calc-tier-err');
+  if (tierSelect.value) {
+    if (tierErr) tierErr.classList.add('hidden');
+    tierSelect.style.borderColor = '#CBD5E1';
+  }
+  state.calcData.calculated = false;
 }
 
 function stepPersonalExpense(key, delta) {
@@ -2164,10 +2176,40 @@ state.calcData.calculated = true;
 recalculateBudget();
 }
 
+function resetCalculatorDisplay() {
+  const fields = ['calc-item-accom', 'calc-item-room', 'calc-item-trans', 'calc-item-tickets', 'calc-item-meals', 'calc-per-person', 'calc-group-total', 'calc-personal-total', 'calc-grand-total'];
+  fields.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '0'; });
+  const label = document.getElementById('calc-type-dest-label');
+  const tierLabel = document.getElementById('calc-type-tier-label');
+  if (label) label.textContent = '-';
+  if (tierLabel) tierLabel.textContent = '-';
+}
+function validateCalculator() {
+  const destSelect = document.getElementById('calc-dest');
+  const tierSelect = document.getElementById('calc-tier');
+  const destErr = document.getElementById('calc-dest-err');
+  const tierErr = document.getElementById('calc-tier-err');
+  let valid = true;
+  if (!destSelect.value) {
+    if (destErr) destErr.classList.remove('hidden');
+    destSelect.style.borderColor = '#F87171';
+    valid = false;
+  }
+  if (!tierSelect.value) {
+    if (tierErr) { tierErr.textContent = 'Please choose a pax option.'; tierErr.classList.remove('hidden'); }
+    tierSelect.style.borderColor = '#F87171';
+    valid = false;
+  }
+  return valid;
+}
 function recalculateBudget(showFeedback = false) {
 const destSelect = document.getElementById('calc-dest');
 const tierSelect = document.getElementById('calc-tier');
 if (!destSelect || !tierSelect) return;
+if (!destSelect.value) {
+  state.calcData.calculated = false;
+  return;
+}
 
 const pkg = PACKAGES.find(p => p.id === destSelect.value) || PACKAGES[0];
 const tier = tierSelect.value === '8' ? '8' : '4';
