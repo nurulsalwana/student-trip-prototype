@@ -534,6 +534,7 @@ if (MEMBER_ONLY.includes(viewKey) && !layoutGetUser()) {
 window.location.href = route;
 }
 function applyDateFilter() {
+  pkgVisibleCount = pkgInitialCount();
   const start = document.getElementById('pkg-date-start')?.value;
   const end = document.getElementById('pkg-date-end')?.value;
   const status = document.getElementById('pkg-date-status');
@@ -555,6 +556,7 @@ function applyDateFilter() {
 
 function clearDateFilter() {
   dateRangeFilter = null;
+  pkgVisibleCount = pkgInitialCount();
   const s = document.getElementById('pkg-date-start');
   const e = document.getElementById('pkg-date-end');
   if (s) s.value = '';
@@ -566,12 +568,19 @@ function clearDateFilter() {
 
 function filterPackages(cat) {
 state.packageFilter = cat || 'all';
+pkgVisibleCount = pkgInitialCount();
 updatePackageFilterChips();
 renderPackagesView();
 }
 
 // Highlight the active filter chip (mint) and dim the rest
 let dateRangeFilter = null; // { start, end } or null
+
+let pkgVisibleCount = 4;
+
+function pkgInitialCount() {
+  return window.innerWidth >= 768 ? 4 : 3;
+}
 
 function updatePackageFilterChips() {
   document.querySelectorAll('.pkg-filter-btn').forEach(btn => {
@@ -598,7 +607,9 @@ const list = source.filter(p => {
   return true;
 });
 
-grid.innerHTML = list.map(pkg => {
+const total = list.length;
+const visible = list.slice(0, Math.min(pkgVisibleCount, total));
+grid.innerHTML = visible.map(pkg => {
 const bookable = !pkg.mock;
 const actions = bookable
 ? `<div class="flex gap-2.5">
@@ -628,6 +639,16 @@ ${actions}
 </div>
 </div>`;
 }).join('');
+updateSeeMoreUI(total);
+}
+
+function updateSeeMoreUI(total) {
+  const seeMoreWrap = document.getElementById('pkg-see-more-wrap');
+  if (!seeMoreWrap) return;
+  const remaining = total - Math.min(pkgVisibleCount, total);
+  seeMoreWrap.classList.toggle('hidden', remaining <= 0);
+  const btn = document.getElementById('pkg-see-more-btn');
+  if (btn) btn.textContent = 'See more (' + remaining + ' more)';
 }
 
 function openPackageDetail(packageId) {
