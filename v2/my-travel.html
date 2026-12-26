@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Travel — STUDENT trip</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            mint: {
+              50: '#F4FBF8', 100: '#EBF7F2', 200: '#D1EFE2', 300: '#A9E2CA',
+              400: '#88D4B4', 500: '#67BC9A', 600: '#599E83', 700: '#467D68',
+              800: '#366151', 900: '#27473B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="my-travel" data-nav="my-travel" class="min-h-screen flex flex-col">
+
+  <!-- Page-specific content; layout.js moves this into the shared shell -->
+  <div id="page-main" class="flex-1 flex flex-col">
+          <!-- ==================== VIEW 4: MY TRAVEL SUITE ==================== -->
+          <section id="view-my-travel" class="flex-1 flex flex-col">
+            <div class="max-w-6xl mx-auto w-full px-4 sm:px-8 pt-6 lg:pt-8">
+              <h1 class="text-2xl sm:text-[28px] font-extrabold text-slate-900 tracking-tight">My Travel</h1>
+            </div>
+            <!-- Sub-Navigation Bar (5 Tabs) -->
+            <div class="max-w-6xl mx-auto w-full px-4 sm:px-8 pt-5">
+              <div class="grid grid-cols-5 text-center rounded-2xl overflow-hidden border border-mint-200/80">
+                <button type="button" data-mt-tab="upcoming" onclick="switchMyTravelTab('upcoming')" class="mt-subtab py-3 px-2 text-xs sm:text-sm font-semibold transition flex items-center justify-center leading-tight">
+                  Upcoming Travel
+                </button>
+                <button type="button" data-mt-tab="checklist" onclick="switchMyTravelTab('checklist')" class="mt-subtab py-3 px-2 text-xs sm:text-sm font-semibold transition flex items-center justify-center leading-tight">
+                  Travel Checklist
+                </button>
+                <button type="button" data-mt-tab="payment" onclick="switchMyTravelTab('payment')" class="mt-subtab py-3 px-2 text-xs sm:text-sm font-semibold transition flex items-center justify-center leading-tight">
+                  Payment
+                </button>
+                <button type="button" data-mt-tab="safety" onclick="switchMyTravelTab('safety')" class="mt-subtab py-3 px-2 text-xs sm:text-sm font-semibold transition flex items-center justify-center leading-tight">
+                  <span>Destination Info<br class="hidden sm:inline" /> & Safety</span>
+                </button>
+                <button type="button" data-mt-tab="buddies" onclick="switchMyTravelTab('buddies')" class="mt-subtab py-3 px-2 text-xs sm:text-sm font-semibold transition flex items-center justify-center leading-tight">
+                  Travel Buddies
+                </button>
+              </div>
+            </div>
+
+            <!-- Main Content Wrapper inside My Travel -->
+            <div class="max-w-5xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6 flex-1">
+              
+              <!-- Prototype Timeline Mode Switcher Bar (Pre-Trip 43 days left vs Trip D-Day DAY 1) -->
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-2.5 rounded-2xl border border-slate-200/80 text-xs">
+                <div class="flex items-center gap-2 text-slate-600 font-medium">
+                  <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-mint-600"></i>
+                  <span>Trip Timeline Mode:</span>
+                </div>
+                <div class="inline-flex bg-mint-50 p-1 rounded-xl border border-mint-200/60">
+                  <button type="button" id="mode-pretrip-btn" onclick="setTripTimelineMode('pretrip')" class="px-3 py-1 rounded-lg font-bold bg-mint-600 text-white transition">
+                    43 days left (Pre-Trip)
+                  </button>
+                  <button type="button" id="mode-dday-btn" onclick="setTripTimelineMode('dday')" class="px-3 py-1 rounded-lg font-semibold text-slate-600 hover:text-slate-900 transition">
+                    DAY 1 (Return 30 Nov 2026 1400)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Shared Tioman Island Hero Banner -->
+              <div class="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm h-56 sm:h-72 select-none">
+                <img
+                  src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1400&q=85"
+                  onerror="this.src='https://placehold.co/1200x420/366151/FFFFFF?text=Tioman+Island+Pier'"
+                  alt="Tioman Island"
+                  class="w-full h-full object-cover object-center"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/20"></div>
+                <div class="absolute inset-0 p-5 sm:p-8 flex flex-col justify-between text-white">
+                  <div>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight drop-shadow-xs">Tioman Island</h1>
+                    <p class="text-xs sm:text-sm font-medium text-white/90 mt-1">Booking confirmed (3 days 2 nights)</p>
+                  </div>
+                  <div class="flex items-end gap-4 sm:gap-6">
+                    <div id="hero-banner-left" class="flex items-center gap-2.5">
+                      <span class="text-5xl sm:text-6xl font-extrabold leading-none tracking-tight">43</span>
+                      <span class="text-lg sm:text-2xl font-bold leading-tight">days<br/>left</span>
+                    </div>
+                    <div class="pb-1">
+                      <p class="text-[11px] sm:text-xs font-medium text-white/85">Booking ID ABC1023E</p>
+                      <p id="hero-banner-schedule" class="text-xs sm:text-base font-bold tracking-wide mt-0.5">Departure 28 Nov 2026 0800</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ===== SUB-TAB 1: UPCOMING TRAVEL ===== -->
+              <div id="mt-panel-upcoming" class="space-y-6">
+                <div class="space-y-4 px-1">
+                  <div>
+                    <p class="text-base sm:text-lg font-bold text-slate-900">Payment Status</p>
+                    <p id="upcoming-payment-status" class="text-sm sm:text-base text-slate-600 mt-0.5">In Progress</p>
+                  </div>
+                  <div>
+                    <p class="text-base sm:text-lg font-bold text-slate-900">Travellers</p>
+                    <p class="text-sm sm:text-base text-slate-600 mt-0.5">1 Adult</p>
+                  </div>
+                  <div>
+                    <p class="text-base sm:text-lg font-bold text-slate-900">Duration</p>
+                    <p class="text-sm sm:text-base text-slate-600 mt-0.5">3 Days 2 Nights</p>
+                  </div>
+                </div>
+
+                <!-- Transportation Section -->
+                <div class="space-y-3.5 pt-2">
+                  <h2 class="text-lg sm:text-xl font-bold text-slate-900 px-1">Transportation</h2>
+
+                  <!-- Outbound Journey Card -->
+                  <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
+                    <p class="text-xs sm:text-sm font-bold text-slate-900 mb-4">Saturday, November 28 2026 (Outbound Journey)</p>
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                      <div class="inline-flex items-center gap-3 px-3.5 py-2 rounded-xl border border-slate-200 bg-white">
+                        <span class="font-extrabold text-xs tracking-wider text-red-600 border-b-2 border-red-600 leading-none pb-0.5">TRANS</span>
+                        <span class="text-sm font-semibold text-slate-800">Transnasional</span>
+                      </div>
+                      <div class="flex items-center gap-4 text-slate-600">
+                        <i data-lucide="wifi" class="w-4 h-4"></i>
+                        <i data-lucide="plug" class="w-4 h-4"></i>
+                        <i data-lucide="armchair" class="w-4 h-4"></i>
+                        <i data-lucide="accessibility" class="w-4 h-4"></i>
+                      </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                      <div class="flex items-baseline gap-2.5">
+                        <span class="text-base sm:text-lg font-extrabold text-slate-900">8:00 am</span>
+                        <span class="text-xs text-slate-500">Terminal Bersepadu Selatan (TBS)</span>
+                      </div>
+                      <div class="flex items-center gap-3 text-slate-400">
+                        <span class="w-8 sm:w-12 h-px bg-slate-300"></span>
+                        <i data-lucide="bus" class="w-5 h-5 text-slate-800"></i>
+                        <span class="w-8 sm:w-12 h-px bg-slate-300"></span>
+                      </div>
+                      <div class="flex items-baseline gap-2.5">
+                        <span class="text-base sm:text-lg font-extrabold text-slate-900">1:00 pm</span>
+                        <span class="text-xs text-slate-500">Mersing Jetty</span>
+                      </div>
+                    </div>
+                    <div class="mt-4 text-center">
+                      <button type="button" onclick="openTicketModal('outbound')" class="text-xs font-semibold text-slate-600 underline hover:text-mint-700 transition">
+                        View Ticket
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Return Journey Card -->
+                  <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
+                    <p class="text-xs sm:text-sm font-bold text-slate-900 mb-4">Monday, November 30 2026 (Return Journey)</p>
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                      <div class="inline-flex items-center gap-3 px-3.5 py-2 rounded-xl border border-slate-200 bg-white">
+                        <span class="font-extrabold text-xs tracking-wider text-red-600 border-b-2 border-red-600 leading-none pb-0.5">TRANS</span>
+                        <span class="text-sm font-semibold text-slate-800">Transnasional</span>
+                      </div>
+                      <div class="flex items-center gap-4 text-slate-600">
+                        <i data-lucide="wifi" class="w-4 h-4"></i>
+                        <i data-lucide="plug" class="w-4 h-4"></i>
+                        <i data-lucide="armchair" class="w-4 h-4"></i>
+                        <i data-lucide="accessibility" class="w-4 h-4"></i>
+                      </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                      <div class="flex items-baseline gap-2.5">
+                        <span class="text-base sm:text-lg font-extrabold text-slate-900">2:00 pm</span>
+                        <span class="text-xs text-slate-500">Mersing Jetty</span>
+                      </div>
+                      <div class="flex items-center gap-3 text-slate-400">
+                        <span class="w-8 sm:w-12 h-px bg-slate-300"></span>
+                        <i data-lucide="bus" class="w-5 h-5 text-slate-800"></i>
+                        <span class="w-8 sm:w-12 h-px bg-slate-300"></span>
+                      </div>
+                      <div class="flex items-baseline gap-2.5">
+                        <span class="text-base sm:text-lg font-extrabold text-slate-900">7:00 pm</span>
+                        <span class="text-xs text-slate-500">Terminal Bersepadu Selatan (TBS)</span>
+                      </div>
+                    </div>
+                    <div class="mt-4 text-center">
+                      <button type="button" onclick="openTicketModal('return')" class="text-xs font-semibold text-slate-600 underline hover:text-mint-700 transition">
+                        View Ticket
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Accommodation Section -->
+                <div class="space-y-3.5 pt-2">
+                  <h2 class="text-lg sm:text-xl font-bold text-slate-900 px-1">Accommodation</h2>
+                  <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs flex flex-col md:flex-row">
+                    <div class="md:w-7/12 h-56 md:h-auto">
+                      <img
+                        src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80"
+                        onerror="this.src='https://placehold.co/700x420/599E83/FFFFFF?text=Tioman+Beach+Resort'"
+                        alt="Tioman Beach Resort"
+                        class="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div class="md:w-5/12 p-5 sm:p-6 flex flex-col justify-center space-y-4">
+                      <div>
+                        <h3 class="text-lg font-bold text-slate-900">Tioman Beach Resort</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Tioman Island, Malaysia</p>
+                      </div>
+                      <div class="text-xs sm:text-sm text-slate-700 space-y-1">
+                        <p>Check-in: <span class="font-medium">28 November</span></p>
+                        <p>Check-out: <span class="font-medium">30 November</span></p>
+                      </div>
+                      <p class="text-xs sm:text-sm font-medium text-slate-700">Single Room</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ===== SUB-TAB 2: TRAVEL CHECKLIST ===== -->
+              <div id="mt-panel-checklist" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                  <button type="button" onclick="openNewSectionModal()" class="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-white border border-slate-300 hover:border-mint-500 text-sm font-bold text-slate-900 shadow-2xs transition">
+                    <span class="w-5 h-5 rounded-md bg-mint-400 text-slate-900 flex items-center justify-center font-extrabold text-sm leading-none">+</span>
+                    <span>New Section</span>
+                  </button>
+                  <span id="checklist-progress-label" class="text-xs font-semibold text-slate-500">1 of 3 completed</span>
+                </div>
+
+                <div id="checklist-sections-container" class="space-y-3.5"></div>
+              </div>
+
+              <!-- ===== SUB-TAB 3: PAYMENT ===== -->
+              <div id="mt-panel-payment" class="hidden space-y-6">
+                <div class="space-y-3 px-1">
+                  <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Payment Overview</h2>
+                    <p id="payment-overview-status" class="text-sm font-semibold text-amber-500 mt-0.5">In Progress</p>
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between text-base sm:text-lg font-extrabold text-slate-900 mb-1.5">
+                      <span id="payment-paid-amount">RM 220</span>
+                      <span>RM 420</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                      <div id="payment-progress-bar" class="h-full bg-mint-400 rounded-full transition-all duration-300" style="width: 52.38%"></div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2">Due: 20 November 2026 (in 35 days)</p>
+                  </div>
+
+                  <div class="pt-3 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <p class="text-lg sm:text-xl font-bold text-slate-900">Remaining Balance</p>
+                      <p id="payment-remaining-amount" class="text-sm sm:text-base font-medium text-slate-700 mt-0.5">RM 200</p>
+                    </div>
+                    <button type="button" id="btn-make-payment" onclick="openMakePaymentModal()" class="px-6 py-3 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-sm shadow-2xs transition">
+                      Make Payment
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Payment History Card -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-5">Payment History</h3>
+                  <div id="payment-history-list" class="space-y-5"></div>
+                </div>
+              </div>
+
+              <!-- ===== SUB-TAB 4: DESTINATION INFO & SAFETY ===== -->
+              <div id="mt-panel-safety" class="hidden space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-3">
+                    <div class="flex items-center gap-2.5 text-mint-700">
+                      <i data-lucide="sun" class="w-5 h-5"></i>
+                      <h3 class="font-bold text-base text-slate-900">Weather & Sea Conditions</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      Late November transitions into the East Coast monsoon season. Expect warm daytime highs around <strong>29°C – 31°C</strong> with occasional afternoon tropical showers. Always wear life jackets during island-hopping boat transfers.
+                    </p>
+                    <div class="bg-mint-50 border border-mint-200/70 rounded-xl p-3 text-xs text-mint-900 font-medium">
+                      Tip: Pack waterproof dry bags (10L–20L) for phones, student IDs, and power banks during jetty transfers.
+                    </div>
+                  </div>
+
+                  <div class="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-3">
+                    <div class="flex items-center gap-2.5 text-mint-700">
+                      <i data-lucide="ship" class="w-5 h-5"></i>
+                      <h3 class="font-bold text-base text-slate-900">Mersing Jetty & Marine Park Rules</h3>
+                    </div>
+                    <ul class="text-xs sm:text-sm text-slate-600 space-y-2 list-disc pl-4">
+                      <li>Arrive at <strong>Mersing Jetty</strong> at least 45 minutes before ferry boarding to collect boarding passes.</li>
+                      <li>Marine Park Conservation Fee: <strong>RM 5</strong> (Malaysian students with MyKad) / <strong>RM 30</strong> (International students).</li>
+                      <li>Do not step on or touch coral reefs while snorkelling at Renggis Island & Marine Park.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6">
+                  <h3 class="font-bold text-base sm:text-lg text-slate-900 mb-4 flex items-center gap-2">
+                    <i data-lucide="phone-call" class="w-5 h-5 text-red-500"></i>
+                    <span>Emergency & Campus Trip Contacts</span>
+                  </h3>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                      <p class="font-bold text-slate-900">Malaysia Emergency (MERS)</p>
+                      <p class="text-mint-700 font-extrabold text-base mt-1">999</p>
+                      <p class="text-slate-500 text-xs mt-0.5">Police, Ambulance & Coast Guard</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                      <p class="font-bold text-slate-900">Klinik Kesihatan Tekek (Tioman)</p>
+                      <p class="text-mint-700 font-extrabold text-base mt-1">+609-419 1322</p>
+                      <p class="text-slate-500 text-xs mt-0.5">24-hour Island Medical Clinic</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                      <p class="font-bold text-slate-900">STUDENT trip 24/7 Helpline</p>
+                      <p class="text-mint-700 font-extrabold text-base mt-1">+603-8890 2026</p>
+                      <p class="text-slate-500 text-xs mt-0.5">Trip Coordinator: En. Hafiz</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ===== SUB-TAB 5: TRAVEL BUDDIES ===== -->
+              <div id="mt-panel-buddies" class="hidden space-y-6">
+                <div class="space-y-4">
+                  <h2 class="text-lg sm:text-xl font-bold text-slate-900">Your Travel Buddies</h2>
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div id="travel-buddies-avatars" class="flex items-center gap-6 sm:gap-10 flex-wrap"></div>
+
+                    <button type="button" id="btn-sponsor-buddies" onclick="openSponsorModal()" class="px-6 py-3.5 rounded-xl bg-mint-400 hover:bg-mint-500 text-slate-900 font-bold text-sm shadow-2xs transition self-start sm:self-center">
+                      Sponsor buddies
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Shared Expenses Section (list is empty pre-trip — no expenses made yet) -->
+                <div id="shared-expenses-wrapper" class="space-y-4 pt-2">
+                  <h2 class="text-lg sm:text-xl font-bold text-slate-900">Shared Expenses</h2>
+                  <div>
+                    <button type="button" onclick="openAddExpenseModal()" class="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-white border border-slate-300 hover:border-mint-500 text-sm font-bold text-slate-900 shadow-2xs transition">
+                      <span class="w-5 h-5 rounded-md bg-mint-400 text-slate-900 flex items-center justify-center font-extrabold text-sm leading-none">+</span>
+                      <span>New Expense</span>
+                    </button>
+                  </div>
+
+                  <div id="shared-expenses-list" class="space-y-3.5"></div>
+                  <div id="shared-expenses-empty" class="hidden text-center py-4 rounded-2xl border border-dashed border-mint-300 text-xs text-slate-500">
+                    No shared expenses yet — expenses you log with your travel buddies will appear here.
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

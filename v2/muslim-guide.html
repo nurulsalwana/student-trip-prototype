@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muslim Guide — STUDENT trip</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            mint: {
+              50: '#F4FBF8', 100: '#EBF7F2', 200: '#D1EFE2', 300: '#A9E2CA',
+              400: '#88D4B4', 500: '#67BC9A', 600: '#599E83', 700: '#467D68',
+              800: '#366151', 900: '#27473B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="muslim-guide" data-nav="about" class="min-h-screen flex flex-col">
+
+  <div id="page-main" class="flex-1 flex flex-col">
+
+    <section class="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
+      <div>
+        <h1 class="text-2xl sm:text-[28px] font-extrabold text-slate-900 tracking-tight">Muslim Guide</h1>
+      </div>
+
+      <!-- Sub navigation -->
+      <div class="grid grid-cols-2 text-center max-w-2xl rounded-2xl overflow-hidden border border-mint-200/80">
+        <button type="button" data-mg-tab="halal-finder" onclick="switchMuslimGuideTab('halal-finder')" class="mg-subtab py-3 px-3 text-xs sm:text-sm font-semibold transition">Muslim Maps</button>
+        <button type="button" data-mg-tab="prayer-tools" onclick="switchMuslimGuideTab('prayer-tools')" class="mg-subtab py-3 px-3 text-xs sm:text-sm font-semibold transition">Prayer Tools</button>
+      </div>
+
+      <!-- ==================== HALAL FINDER (interactive map) ==================== -->
+      <div id="mg-panel-halal-finder" class="space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Muslim Maps</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Explore the map or search for halal restaurants, prayer rooms, mosques, and Muslim-friendly attractions nearby.</p>
+            </div>
+            <form onsubmit="event.preventDefault(); filterMapCategory(document.getElementById('map-search-category').value); renderHalalList();" class="flex gap-2 w-full sm:w-auto">
+              <select id="map-search-category" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-mint-600">
+                <option value="all">All categories</option>
+                <option value="food">Halal restaurants</option>
+                <option value="prayer">Prayer rooms &amp; mosques</option>
+                <option value="attraction">Muslim-friendly attractions</option>
+              </select>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-xs font-bold transition">Search</button>
+            </form>
+          </div>
+
+          <!-- Category filter chips -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="filterMapCategory('all')" data-cat-chip="all" class="map-chip px-3.5 py-2 rounded-xl text-xs font-bold transition">All</button>
+            <button type="button" onclick="filterMapCategory('food')" data-cat-chip="food" class="map-chip px-3.5 py-2 rounded-xl text-xs font-bold transition">🍗 Halal food</button>
+            <button type="button" onclick="filterMapCategory('prayer')" data-cat-chip="prayer" class="map-chip px-3.5 py-2 rounded-xl text-xs font-bold transition">🕌 Prayer spaces</button>
+            <button type="button" onclick="filterMapCategory('attraction')" data-cat-chip="attraction" class="map-chip px-3.5 py-2 rounded-xl text-xs font-bold transition">🗺️ Attractions</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+            <!-- Map panel -->
+            <div class="lg:col-span-3">
+              <div id="muslim-map" class="rounded-2xl overflow-hidden border border-slate-200 h-80 sm:h-96 z-0"></div>
+              <div class="flex items-center justify-between gap-3 mt-2">
+                <p class="text-[11px] text-slate-400">Drag to pan, scroll or pinch to zoom. Tap a pin for details — the blue dot marks your current location.</p>
+                <button type="button" onclick="grantLocationConsent()" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                  <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+                  <span>Use my location</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Place list -->
+            <div class="lg:col-span-2">
+              <div id="halal-list" class="space-y-3 max-h-[26rem] overflow-y-auto no-scrollbar pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PRAYER TOOLS ==================== -->
+      <div id="mg-panel-prayer-tools" class="hidden space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Live prayer times -->
+          <div class="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-extrabold text-slate-900">Live prayer times</h2>
+              <span id="prayer-location-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-mint-100 text-mint-800">Kuala Lumpur</span>
+            </div>
+
+            <!-- Location selector -->
+            <div class="rounded-2xl border border-slate-200 p-4 space-y-3 bg-slate-50/60">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-bold text-slate-700">Prayer location</p>
+                <button type="button" onclick="useCurrentLocation()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition">
+                  <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
+                  <span>Use my location</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="prayer-country" onchange="onPrayerCountryChange()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-mint-600"></select>
+                <select id="prayer-state" onchange="onPrayerStateChange()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-mint-600"></select>
+                <select id="prayer-zone" onchange="onPrayerZoneChange()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-mint-600"></select>
+              </div>
+              <p id="prayer-location-status" class="text-[11px] text-slate-500">Select a country, state, and zone — or use your current location.</p>
+            </div>
+
+            <div id="prayer-times-list" class="space-y-2"></div>
+            <p class="text-[11px] text-slate-400">Times shown for today (prototype demo data).</p>
+          </div>
+
+          <!-- Qibla direction -->
+          <div class="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4">
+            <h2 class="text-lg font-extrabold text-slate-900">Qibla direction</h2>
+            <div class="flex flex-col items-center gap-3 py-2">
+              <div id="qibla-dial-ring" class="relative w-40 h-40 rounded-full border-4 flex items-center justify-center bg-mint-50 transition-colors duration-300" style="border-color: #E2E8F0;">
+                <div id="qibla-dial" class="absolute inset-1" style="transform: rotate(0deg);">
+                  <span class="absolute top-1 left-1/2 -translate-x-1/2 text-[10px] font-bold text-slate-500">N</span>
+                  <span class="absolute bottom-1 left-1/2 -translate-x-1/2 text-[10px] font-bold text-slate-500">S</span>
+                  <span class="absolute left-1 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-500">W</span>
+                  <span class="absolute right-1 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-500">E</span>
+                  <div id="qibla-kaaba" class="absolute left-1/2 top-1/2 w-8 h-8 -ml-4 -mt-4 flex items-center justify-center text-xl select-none pointer-events-none rounded-full border-2 transition-colors duration-300" style="transform: rotate(292deg) translateY(-70px); border-color: transparent;"><span style="transform: rotate(0deg);">🕋</span></div>
+                </div>
+                <div class="absolute w-1 h-16 bg-slate-900 rounded-full" style="bottom: 50%;"></div>
+              </div>
+              <p id="qibla-heading" class="text-sm font-bold text-slate-900">292° from North</p>
+              <button id="qibla-compass-btn" type="button" onclick="enableQiblaCompass()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                <i data-lucide="compass" class="w-4 h-4"></i>
+                <span>Enable live compass</span>
+              </button>
+              <p id="qibla-status" class="text-xs text-slate-500 text-center">Bearing shown for Kuala Lumpur. On a phone, tap the button above to use the real compass — then rotate until the needle points to the 🕋 at the top.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ==================== Muslim Maps: interactive map (Leaflet + OSM, no API key) ====================
+    // Mock dataset with real KL coordinates + demo operating hours & ratings.
+    const MAP_PLACES = [
+      { id: 'p1', name: 'Restoran Al-Iman', cat: 'food', icon: '🍗', color: '#F59E0B', lat: 3.1204, lng: 101.6768, desc: 'Popular mamak restaurant near UM, favourite supper spot for students. Verified halal (JAKIM).', addr: 'Pantai Dalam, KL', hours: ['Monday - Sunday: Open 24 hours'], note: 'Except: closed 2 hours on Friday 12:30 PM - 2:30 PM for Jumaat prayer', rating: 4.3, reviews: 980 },
+      { id: 'p2', name: 'Nasi Kandar Anak Nyonya', cat: 'food', icon: '🍗', color: '#F59E0B', lat: 3.1172, lng: 101.6642, desc: 'Halal-certified nasi kandar and western food cafe beside the campus.', addr: 'Jalan Universiti, PJ', hours: ['Monday - Sunday: 8:00 AM - 10:00 PM'], note: 'Closed on Hari Raya Aidilfitri (first 2 days)', rating: 4.2, reviews: 540 },
+      { id: 'p3', name: 'Cendol Kampung Hulu', cat: 'food', icon: '🍨', color: '#F59E0B', lat: 3.1498, lng: 101.6950, desc: 'Halal dessert cafe famous for cendol and local kuih.', addr: 'Masjid India, KL', hours: ['Monday: Closed', 'Tuesday - Sunday: 11:00 AM - 7:00 PM'], note: 'Closed on public holidays', rating: 4.6, reviews: 215 },
+      { id: 'p4', name: 'Masjid Negara', cat: 'prayer', icon: '🕌', color: '#10B981', lat: 3.1417, lng: 101.6917, desc: "National Mosque with visitor centre and guided tours.", addr: 'Jalan Perdana, KL', hours: ['Monday - Sunday: 6:00 AM - 10:00 PM (prayers)', 'Visitor centre: 9:00 AM - 5:00 PM'], note: 'Closed to tourists on Friday 12:00 PM - 3:00 PM (Jumaat prayer)', rating: 4.7, reviews: 5620 },
+      { id: 'p5', name: 'UM Masjid (Masjid Kampus)', cat: 'prayer', icon: '🧎', color: '#10B981', lat: 3.1218, lng: 101.6770, desc: 'On-campus mosque with daily congregational prayers and student activities.', addr: 'Universiti Malaya', hours: ['Monday - Sunday: 5:00 AM - 11:00 PM'], note: 'Open during public holidays & Raya', rating: 4.8, reviews: 1240 },
+      { id: 'p6', name: 'Masjid Al-Ikhlas PJ', cat: 'prayer', icon: '🕌', color: '#10B981', lat: 3.1141, lng: 101.6620, desc: 'Neighbourhood mosque a short bus ride from UM, large Friday congregation.', addr: 'Petaling Jaya', hours: ['Monday - Sunday: 5:30 AM - 10:30 PM'], note: 'Open during public holidays & Raya', rating: 4.5, reviews: 610 },
+      { id: 'p7', name: 'Islamic Arts Museum', cat: 'attraction', icon: '🗺️', color: '#3B82F6', lat: 3.1418, lng: 101.6875, desc: "Southeast Asia's largest Islamic arts museum, Muslim-friendly cafes on site.", addr: 'Jalan Lembah Perdana', hours: ['Monday - Sunday: 9:30 AM - 6:00 PM'], note: 'Closed on Monday & major public holidays', rating: 4.8, reviews: 7410 },
+      { id: 'p8', name: 'Central Market', cat: 'attraction', icon: '🛍️', color: '#3B82F6', lat: 3.1455, lng: 101.6953, desc: 'Heritage art market with halal food court and prayer room.', addr: 'Jalan Hang Kasturi', hours: ['Monday - Sunday: 10:00 AM - 10:00 PM'], note: 'Food court stalls may close on Hari Raya', rating: 4.3, reviews: 9870 }
+    ];
+
+    let USER_LOCATION = null; // set only after the user enables location (demo campus point or real GPS)
+
+    let mapFilter = 'all';
+    let map = null;
+    let mapMarkers = [];
+
+    function initMuslimMap() {
+      if (map || !document.getElementById('muslim-map')) return;
+      map = L.map('muslim-map', { scrollWheelZoom: true }).setView([3.1245, 101.6760], 14);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+      }).addTo(map);
+
+      // Highest pane so the user dot never hides under place pins
+      map.createPane('userPane');
+      const up = map.getPane('userPane');
+      up.style.zIndex = 650;
+      up.style.pointerEvents = 'none';
+      // The user marker is NOT created at load — it appears only after
+      // the user enables location via the popup or the button.
+      renderMapPins();
+    }
+
+    let userMarker = null;
+
+    // Ask the browser for the real position (free geolocation API).
+    // On success: move the marker, recompute distances, recenter the map.
+    // On denial/failure: keep the demo point so the prototype still works.
+    // Location consent: shown once per session when the user enters the
+    // Muslim Guide. Standard modal style, consistent with the rest of the app.
+    let locationPopupOpen = false;
+    function askLocationPermission() {
+      // Ask on every visit — per request, the popup should reappear on refresh.
+      // Guard against double-open (e.g. layout:ready firing after another open).
+      if (locationPopupOpen) return;
+      locationPopupOpen = true;
+      openAppModal(`
+        <div class="space-y-4 text-center">
+          <div class="mx-auto w-14 h-14 rounded-full bg-mint-100 flex items-center justify-center">
+            <i data-lucide="map-pin" class="w-7 h-7 text-mint-700"></i>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">Enable location?</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Allowing location unlocks the full Muslim Guide experience: your position on the map, distances to nearby places, and an accurate Qibla compass.</p>
+          <div class="flex gap-2.5 pt-1">
+            <button type="button" onclick="grantLocationConsent()" class="flex-1 py-2.5 rounded-xl bg-[#8CD5B6] hover:bg-[#7AC9A8] text-slate-900 text-xs font-bold transition">Yes, enable</button>
+            <button type="button" onclick="declineLocationConsent()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold transition">Not now</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function grantLocationConsent() {
+      locationPopupOpen = false;
+      closeAppModal();
+      // Wait for the real GPS position before showing anything — the user
+      // should never see a wrong placeholder dot jump to the right one.
+      showToast('Locating you...');
+      requestUserLocation();
+    }
+
+    function declineLocationConsent() {
+      // Not sticky: user can still opt in later via the Use-my-location
+      // button under the map, or by reloading (popup shows again).
+      closeAppModal();
+      applyNoLocation();
+      showToast('Location disabled — use the button under the map to enable it anytime.');
+    }
+
+    // "Not now": hide the user marker and all distance chips
+    function applyNoLocation() {
+      if (userMarker) { map.removeLayer(userMarker); userMarker = null; }
+      USER_LOCATION = null;
+      renderMapPins();
+      renderHalalList();
+      renderQibla();
+    }
+
+    function createUserMarker() {
+      if (userMarker) {
+        userMarker.setLatLng([USER_LOCATION.lat, USER_LOCATION.lng]);
+        return;
+      }
+      userMarker = L.circleMarker([USER_LOCATION.lat, USER_LOCATION.lng], {
+        radius: 8,
+        color: '#FFFFFF',
+        weight: 3,
+        fillColor: '#2563EB',
+        fillOpacity: 1,
+        pane: 'userPane'
+      }).addTo(map).bindPopup('Your current location');
+    }
+    function requestUserLocation() {
+      if (!navigator.geolocation) { showToast('Geolocation is not supported on this device.'); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          USER_LOCATION = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          // (re)create the marker if it was removed by 'Not now'
+          createUserMarker();
+          renderMapPins();
+          renderHalalList();
+          map.setView([USER_LOCATION.lat, USER_LOCATION.lng], 15);
+          showToast('Location enabled — blue dot placed at your position.');
+          showToast('Location enabled — distances updated.');
+        },
+        (err) => {
+          // No fallback dot: showing a wrong position is worse than showing
+          // none. Distances stay hidden until a real position exists.
+          USER_LOCATION = null;
+          renderMapPins();
+          renderHalalList();
+          if (err.code === err.PERMISSION_DENIED) {
+            showToast('Browser location permission denied — tap the lock icon near the address bar, set Location to Allow, then tap Use my location again.');
+          } else {
+            showToast('Could not get your location — distances stay hidden. Tap Use my location to try again.');
+          }
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function switchMuslimGuideTab(tab) {
+      document.querySelectorAll('.mg-subtab').forEach(btn => {
+        const active = btn.dataset.mgTab === tab;
+        btn.className = `mg-subtab py-3 px-3 text-xs sm:text-sm font-semibold transition ${active ? 'bg-mint-400 text-slate-900 font-bold' : 'bg-mint-100 text-slate-700 hover:bg-mint-200/70'}`;
+      });
+      document.getElementById('mg-panel-halal-finder')?.classList.toggle('hidden', tab !== 'halal-finder');
+      document.getElementById('mg-panel-prayer-tools')?.classList.toggle('hidden', tab !== 'prayer-tools');
+      // Leaflet needs a re-render when its container becomes visible
+      if (tab === 'halal-finder' && map) setTimeout(() => map.invalidateSize(), 150);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function filterMapCategory(cat) {
+      mapFilter = cat || 'all';
+      document.querySelectorAll('.map-chip').forEach(chip => {
+        const active = chip.dataset.catChip === mapFilter;
+        chip.className = `map-chip px-3.5 py-2 rounded-xl text-xs font-bold transition ${active ? 'bg-mint-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-mint-50'}`;
+      });
+      const sel = document.getElementById('map-search-category');
+      if (sel) sel.value = mapFilter;
+      renderMapPins();
+      renderHalalList();
+    }
+
+    // Distance from the demo user location to a place (km), via Haversine
+    function distanceFromUser(p) {
+      if (!USER_LOCATION) return 0; // no location consent — caller guards display
+      const toRad = d => d * Math.PI / 180;
+      const R = 6371; // km
+      const dLat = toRad(p.lat - USER_LOCATION.lat);
+      const dLng = toRad(p.lng - USER_LOCATION.lng);
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(USER_LOCATION.lat)) * Math.cos(toRad(p.lat)) *
+        Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatDistance(p) {
+      if (USER_LOCATION === null) return '';
+      const km = distanceFromUser(p);
+      return km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1) + ' km';
+    }
+
+    function ratingStars(r) {
+      const full = Math.round(r);
+      return '★'.repeat(full) + '☆'.repeat(5 - full);
+    }
+
+    function renderMapPins() {
+      const items = MAP_PLACES.filter(p => mapFilter === 'all' || p.cat === mapFilter);
+      if (!map) return;
+      mapMarkers.forEach(m => map.removeLayer(m));
+      mapMarkers = items.map(p => {
+        const icon = L.divIcon({
+          className: '',
+          html: `<div style="transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center;">
+            <div style="width: 30px; height: 30px; border-radius: 9999px; background: ${p.color}; border: 2px solid white; box-shadow: 0 3px 8px rgba(15,23,42,0.3); display: flex; align-items: center; justify-content: center; font-size: 14px;">${p.icon}</div>
+          </div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 30]
+        });
+        return L.marker([p.lat, p.lng], { icon }).addTo(map).on('click', () => showPlaceDetail(p.id));
+      });
+    }
+
+    function renderHalalList() {
+      const list = document.getElementById('halal-list');
+      if (!list) return;
+      const items = MAP_PLACES.filter(p => mapFilter === 'all' || p.cat === mapFilter);
+      list.innerHTML = items.map(p => `
+        <button type="button" onclick="showPlaceDetail('${p.id}')" class="w-full text-left bg-white rounded-2xl border border-slate-200 hover:border-mint-400 p-4 transition space-y-1.5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg" style="background: ${p.color}22;">${p.icon}</span>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-900 truncate">${p.name}</p>
+              <p class="text-[11px] text-slate-500 truncate">${p.addr}</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${p.desc}</p>
+          <div class="flex items-center gap-2 text-[11px] pt-0.5">
+            <span class="font-bold text-amber-500">${ratingStars(p.rating)}</span>
+            <span class="font-bold text-slate-700">${p.rating}</span>
+            <span class="text-slate-400">(${p.reviews} reviews)</span>
+            ${USER_LOCATION !== null ? `<span class="ml-auto inline-flex items-center gap-1 font-bold text-mint-700 bg-mint-50 border border-mint-200 px-2 py-0.5 rounded-full"><i data-lucide="navigation" class="w-3 h-3"></i>${formatDistance(p)}</span>` : ''}
+          </div>
+        </button>
+      `).join('') || '<p class="text-xs text-slate-400 text-center py-6">No places found in this category.</p>';
+    }
+
+    function showPlaceDetail(id) {
+      try {
+      const p = MAP_PLACES.find(x => x.id === id);
+      if (!p) return;
+      openAppModal(`
+        <div class="space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background: ${p.color}22;">${p.icon}</span>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">${p.name}</h3>
+              <p class="text-xs text-slate-500">${p.addr}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="font-bold text-amber-500">${ratingStars(p.rating)}</span>
+            <span class="font-bold text-slate-700">${p.rating}</span>
+            <span class="text-slate-400">Google rating · ${p.reviews} reviews (demo)</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${p.desc}</p>
+          <div class="rounded-xl bg-slate-50 border border-slate-100 divide-y divide-slate-100 text-xs">
+            <div class="px-3.5 py-2.5">
+              <div class="flex items-center gap-2 font-bold text-slate-800 mb-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i>Operating hours</div>
+              <div class="space-y-1">
+                ${(Array.isArray(p.hours) ? p.hours : [p.hours]).map(h => `<div class="flex justify-between text-slate-600"><span class="font-semibold">${h.slice(0, h.indexOf(':'))}</span><span>${h.slice(h.indexOf(':')+1).trim()}</span></div>`).join('')}
+              </div>
+              ${p.note ? `<p class="text-[10px] italic text-amber-600 mt-1.5">${p.note}</p>` : ''}
+            </div>
+            <div class="flex items-center justify-between px-3.5 py-2.5">
+              <span class="flex items-center gap-2 font-bold text-slate-800"><i data-lucide="badge-check" class="w-3.5 h-3.5 text-slate-500"></i>Halal status</span>
+              <span class="text-mint-700 font-semibold">Verified</span>
+            </div>
+            ${USER_LOCATION !== null ? `<div class="flex items-center justify-between px-3.5 py-2.5">
+              <span class="flex items-center gap-2 font-bold text-slate-800"><i data-lucide="navigation" class="w-3.5 h-3.5 text-slate-500"></i>Distance from you</span>
+              <span class="text-slate-600 font-semibold">${formatDistance(p)}</span>
+            </div>` : ''}
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="redirectToGoogleMaps('${p.id}')" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Get directions</button>
+            <button type="button" onclick="closeAppModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold transition">Close</button>
+          </div>
+        </div>
+      `);
+      } catch(err) { document.title = 'ERR: ' + err.message; }
+    }
+
+    // Simulated hand-off to Google Maps: show a brief redirect popup,
+    // then open Google Maps directions in a new tab (walk mode default)
+    // and dismiss the popup. Prototype only - no real app hand-off.
+    function redirectToGoogleMaps(placeId) {
+      const p = MAP_PLACES.find(x => x.id === placeId);
+      if (!p) return;
+      const dest = p.lat + ',' + p.lng;
+      const gmapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + dest + '&travelmode=walking';
+      openAppModal(`
+        <div class="py-6 text-center space-y-4">
+          <div class="mx-auto w-14 h-14 rounded-full bg-mint-100 flex items-center justify-center">
+            <i data-lucide="map" class="w-7 h-7 text-mint-700"></i>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">Redirecting to Google Maps</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Taking you to directions for <span class="font-bold text-slate-900">${p.name}</span>...</p>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="redirect-progress" class="h-full bg-mint-500 rounded-full" style="width: 0%; transition: width 1.8s linear;"></div>
+          </div>
+        </div>
+      `, 'max-w-xs');
+      setTimeout(() => { const b = document.getElementById('redirect-progress'); if (b) b.style.width = '100%'; }, 50);
+      setTimeout(() => {
+        // iOS Safari blocks window.open outside a direct user gesture,
+        // so navigate the current tab instead — works on Android and iOS.
+        window.location.assign(gmapsUrl);
+      }, 1800);
+    }
+
+
+    const PRAYER_TIMES = [
+      { name: 'Subuh', time: '5:58 AM' },
+      { name: 'Syuruk', time: '7:13 AM' },
+      { name: 'Zohor', time: '1:08 PM' },
+      { name: 'Asar', time: '4:31 PM' },
+      { name: 'Maghrib', time: '7:19 PM' },
+      { name: 'Isyak', time: '8:31 PM' }
+    ];
+
+    // ==================== Prayer location data (prototype demo dataset) ====================
+    // Zones follow the JAKIM prayer-time zone convention for Malaysia.
+    const PRAYER_LOCATIONS = {
+      'Malaysia': {
+        'Selangor': ['Petaling / Damansara (SJG 01)', 'Gombak / Hulu Selangor (SJG 02)', 'Klang / Kuala Langat (SJG 03)', 'Sabak Bernam (SJG 04)', 'Hulu Langat / Sepang (SJG 05)'],
+        'Kuala Lumpur': ['Kuala Lumpur / Putrajaya (WLY 01)'],
+        'Johor': ['Kluang / Mersing (JHR 01)', 'Johor Bahru / Kota Tinggi (JHR 02)', 'Muar / Segamat (JHR 03)', 'Batu Pahat / Pontian (JHR 04)'],
+        'Pulau Pinang': ['Seluruh Negeri (PNG 01)'],
+        'Sabah': ['Bahagian Barat Daya (SBH 01)', 'Bahagian Sandakan (SBH 02)', 'Bahagian Tawau (SBH 03)', 'Bahagian Pantai Barat (SBH 04)'],
+        'Sarawak': ['Bahagian Kuching (SWK 01)', 'Bahagian Sibu (SWK 02)', 'Bahagian Miri (SWK 03)']
+      },
+      'Singapore': {
+        'Singapore': ['Seluruh Negara (SGP 01)']
+      },
+      'Indonesia': {
+        'Jakarta': ['DKI Jakarta (IDN 01)'],
+        'West Java': ['Bandung (IDN 02)', 'Bogor (IDN 03)'],
+        'Bali': ['Denpasar (IDN 04)']
+      },
+      'Turkey': {
+        'Istanbul': ['Istanbul (TUR 01)'],
+        'Ankara': ['Ankara (TUR 02)']
+      },
+      'Egypt': {
+        'Cairo': ['Cairo (EGY 01)'],
+        'Alexandria': ['Alexandria (EGY 02)']
+      }
+    };
+
+    // Demo prayer time variations per zone so switching visibly changes the times
+    const ZONE_TIME_OFFSETS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+    function zoneHash(zoneName) {
+      let h = 0;
+      for (let i = 0; i < zoneName.length; i++) h = (h * 31 + zoneName.charCodeAt(i)) >>> 0;
+      return h % ZONE_TIME_OFFSETS.length;
+    }
+
+    function shiftedTimes(zoneName) {
+      const off = zoneHash(zoneName);
+      const base = [358, 433, 668, 991, 1159, 1271]; // minutes from midnight: Subuh..Isyak
+      const shift = [(-2 + off), (off % 3), (off % 5), (off % 4), (off % 3), (off % 2)].map(v => v - 1);
+      return base.map((m, i) => {
+        const t = m + shift[i];
+        const h = Math.floor(t / 60) % 24;
+        const mm = t % 60;
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        return { name: PRAYER_TIMES[i].name, time: h12 + ':' + String(mm).padStart(2, '0') + ' ' + ampm };
+      });
+    }
+
+    let prayerLocation = { country: 'Malaysia', state: 'Kuala Lumpur', zone: 'Kuala Lumpur / Putrajaya (WLY 01)', source: 'default' };
+
+    function savePrayerLocation() {
+      try { sessionStorage.setItem('st_prayer_location', JSON.stringify(prayerLocation)); } catch (e) {}
+    }
+
+    function loadPrayerLocation() {
+      try {
+        const saved = sessionStorage.getItem('st_prayer_location');
+        if (saved) prayerLocation = JSON.parse(saved);
+      } catch (e) {}
+    }
+
+    function locationLabel() {
+      if (prayerLocation.source === 'gps') {
+        return (prayerLocation.state || prayerLocation.country || 'Current location');
+      }
+      const zone = prayerLocation.zone ? prayerLocation.zone.replace(/\s*\([A-Z]{3}\s*\d+\)$/, '') : '';
+      return [zone || prayerLocation.state, prayerLocation.state !== zone ? prayerLocation.state : null, prayerLocation.country]
+        .filter(Boolean).slice(0, 2).join(', ');
+    }
+
+    function renderPrayerTimes() {
+      const list = document.getElementById('prayer-times-list');
+      if (!list) return;
+      const badge = document.getElementById('prayer-location-badge');
+      if (badge) badge.textContent = locationLabel();
+      const times = shiftedTimes(prayerLocation.zone || prayerLocation.state || prayerLocation.country || 'Kuala Lumpur');
+      // NEXT = first prayer after now (demo logic)
+      const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+      const toMin = str => { const [hm, ap] = str.split(' '); let [h, m] = hm.split(':').map(Number); if (ap === 'PM' && h !== 12) h += 12; if (ap === 'AM' && h === 12) h = 0; return h * 60 + m; };
+      const nextName = times.filter(t => t.name !== 'Syuruk').find(t => toMin(t.time) >= nowMin)?.name || 'Subuh';
+      list.innerHTML = times.map(t => `
+        <div class="flex items-center justify-between px-4 py-2.5 rounded-xl ${t.name === nextName ? 'bg-mint-100 border border-mint-300' : 'bg-slate-50'}">
+          <span class="text-sm font-bold ${t.name === nextName ? 'text-mint-800' : 'text-slate-700'}">${t.name}${t.name === nextName ? ' <span class="text-[10px] font-semibold bg-mint-400 text-slate-900 px-1.5 py-0.5 rounded-full ml-1">NEXT</span>' : ''}</span>
+          <span class="text-sm font-semibold ${t.name === nextName ? 'text-mint-800' : 'text-slate-600'}">${t.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function fillSelect(id, options, selected) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = options.map(o => `<option value="${o}" ${o === selected ? 'selected' : ''}>${o}</option>`).join('');
+    }
+
+    function refreshPrayerSelects() {
+      const countries = Object.keys(PRAYER_LOCATIONS);
+      fillSelect('prayer-country', countries, prayerLocation.country);
+      const states = Object.keys(PRAYER_LOCATIONS[prayerLocation.country] || {});
+      fillSelect('prayer-state', states, prayerLocation.state);
+      const zones = (PRAYER_LOCATIONS[prayerLocation.country] || {})[prayerLocation.state] || [];
+      fillSelect('prayer-zone', zones, prayerLocation.zone || zones[0]);
+    }
+
+    function onPrayerCountryChange() {
+      prayerLocation.country = document.getElementById('prayer-country').value;
+      prayerLocation.state = Object.keys(PRAYER_LOCATIONS[prayerLocation.country])[0];
+      prayerLocation.zone = PRAYER_LOCATIONS[prayerLocation.country][prayerLocation.state][0];
+      prayerLocation.source = 'manual';
+      refreshPrayerSelects();
+      savePrayerLocation();
+      renderPrayerTimes();
+      showPrayerStatus('Location updated: ' + locationLabel());
+    }
+
+    function onPrayerStateChange() {
+      prayerLocation.state = document.getElementById('prayer-state').value;
+      const zones = PRAYER_LOCATIONS[prayerLocation.country][prayerLocation.state];
+      prayerLocation.zone = zones[0];
+      prayerLocation.source = 'manual';
+      refreshPrayerSelects();
+      savePrayerLocation();
+      renderPrayerTimes();
+      showPrayerStatus('Location updated: ' + locationLabel());
+    }
+
+    function onPrayerZoneChange() {
+      prayerLocation.zone = document.getElementById('prayer-zone').value;
+      prayerLocation.source = 'manual';
+      savePrayerLocation();
+      renderPrayerTimes();
+      showPrayerStatus('Location updated: ' + locationLabel());
+    }
+
+    function showPrayerStatus(msg) {
+      const el = document.getElementById('prayer-location-status');
+      if (el) el.textContent = msg;
+    }
+
+    function useCurrentLocation() {
+      const status = document.getElementById('prayer-location-status');
+      if (!navigator.geolocation) {
+        showPrayerStatus('Geolocation is not supported by this browser. Please choose manually.');
+        return;
+      }
+      if (status) status.textContent = 'Detecting your location...';
+      navigator.geolocation.getCurrentPosition(
+        // Prototype behaviour: no reverse-geocoding — just apply Kuala Lumpur times
+        () => {
+          prayerLocation = { country: 'Malaysia', state: 'Kuala Lumpur', zone: 'Kuala Lumpur / Putrajaya (WLY 01)', source: 'gps' };
+          refreshPrayerSelects();
+          savePrayerLocation();
+          renderPrayerTimes();
+          showPrayerStatus('Prayer times updated for your current location.');
+        },
+        (err) => {
+          showPrayerStatus(err.code === err.PERMISSION_DENIED
+            ? 'Location permission denied. Please choose your location manually below.'
+            : 'Unable to detect your location. Please choose manually below.');
+        },
+        { timeout: 8000 }
+      );
+    }
+
+    // ==================== Qibla live compass (no API keys) ====================
+    // Bearing to the Kaaba is pure math from coordinates; the compass reading
+    // comes from the device's magnetometer via the free browser sensor APIs.
+    const KAABA_LAT = 21.4225;
+    const KAABA_LON = 39.8262;
+    let qiblaBearing = 292; // default: Kuala Lumpur
+    let compassActive = false;
+    let currentHeading = null;
+
+    function computeQiblaBearing(lat, lon) {
+      const toRad = d => d * Math.PI / 180;
+      const toDeg = r => r * 180 / Math.PI;
+      const dLon = toRad(KAABA_LON - lon);
+      const lat1 = toRad(lat), lat2 = toRad(KAABA_LAT);
+      const y = Math.sin(dLon) * Math.cos(lat2);
+      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+      return Math.round((toDeg(Math.atan2(y, x)) + 360) % 360);
+    }
+
+    function renderQibla() {
+      const dial = document.getElementById('qibla-dial');
+      const ring = document.getElementById('qibla-dial-ring');
+      const kaaba = document.getElementById('qibla-kaaba');
+      const label = document.getElementById('qibla-heading');
+      // Real compass model: the dial is a compass rose (N at bearing 0,
+      // kaaba at bearing qiblaBearing). When the phone heading is H, the
+      // rose rotates by -H so the N letter always sits at TRUE North.
+      // Facing Qibla (H = qiblaBearing) puts the kaaba at the top under
+      // the needle - and N clearly away from it.
+      const target = compassActive && currentHeading !== null
+        ? (360 - currentHeading) % 360
+        : 0;
+      // Smooth the rotation: shortest path + interpolation, so raw sensor
+      // jumps never make the dial flip to the opposite side.
+      let delta = target - qiblaDisplayRotation;
+      while (delta > 180) delta -= 360;
+      while (delta < -180) delta += 360;
+      if (!isFinite(delta)) return;
+      qiblaDisplayRotation = (qiblaDisplayRotation + delta * 0.2 + 360) % 360;
+      if (dial) dial.style.transform = 'rotate(' + qiblaDisplayRotation + 'deg)';
+      // kaaba keeps its dial-face position; no per-frame transform needed
+      const kaabaOffset = ((qiblaDisplayRotation + qiblaBearing + 180) % 360) - 180; // signed deg from top
+      const kaabaAtTop = Math.abs(kaabaOffset) <= 4;
+      const aligned = compassActive && currentHeading !== null && kaabaAtTop;
+      if (ring) ring.style.borderColor = aligned ? '#599E83' : '#E2E8F0';
+      if (kaaba) kaaba.style.borderColor = aligned ? '#599E83' : 'transparent';
+      if (label) {
+        label.textContent = compassActive && currentHeading !== null
+          ? (aligned ? 'You are facing Qibla' : Math.abs(Math.round(kaabaOffset)) + '\u00B0 to Qibla \u2014 keep rotating')
+          : qiblaBearing + '\u00B0 from North';
+      }
+    }
+    let qiblaDisplayRotation = 0;
+
+    function setQiblaBearing(lat, lon, placeLabel) {
+      qiblaBearing = computeQiblaBearing(lat, lon);
+      renderQibla();
+      const status = document.getElementById('qibla-status');
+      if (status && placeLabel) status.textContent = 'Bearing computed for ' + placeLabel + '.';
+    }
+
+    function handleOrientation(e) {
+      if (e.webkitCompassHeading !== undefined && e.webkitCompassHeading !== null) {
+        currentHeading = e.webkitCompassHeading; // iOS: true heading
+        renderQibla();
+        return;
+      }
+      // Only accept absolute events. Non-absolute alpha is relative to page
+      // load and drifts continuously — using it makes the dial spin forever.
+      if (e.absolute === true && typeof e.alpha === 'number' && e.alpha !== null) {
+        currentHeading = (360 - e.alpha) % 360; // alpha is counter-clockwise
+        renderQibla();
+      }
+      // anything else: ignore
+    }
+
+    async function enableQiblaCompass() {
+      const btn = document.getElementById('qibla-compass-btn');
+      const status = document.getElementById('qibla-status');
+      const setBtnState = (text, ok) => {
+        if (!btn) return;
+        btn.innerHTML = '<i data-lucide="compass" class="w-4 h-4"></i><span>' + text + '</span>';
+        btn.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ' +
+          (ok ? 'bg-mint-600 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white');
+        if (window.lucide) lucide.createIcons();
+      };
+
+      try {
+        // iOS 13+ requires an explicit user tap + permission request
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const res = await DeviceOrientationEvent.requestPermission();
+          if (res !== 'granted') {
+            if (status) status.textContent = 'Compass permission denied. The static bearing is shown instead.';
+            setBtnState('Enable live compass', false);
+            return;
+          }
+        }
+        const hasOrientation = typeof DeviceOrientationEvent !== 'undefined';
+        if (!hasOrientation) {
+          if (status) status.textContent = 'No compass support here (desktop browsers). Showing the static bearing.';
+          return;
+        }
+        window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+        window.addEventListener('deviceorientation', handleOrientation, true);
+        compassActive = true;
+        if (btn) setBtnState('Compass live', true);
+        if (status) status.textContent = 'Compass active. Rotate your phone until the needle meets the \u{1F54B} at the top \u2014 that direction is Qibla.';
+        // Use detected location for the bearing when available, else KL default
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              qiblaBearing = computeQiblaBearing(pos.coords.latitude, pos.coords.longitude);
+              renderQibla();
+              const st = document.getElementById('qibla-status');
+              if (st) st.textContent = 'Compass active \u2014 bearing computed from your current location.';
+            },
+            () => {},
+            { timeout: 8000 }
+          );
+        }
+      } catch (err) {
+        if (status) status.textContent = 'Compass unavailable on this device. Showing the static bearing.';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      switchMuslimGuideTab('halal-finder');
+      initMuslimMap();
+      filterMapCategory('all');
+      loadPrayerLocation();
+      refreshPrayerSelects();
+      renderPrayerTimes();
+    });
+    // The consent popup needs the modal backdrop created by layout.js —
+    // wait for its layout:ready event, otherwise openAppModal silently no-ops.
+    document.addEventListener('layout:ready', () => {
+      askLocationPermission();
+    });
+  </script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

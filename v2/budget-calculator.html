@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budget & Cost Calculator — STUDENT trip</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            mint: {
+              50: '#F4FBF8', 100: '#EBF7F2', 200: '#D1EFE2', 300: '#A9E2CA',
+              400: '#88D4B4', 500: '#67BC9A', 600: '#599E83', 700: '#467D68',
+              800: '#366151', 900: '#27473B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="budget" data-nav="calculator" class="min-h-screen flex flex-col">
+
+  <!-- Page-specific content; layout.js moves this into the shared shell -->
+  <div id="page-main" class="flex-1 flex flex-col">
+          <!-- ==================== VIEW 5: BUDGET & COST CALCULATOR ==================== -->
+          <section id="view-calculator" class="hidden p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
+            <div>
+              <h1 class="text-2xl sm:text-[28px] font-extrabold text-slate-900 tracking-tight">Budget &amp; cost calculator</h1>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+              <!-- Left Column: Package Breakdown Card -->
+              <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-2xs space-y-5">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 text-center">Package Breakdown</h2>
+
+                <!-- TYPE Dropdown Selector (Destination + Pax Tier) -->
+                <div class="relative">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">TYPE</label>
+                  <button type="button" id="calc-type-btn" onclick="toggleCalcTypeDropdown()" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white hover:border-slate-400 flex items-center justify-between gap-3 text-left transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span id="calc-type-dest-label" class="text-sm font-bold text-slate-900 truncate">Tioman Island</span>
+                      <span id="calc-type-tier-label" class="text-xs text-slate-600 whitespace-nowrap">4 pax · RM420</span>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-600 shrink-0"></i>
+                  </button>
+
+                  <!-- Cascading Destination & Pax Tier Popover Menu -->
+                  <div id="calc-type-popover" class="hidden absolute right-0 mt-1.5 z-30 w-56 bg-white rounded-xl border border-slate-200 shadow-lg py-1.5 text-xs">
+                    <div id="calc-dest-menu-list" class="divide-y divide-slate-50">
+                      <div onclick="hoverCalcDest('paris')" class="relative group px-3.5 py-2 hover:bg-mint-50 cursor-pointer flex items-center justify-between font-medium text-slate-800">
+                        <span>Paris</span>
+                        <span class="text-[10px] text-slate-400">▸</span>
+                      </div>
+                      <div onclick="hoverCalcDest('tioman')" class="relative group px-3.5 py-2 bg-slate-100/90 hover:bg-mint-50 cursor-pointer flex items-center justify-between font-semibold text-slate-900">
+                        <span>Tioman Island</span>
+                        <span class="text-[10px] text-slate-500">▸</span>
+                      </div>
+                      <div onclick="hoverCalcDest('redang')" class="relative group px-3.5 py-2 hover:bg-mint-50 cursor-pointer flex items-center justify-between font-medium text-slate-800">
+                        <span>Redang Island</span>
+                        <span class="text-[10px] text-slate-400">▸</span>
+                      </div>
+                    </div>
+
+                    <!-- Pax Tier Sub-menu -->
+                    <div id="calc-tier-submenu" class="border-t border-slate-200 bg-white py-1">
+                      <button type="button" onclick="selectCalcPackageAndTier(calcState.activeDest || 'tioman', '4')" class="w-full px-3.5 py-2 text-left hover:bg-mint-50 text-xs font-medium text-slate-800 flex items-center justify-between">
+                        <span>4 pax · RM420</span>
+                      </button>
+                      <button type="button" onclick="selectCalcPackageAndTier(calcState.activeDest || 'tioman', '8')" class="w-full px-3.5 py-2 text-left hover:bg-mint-50 text-xs font-medium text-slate-800 flex items-center justify-between">
+                        <span>8 pax · RM360</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Hidden native selects kept in sync for compatibility -->
+                  <select id="calc-dest" class="hidden" onchange="recalculateBudget()">
+                    <option value="tioman" selected>Tioman Island</option>
+                    <option value="redang">Redang Island</option>
+                    <option value="perhentian">Perhentian Island</option>
+                    <option value="paris">Paris</option>
+                  </select>
+                  <select id="calc-tier" class="hidden" onchange="recalculateBudget()">
+                    <option value="4" selected>4 pax</option>
+                    <option value="8">8 pax</option>
+                  </select>
+                </div>
+
+                <!-- Number of pax Stepper -->
+                <div class="flex items-center gap-4 pt-1">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900">Number of pax</span>
+                  <div class="inline-flex items-center border border-slate-200 rounded-xl overflow-hidden bg-white">
+                    <button type="button" onclick="stepCalcPax(-1)" class="w-8 h-8 flex items-center justify-center text-slate-500 hover:bg-slate-50 font-semibold text-sm">−</button>
+                    <span id="calc-pax-count" class="w-9 text-center text-xs sm:text-sm font-semibold text-slate-900">0</span>
+                    <button type="button" onclick="stepCalcPax(1)" class="w-8 h-8 flex items-center justify-center text-slate-500 hover:bg-slate-50 font-semibold text-sm">+</button>
+                  </div>
+                </div>
+
+                <!-- Room Type Selector inside Package Breakdown -->
+                <div class="pt-1 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <label for="calc-room-type" class="text-[11px] font-bold uppercase tracking-wider text-slate-700">ROOM TYPE</label>
+                    <span id="calc-room-price-badge" class="text-[11px] font-bold text-mint-700">Included (+RM 0 / pax)</span>
+                  </div>
+                  <select id="calc-room-type" onchange="selectCalcRoomType(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-mint-400">
+                    <option value="quad" selected>Quad Room (4 pax · Shared) — +RM 0 / pax</option>
+                    <option value="triple">Triple Room (3 pax · Shared) — +RM 40 / pax</option>
+                    <option value="double">Double Room (2 pax · Private) — +RM 80 / pax</option>
+                    <option value="single">Single Room (1 pax · Private) — +RM 180 / pax</option>
+                  </select>
+                </div>
+
+                <!-- Itemized Per-Pax Costs Table -->
+                <div class="pt-1 space-y-3 text-xs sm:text-sm">
+                  <div class="flex items-center justify-between text-[11px] text-slate-500 pb-2 border-b border-slate-200">
+                    <span>Expense</span>
+                    <span>Per pax (RM)</span>
+                  </div>
+                  <div class="flex items-center justify-between py-1">
+                    <span class="text-slate-800">Accommodation</span>
+                    <span id="calc-item-accom" class="font-bold text-slate-900">180</span>
+                  </div>
+                  <div class="flex items-center justify-between py-1">
+                    <span class="text-slate-800">Room (<span id="calc-room-name-inline">Quad</span>)</span>
+                    <span id="calc-item-room" class="font-bold text-slate-900">0</span>
+                  </div>
+                  <div class="flex items-center justify-between py-1">
+                    <span class="text-slate-800">Transportation</span>
+                    <span id="calc-item-trans" class="font-bold text-slate-900">110</span>
+                  </div>
+                  <div class="flex items-center justify-between py-1">
+                    <span class="text-slate-800">Entry tickets</span>
+                    <span id="calc-item-tickets" class="font-bold text-slate-900">40</span>
+                  </div>
+                  <div class="flex items-center justify-between py-1">
+                    <span class="text-slate-800">Meals</span>
+                    <span id="calc-item-meals" class="font-bold text-slate-900">90</span>
+                  </div>
+                  <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+                    <span class="text-xs text-slate-600">Per person (RM)</span>
+                    <span id="calc-per-person" class="font-bold text-slate-900">420</span>
+                  </div>
+                </div>
+
+                <!-- Group total bar -->
+                <div class="bg-mint-100/80 rounded-xl px-4 py-3.5 flex items-center justify-between">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900">Group total (RM):</span>
+                  <span id="calc-group-total" class="text-base sm:text-lg font-extrabold text-slate-900">0</span>
+                </div>
+              </div>
+
+              <!-- Right Column: Personal Expenses Card -->
+              <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-2xs space-y-5">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 text-center">Personal Expenses</h2>
+
+                <div class="flex items-center justify-between text-[11px] text-slate-500 pb-2 border-b border-slate-200">
+                  <span>Expense</span>
+                  <span>Amount (MYR)</span>
+                </div>
+
+                <div id="personal-expenses-steppers" class="space-y-4"></div>
+
+                <!-- Personal Total bar -->
+                <div class="bg-mint-100/80 rounded-xl px-4 py-3.5 flex items-center justify-between mt-4">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900">Total:</span>
+                  <div class="flex items-center gap-6 text-sm sm:text-base font-extrabold text-slate-900">
+                    <span class="text-xs font-bold text-slate-800">RM</span>
+                    <span id="calc-personal-total">0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mint-Green Total Costs Banner -->
+            <div class="bg-mint-400 rounded-2xl px-5 sm:px-7 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
+              <div>
+                <p class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Total Costs</p>
+                <p class="text-xs text-slate-800/85 mt-0.5">Group total + Personal expenses</p>
+                <p id="calc-stale-hint" class="hidden text-[11px] font-bold text-slate-800 mt-1">Inputs changed — click Calculate to update</p>
+              </div>
+              <div class="flex items-center gap-5 sm:gap-7">
+                <button type="button" onclick="recalculateBudget(true)" class="px-5 py-2.5 rounded-lg bg-white hover:bg-mint-50 text-slate-900 font-bold text-xs sm:text-sm shadow-2xs transition">
+                  Calculate
+                </button>
+                <div class="flex items-baseline gap-5 text-slate-900 font-extrabold">
+                  <span class="text-base sm:text-lg">RM</span>
+                  <span id="calc-grand-total" class="text-xl sm:text-2xl">0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Currency Convertor Card -->
+            <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-8 shadow-2xs space-y-5">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 text-center">Currency convertor</h2>
+
+              <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-end gap-3 sm:gap-4">
+                <div>
+                  <label class="block text-xs text-slate-600 mb-1.5">Original currency:</label>
+                  <select id="fx-from" onchange="convertCurrency()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-900 bg-white focus:outline-none">
+                    <option value="USD" selected>USD</option>
+                    <option value="MYR">MYR</option>
+                    <option value="EUR">EUR</option>
+                    <option value="SGD">SGD</option>
+                    <option value="JPY">JPY</option>
+                    <option value="KRW">KRW</option>
+                  </select>
+                </div>
+
+                <div class="flex justify-center pb-0.5">
+                  <button type="button" onclick="swapCurrencies()" class="w-9 h-9 rounded-full bg-mint-100 hover:bg-mint-200 text-slate-800 flex items-center justify-center transition" title="Swap currencies">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <div>
+                  <label class="block text-xs text-slate-600 mb-1.5">Converted currency:</label>
+                  <select id="fx-to" onchange="convertCurrency()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-900 bg-white focus:outline-none">
+                    <option value="MYR" selected>MYR</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="SGD">SGD</option>
+                    <option value="JPY">JPY</option>
+                    <option value="KRW">KRW</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-end gap-3 sm:gap-4">
+                <div>
+                  <label class="block text-xs text-slate-600 mb-1.5">Amount:</label>
+                  <input id="fx-amount" type="number" value="650" oninput="convertCurrency()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-mint-400" />
+                </div>
+
+                <div class="hidden sm:block w-9"></div>
+
+                <div>
+                  <label class="block text-xs text-slate-600 mb-1.5">Converted Amount:</label>
+                  <div id="fx-result" class="w-full px-3.5 py-2.5 rounded-xl bg-mint-100/80 text-sm sm:text-base font-extrabold text-slate-900">
+                    0
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>
