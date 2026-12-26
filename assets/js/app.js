@@ -1352,7 +1352,7 @@ ${p.tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate
 </div>
 <div class="flex items-center justify-between gap-3 mt-3 pt-2.5 border-t border-slate-100">
 <p class="text-[11px] text-slate-500"><span class="font-bold text-slate-700">${p.nextIntake}</span> intake · ${p.seats} seats per group · 4 or 8 pax tiers</p>
-<button type="button" onclick="bookSpecialProgramme('${p.id}')" class="shrink-0 px-3.5 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">Book a spot</button>
+<button type="button" <button type="button" onclick="openPackageDetail('${p.id}')" class="px-3.5 py-2 rounded-lg border border-slate-200 hover:bg-mint-50 text-slate-800 font-bold text-xs transition">Package Detail</button>\n<button type="button" onclick="selectPackageAndBook('${p.id}', 1)" class="shrink-0 px-3.5 py-2 rounded-lg bg-mint-400 hover:bg-mint-300 text-slate-900 font-bold text-xs transition">Book Now</button>
 </div>
 </div>
 </div>
