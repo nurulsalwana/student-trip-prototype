@@ -10,7 +10,7 @@ const LAYOUT_NAV = [
   { key: 'about',      label: 'Muslim Guide',             icon: 'landmark',         href: 'muslim-guide.html',            guestHref: 'muslim-guide.html',       guest: true },
   { key: 'my-travel',  label: 'My Travel',                icon: 'luggage',          href: 'my-travel.html',               guestHref: 'login.html',              guest: false },
   { key: 'community',  label: 'Community & Review',       icon: 'users',            href: 'community-review.html',        guestHref: 'community-review.html',   guest: true },
-  { key: 'troubleshooting', label: 'Troubleshooting Hub', icon: 'life-buoy',       href: 'troubleshooting-hub.html',     guestHref: 'troubleshooting-hub.html', guest: true },
+  { key: 'troubleshooting', label: 'Troubleshooting Hub', icon: 'alert-circle',       href: 'troubleshooting-hub.html',     guestHref: 'troubleshooting-hub.html', guest: true },
   { key: 'settings',   label: 'Account & support',        icon: 'circle-user-round',href: 'account-support.html',         guestHref: 'login.html',              guest: false }
 ];
 
