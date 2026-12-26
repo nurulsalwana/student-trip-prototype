@@ -1,0 +1,62 @@
+// Create dedicated troubleshooting-hub.html page in v2. Run once.
+const fs = require('fs');
+const nl = fs.readFileSync('travel-packages.html', 'utf8').includes('\r\n') ? '\r\n' : '\n';
+const L = (a) => a.join(nl);
+
+const html = L([
+  '<!DOCTYPE html>',
+  '<html lang="en">',
+  '<head>',
+  '  <meta charset="UTF-8" />',
+  '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+  '  <title>Troubleshooting Hub — STUDENT trip</title>',
+  '  <script src="https://cdn.tailwindcss.com"></script>',
+  '  <link rel="preconnect" href="https://fonts.googleapis.com" />',
+  '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />',
+  '  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />',
+  '  <script src="https://unpkg.com/lucide@latest"></script>',
+  '  <script>',
+  '    tailwind.config = {',
+  '      theme: {',
+  '        extend: {',
+  '          fontFamily: {',
+  "            sans: ['Inter', 'sans-serif'],",
+  "            display: ['Plus Jakarta Sans', 'sans-serif'],",
+  '          },',
+  '          colors: {',
+  '            mint: {',
+  "              50: '#F4FBF8', 100: '#EBF7F2', 200: '#D1EFE2', 300: '#A9E2CA',",
+  "              400: '#88D4B4', 500: '#67BC9A', 600: '#599E83', 700: '#467D68',",
+  "              800: '#366151', 900: '#27473B'",
+  '            }',
+  '          }',
+  '        }',
+  '      }',
+  '    };',
+  '  </script>',
+  '  <link rel="stylesheet" href="assets/css/styles.css" />',
+  '</head>',
+  '<body data-page="troubleshooting-hub" data-nav="troubleshooting" class="min-h-screen flex flex-col">',
+  '',
+  '  <div id="page-main" class="flex-1 flex flex-col">',
+  '    <section class="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-6">',
+  '      <div>',
+  '        <h1 class="text-2xl sm:text-[28px] font-extrabold text-slate-900 tracking-tight">Troubleshooting Hub</h1>',
+  '      </div>',
+  '',
+  '      <div class="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4">',
+  '        <h2 class="text-lg font-extrabold text-slate-900">Common problems abroad &amp; suggested solutions</h2>',
+  '        <p class="text-xs text-slate-500">System-provided guides for common travel emergencies and issues abroad. Tap a topic to expand the suggested solution.</p>',
+  '        <div id="troubleshooting-list" class="space-y-3"></div>',
+  '      </div>',
+  '    </section>',
+  '  </div>',
+  '',
+  '  <script src="assets/js/app.js"></script>',
+  '  <script src="assets/js/layout.js"></script>',
+  '</body>',
+  '</html>'
+]);
+
+fs.writeFileSync('troubleshooting-hub.html', html);
+console.log('troubleshooting-hub.html created');
