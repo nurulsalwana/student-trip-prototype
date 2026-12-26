@@ -159,7 +159,7 @@
                 <p id="calc-stale-hint" class="hidden text-[11px] font-bold text-slate-800 mt-1">Inputs changed — click Calculate to update</p>
               </div>
               <div class="flex items-center gap-5 sm:gap-7">
-                <button type="button" onclick="recalculateBudget(true)" class="px-5 py-2.5 rounded-lg bg-white hover:bg-mint-50 text-slate-900 font-bold text-xs sm:text-sm shadow-2xs transition">
+                <button type="button" onclick="if (!validateCalculator()) return; recalculateBudget(true)" class="px-5 py-2.5 rounded-lg bg-white hover:bg-mint-50 text-slate-900 font-bold text-xs sm:text-sm shadow-2xs transition">
                   Calculate
                 </button>
                 <div class="flex items-baseline gap-5 text-slate-900 font-extrabold">
